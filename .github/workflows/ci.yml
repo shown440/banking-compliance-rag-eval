@@ -300,13 +300,27 @@ jobs:
       GOLDEN_PATH: ../data/golden/questions.jsonl
       # The setting is CORS_ALLOW_ORIGINS. `CORS_ORIGINS` is read by
       # nothing, so the browser's requests were silently blocked.
-      CORS_ALLOW_ORIGINS: http://localhost:4173,http://127.0.0.1:4173
+      CORS_ALLOW_ORIGINS: http://127.0.0.1:4173
       # The suite signs in about fifteen times in two minutes from one
       # address, which the production limit of ten per minute correctly
       # rejects. Raised for the test stack only — the limiter itself has
       # its own unit tests.
       RATE_LIMIT_LOGIN_PER_MINUTE: "1000"
-      E2E_BASE_URL: http://localhost:4173
+      # One host name for both halves, and 127.0.0.1 rather than
+      # localhost. The refresh token is an httpOnly SameSite=Lax cookie,
+      # so the browser sends it only when the API's host matches the
+      # page's host: serving the page from localhost:4173 while the
+      # bundle calls 127.0.0.1:8000 makes every refresh cross-site, the
+      # cookie is dropped, and the first navigation after sign-in lands
+      # back on the login screen. Every spec then waits for a control
+      # that never renders and times out. `localhost` is also ambiguous
+      # on a runner, where it resolves to ::1 before 127.0.0.1, while
+      # uvicorn and vite below bind to 127.0.0.1 only.
+      #
+      # refresh cookie httpOnly আর SameSite=Lax — তাই page-এর host আর
+      # API-র host এক না হলে ব্রাউজার cookie পাঠায় না, session হারায়, আর
+      # প্রতিটা spec টাইমআউট করে। দুই দিকেই 127.0.0.1 রাখা হয়েছে।
+      E2E_BASE_URL: http://127.0.0.1:4173
       E2E_API_BASE_URL: http://127.0.0.1:8000
 
     steps:
@@ -406,7 +420,10 @@ jobs:
           # needs credentials this workflow deliberately does not hold.
           tags: clauselens-api:ci
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # ignore-error: a cache backend that is unavailable or over its
+          # quota must not fail a build that otherwise succeeds. The cache
+          # is an optimisation; the build result is the job's purpose.
+          cache-to: type=gha,mode=max,ignore-error=true
 
       - name: Build the web image
         uses: docker/build-push-action@v6
@@ -415,7 +432,7 @@ jobs:
           push: false
           tags: clauselens-web:ci
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-to: type=gha,mode=max,ignore-error=true
 
   # ── Documentation consistency ──────────────────────────────────
   docs:

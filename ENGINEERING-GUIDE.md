@@ -6,6 +6,7 @@
 **Author:** MD Shifullah (Shaif) — [GitHub](https://github.com/shown440) · [LinkedIn](https://www.linkedin.com/in/shown440/)
 **Scope:** Retrieval-augmented generation over banking compliance documents, with an evaluation harness that is a product feature rather than a script
 **Document state:** every number below was re-measured on 2026-12-23 with the command printed beside it
+**বাংলা:** নিচের প্রতিটা সংখ্যা ২০২৬-১২-২৩ তারিখে আবার মাপা, আর পাশেই সেই কমান্ড দেওয়া যা দিয়ে মাপা হয়েছে। পুরো ডকুমেন্ট দুই ভাষায় — ইংরেজি ব্যাখ্যার সাথে বাংলা ব্যাখ্যা।
 
 ---
 
@@ -52,19 +53,22 @@ that was engineered. A system that cannot say how good it is, is a demo.
 (confidence interval, significance test, minimum detectable effect সহ)
 সেটাই আসল প্রকৌশল।
 
-**The five numbers that matter**
+**The five numbers that matter — যে পাঁচটা সংখ্যা মনে রাখবেন**
 
-| # | Number | What it means | The command that printed it |
+| # | Number | What it means · মানে | The command that printed it |
 |---|---|---|---|
-| 1 | **Recall@5 = 0.930**, 95% CI [0.885, 0.970] | On 155 labelled questions, a relevant passage is in the top five for 93% of them | `make eval` → [§8.1](#81-retrieval-quality-on-the-shipped-corpus) |
-| 2 | **MDE ≈ ±0.019** on the first corpus | The smallest retrieval difference that question set could have detected — every observed difference was smaller, which is why the study reported "not measurable" instead of "equivalent" | `make ablation` → [§8.4](#84-the-ablation-study-eight-configurations-and-a-null-result-worth-more-than-a-win) |
-| 3 | **572 automated tests**, all passing | 431 backend unit · 43 API integration · 84 frontend unit · 14 Playwright end-to-end | `make test-all` → [§9.3](#93-verification-evidence--every-number-and-the-command-behind-it) |
-| 4 | **0 contrast failures** across ten screens | Every screen audits clean under WCAG 2.1 A/AA with axe-core, in light and dark mode | `npm run test:e2e` → [§7.11](#711-the-frontend) |
-| 5 | **192/192 backend and 59/59 frontend settings documented** | Every environment variable the code reads exists in `.env.example`, enforced in CI | `make check-env` → [§9.3](#93-verification-evidence--every-number-and-the-command-behind-it) |
+| 1 | **Recall@5 = 0.930**, 95% CI [0.885, 0.970] | On 155 labelled questions, a relevant passage is in the top five for 93% of them<br>**বাংলা:** ১৫৫টা লেবেল করা প্রশ্নের ৯৩%-এ সঠিক passage প্রথম পাঁচটার মধ্যে থাকে | `make eval` → [§8.1](#81-retrieval-quality-on-the-shipped-corpus) |
+| 2 | **MDE ≈ ±0.019** on the first corpus | The smallest retrieval difference that question set could have detected — every observed difference was smaller, which is why the study reported "not measurable" instead of "equivalent"<br>**বাংলা:** ওই প্রশ্নসেট দিয়ে সবচেয়ে ছোট যে পার্থক্য ধরা যেত; পাওয়া প্রতিটা পার্থক্য তার চেয়েও ছোট — তাই ফল "সমান" নয়, "মাপা যায়নি" | `make ablation` → [§8.4](#84-the-ablation-study-eight-configurations-and-a-null-result-worth-more-than-a-win) |
+| 3 | **572 automated tests**, all passing | 431 backend unit · 43 API integration · 84 frontend unit · 14 Playwright end-to-end<br>**বাংলা:** ৫৭২টা স্বয়ংক্রিয় টেস্ট, সবগুলো পাস | `make test-all` → [§9.3](#93-verification-evidence--every-number-and-the-command-behind-it) |
+| 4 | **0 contrast failures** across ten screens | Every screen audits clean under WCAG 2.1 A/AA with axe-core, in light and dark mode<br>**বাংলা:** দশটা স্ক্রিনই WCAG 2.1 A/AA-তে পরিষ্কার — আলো ও অন্ধকার দুই মোডেই | `npm run test:e2e` → [§7.11](#711-the-frontend) |
+| 5 | **192/192 backend and 59/59 frontend settings documented** | Every environment variable the code reads exists in `.env.example`, enforced in CI<br>**বাংলা:** কোড যত environment variable পড়ে, প্রতিটাই `.env.example`-এ আছে — CI নিজে যাচাই করে | `make check-env` → [§9.3](#93-verification-evidence--every-number-and-the-command-behind-it) |
 
 **Cost of all of the above: $0.** Generation, embedding, reranking and
 judging all run locally on Ollama; the cloud providers are optional and
 behind a spend ceiling ([§7.10](#710-model-providers-and-the-hardware-they-run-on)).
+
+**উপরের সব মিলিয়ে খরচ শূন্য।** উত্তর তৈরি, embedding, rerank আর judge — সবই
+লোকাল Ollama-তে চলে; ক্লাউড provider ঐচ্ছিক, আর তার উপরেও খরচের ছাদ বাঁধা।
 
 ---
 
@@ -72,188 +76,193 @@ behind a spend ceiling ([§7.10](#710-model-providers-and-the-hardware-they-run-
 
 আপনি কে, তার উপর নির্ভর করে কোন অংশ পড়বেন:
 
-| If you are … | Read these, in this order | Why |
+| If you are … · আপনি যদি … | Read these, in this order | Why · কেন |
 |---|---|---|
-| **A novice** — you have not built a RAG system before | [§4](#4-the-whole-project-in-one-read) start to finish, then [§5](#5-the-controls-in-detail) | §4 is written to be read once, top to bottom, with no prior knowledge. It ends with [§4.13](#413-a-guided-code-walk--one-question-end-to-end), a code walk you can follow with the files open. |
-| **A reviewer** — you will judge the engineering | [§2](#2-the-core-engineering-decision) → [§3](#3-architecture--the-components-and-what-each-one-owns) → [§5](#5-the-controls-in-detail) → [§8](#8-benchmarks--the-measurements-and-how-to-re-run-them) → [§9.5](#95-the-gaps-numbered) | The decision, the structure, the guarantees, the evidence, and then what is missing — stated by the author before you find it. |
-| **An interviewer** | [§9.10](#910-interview-readiness--the-hardest-questions-and-the-honest-answers) → [§10.3](#103-the-questions-designed-to-trip-the-author-up) → [§8.4](#84-the-ablation-study-eight-configurations-and-a-null-result-worth-more-than-a-win) | The hard questions, the answers, and the null result that most candidates would have hidden. |
-| **A recruiter** — you need the shape in five minutes | [Start here](#start-here--one-minute) → [§1](#1-why-this-project-is-worth-looking-at) → [§9.1](#91-the-verdict-in-one-page) | What the problem was, why it is unusual, and an honest one-page verdict. |
-| **Asking "what is missing?"** | [§9.5](#95-the-gaps-numbered) → [§9.9](#99-what-could-not-be-verified) → [§10.5](#105-what-must-not-be-built-and-why) | Numbered gaps, the list of things not verified, and the features deliberately refused. |
-| **Wanting a code walk** | [§4.6](#46-where-every-piece-of-code-lives) → [§4.13](#413-a-guided-code-walk--one-question-end-to-end) → [`docs/code-navigation.md`](docs/code-navigation.md) | One row per concern pointing at a file, then one question traced end to end, stop by stop. |
-| **Running it** | [§4.9](#49-run-it-yourself) → [§12](#12-troubleshooting) | Four commands, then what to do when one of them fails. |
-| **Interested in how it was built, step by step** | [Part V](#part-v--appendix-the-original-build-plan) | The original build plan, kept last on purpose: it describes the plan, not the repository. |
+| **A novice** — you have not built a RAG system before<br>**বাংলা:** আগে কখনো RAG বানাননি | [§4](#4-the-whole-project-in-one-read) start to finish, then [§5](#5-the-controls-in-detail) | §4 is written to be read once, top to bottom, with no prior knowledge. It ends with [§4.13](#413-a-guided-code-walk--one-question-end-to-end), a code walk you can follow with the files open.<br>**বাংলা:** §4 একবার উপর থেকে নিচ পড়লেই বোঝার মতো করে লেখা; শেষে কোড-হাঁটা। |
+| **A reviewer** — you will judge the engineering<br>**বাংলা:** প্রকৌশল বিচার করবেন | [§2](#2-the-core-engineering-decision) → [§3](#3-architecture--the-components-and-what-each-one-owns) → [§5](#5-the-controls-in-detail) → [§8](#8-benchmarks--the-measurements-and-how-to-re-run-them) → [§9.5](#95-the-gaps-numbered) | The decision, the structure, the guarantees, the evidence, and then what is missing — stated by the author before you find it.<br>**বাংলা:** সিদ্ধান্ত, কাঠামো, নিশ্চয়তা, প্রমাণ — আর কী নেই, সেটা আপনি ধরার আগেই লেখকের মুখে। |
+| **An interviewer**<br>**বাংলা:** ইন্টারভিউ নেবেন | [§9.10](#910-interview-readiness--the-hardest-questions-and-the-honest-answers) → [§10.3](#103-the-questions-designed-to-trip-the-author-up) → [§8.4](#84-the-ablation-study-eight-configurations-and-a-null-result-worth-more-than-a-win) | The hard questions, the answers, and the null result that most candidates would have hidden.<br>**বাংলা:** কঠিন প্রশ্ন, তার উত্তর, আর যে শূন্য ফলাফল বেশিরভাগ প্রার্থী লুকাতেন। |
+| **A recruiter** — you need the shape in five minutes<br>**বাংলা:** পাঁচ মিনিটে ধারণা চান | [Start here](#start-here--one-minute) → [§1](#1-why-this-project-is-worth-looking-at) → [§9.1](#91-the-verdict-in-one-page) | What the problem was, why it is unusual, and an honest one-page verdict.<br>**বাংলা:** সমস্যাটা কী, কেন এটা আলাদা, আর এক পাতায় সৎ রায়। |
+| **Asking "what is missing?"**<br>**বাংলা:** কী নেই জানতে চান | [§9.5](#95-the-gaps-numbered) → [§9.9](#99-what-could-not-be-verified) → [§10.5](#105-what-must-not-be-built-and-why) | Numbered gaps, the list of things not verified, and the features deliberately refused.<br>**বাংলা:** নম্বর দেওয়া ফাঁক, যা যাচাই করা যায়নি, আর ইচ্ছে করে বাদ দেওয়া ফিচার। |
+| **Wanting a code walk**<br>**বাংলা:** কোডের ভেতর দিয়ে হাঁটতে চান | [§4.6](#46-where-every-piece-of-code-lives) → [§4.13](#413-a-guided-code-walk--one-question-end-to-end) → [`docs/code-navigation.md`](docs/code-navigation.md) | One row per concern pointing at a file, then one question traced end to end, stop by stop.<br>**বাংলা:** প্রতি দায়িত্বের জন্য এক সারি, তারপর একটা প্রশ্নের পুরো পথ ধাপে ধাপে। |
+| **Running it**<br>**বাংলা:** চালাতে চান | [§4.9](#49-run-it-yourself) → [§12](#12-troubleshooting) | Four commands, then what to do when one of them fails.<br>**বাংলা:** চারটা কমান্ড, আর একটা আটকে গেলে কী করবেন। |
+| **Interested in how it was built, step by step**<br>**বাংলা:** ধাপে ধাপে বানানোর গল্প | [Part V](#part-v--appendix-the-original-build-plan) | The original build plan, kept last on purpose: it describes the plan, not the repository.<br>**বাংলা:** পুরোনো পরিকল্পনা, ইচ্ছে করেই শেষে — এটা পরিকল্পনার বর্ণনা, repository-র নয়। |
 
 ---
 
-## 📑 Table of contents
+## 📑 Table of contents — সূচিপত্র
 
-- [⚠️ The three uncomfortable things, stated first](#-the-three-uncomfortable-things-stated-first)
+This document has five parts. **Part I** says what the project is, **Part II**
+describes the system as it stands today, **Part III** is the evidence — every
+measured number and every gap — **Part IV** is how to use the project, and
+**Part V** is an appendix holding the original build plan, which does *not*
+describe the repository as it is.
 
-**[PART I — What this project is](#part-i--what-this-project-is)**
+এই ডকুমেন্টে পাঁচটা পার্ট। **Part I** — প্রজেক্টটা কী। **Part II** — আজকের
+সিস্টেম কেমন। **Part III** — প্রমাণ, অর্থাৎ প্রতিটা মাপা সংখ্যা আর প্রতিটা ফাঁক।
+**Part IV** — কীভাবে ব্যবহার করবেন। **Part V** — পরিশিষ্ট, পুরোনো build plan;
+ওটা বর্তমান repository-র বর্ণনা **নয়**, তাই শেষে রাখা হয়েছে।
 
-- [1. Why this project is worth looking at](#1-why-this-project-is-worth-looking-at)
-    - [What a reviewer sees](#what-a-reviewer-sees)
-- [2. The core engineering decision](#2-the-core-engineering-decision)
-    - [The naive RAG everyone builds](#the-naive-rag-everyone-builds)
-    - [What you build instead](#what-you-build-instead)
-- [3. Architecture — the components and what each one owns](#3-architecture--the-components-and-what-each-one-owns)
-    - [The one-way dependency rule](#the-one-way-dependency-rule)
-    - [Data model — 13 tables, 4 schemas, 1 database](#data-model--13-tables-4-schemas-1-database)
-    - [A Docker note worth knowing](#a-docker-note-worth-knowing)
-
-**[PART II — The system as it stands](#part-ii--the-system-as-it-stands)**
-
-- [4. The whole project in one read](#4-the-whole-project-in-one-read)
-  - [4.1 Summary in sixty seconds](#41-summary-in-sixty-seconds)
-  - [4.2 Why the central decision went the way it did](#42-why-the-central-decision-went-the-way-it-did)
-  - [4.3 The flow — one question, end to end](#43-the-flow--one-question-end-to-end)
-  - [4.4 The business logic — every rule, with its threshold](#44-the-business-logic--every-rule-with-its-threshold)
-  - [4.5 The database — the live schema](#45-the-database--the-live-schema)
-  - [4.6 Where every piece of code lives](#46-where-every-piece-of-code-lives)
-  - [4.7 How it scales today — measured](#47-how-it-scales-today--measured)
-  - [4.8 What a novice should take away](#48-what-a-novice-should-take-away)
-  - [4.9 Run it yourself](#49-run-it-yourself)
-  - [4.10 What else could be built](#410-what-else-could-be-built)
-  - [4.11 How it scales further — the next limit](#411-how-it-scales-further--the-next-limit)
-  - [4.12 Impacts — who this changes things for](#412-impacts--who-this-changes-things-for)
-  - [4.13 A guided code walk — one question, end to end](#413-a-guided-code-walk--one-question-end-to-end)
-- [5. The controls in detail](#5-the-controls-in-detail)
-  - [5.1 No answer without a resolvable citation](#51-no-answer-without-a-resolvable-citation)
-  - [5.2 No monetary figure that is not in a retrieved passage](#52-no-monetary-figure-that-is-not-in-a-retrieved-passage)
-  - [5.3 Abstention is a typed outcome, not an error](#53-abstention-is-a-typed-outcome-not-an-error)
-  - [5.4 The audit trail is append-only and tamper-evident](#54-the-audit-trail-is-append-only-and-tamper-evident)
-  - [5.5 Money is `Decimal`, and a `float` is rejected](#55-money-is-decimal-and-a-float-is-rejected)
-  - [5.6 An independent judge, and what that does not buy](#56-an-independent-judge-and-what-that-does-not-buy)
-  - [5.7 The configuration cannot drift from the documentation](#57-the-configuration-cannot-drift-from-the-documentation)
-  - [5.8 The system refuses to boot unsafely in production](#58-the-system-refuses-to-boot-unsafely-in-production)
-  - [5.9 Spending has a ceiling](#59-spending-has-a-ceiling)
-  - [5.10 Rate limits survive a second replica](#510-rate-limits-survive-a-second-replica)
-  - [5.11 Every screen is accessible, and it is checked by a machine](#511-every-screen-is-accessible-and-it-is-checked-by-a-machine)
-- [6. Roles and permissions](#6-roles-and-permissions)
-  - [6.1 The four roles](#61-the-four-roles)
-  - [6.2 Who can do what](#62-who-can-do-what)
-  - [6.3 How it is enforced](#63-how-it-is-enforced)
-  - [6.4 The lifecycle of one bad answer, role by role](#64-the-lifecycle-of-one-bad-answer-role-by-role)
-  - [6.5 What the permission model deliberately does not do](#65-what-the-permission-model-deliberately-does-not-do)
-- [7. The features in detail](#7-the-features-in-detail)
-  - [7.1 Asking a question](#71-asking-a-question)
-  - [7.2 Hybrid retrieval and the Retrieval Lab](#72-hybrid-retrieval-and-the-retrieval-lab)
-  - [7.3 The corpus: ingestion and upload](#73-the-corpus-ingestion-and-upload)
-  - [7.4 The evaluation harness](#74-the-evaluation-harness)
-  - [7.5 The ablation study](#75-the-ablation-study)
-  - [7.6 The golden set](#76-the-golden-set)
-  - [7.7 The answer feedback loop](#77-the-answer-feedback-loop)
-  - [7.8 Streamed answers](#78-streamed-answers)
-  - [7.9 Query rewriting and HyDE](#79-query-rewriting-and-hyde)
-  - [7.10 Model providers and the hardware they run on](#710-model-providers-and-the-hardware-they-run-on)
-    - [7.10.1 How the two variables resolve a model](#7101-how-the-two-variables-resolve-a-model)
-    - [7.10.2 Ollama — local, free, offline (the default)](#7102-ollama--local-free-offline-the-default)
-    - [7.10.3 Google Gemini — free tier](#7103-google-gemini--free-tier)
-    - [7.10.4 OpenAI — paid](#7104-openai--paid)
-    - [7.10.5 Anthropic — paid](#7105-anthropic--paid)
-    - [7.10.6 `echo` — no model at all](#7106-echo--no-model-at-all)
-    - [7.10.7 The cost guard](#7107-the-cost-guard)
-    - [7.10.8 Embedding providers are separate](#7108-embedding-providers-are-separate)
-    - [7.10.9 Which hardware the models run on — CPU, Apple GPU, CUDA](#7109-which-hardware-the-models-run-on--cpu-apple-gpu-cuda)
-  - [7.11 The frontend](#711-the-frontend)
-    - [7.11.1 Three files carry the frontend's rules](#7111-three-files-carry-the-frontends-rules)
-    - [7.11.2 The chart palette was validated](#7112-the-chart-palette-was-validated)
-    - [7.11.3 Rebranding is one edit](#7113-rebranding-is-one-edit)
-  - [7.12 Rate limiting that survives a second replica](#712-rate-limiting-that-survives-a-second-replica)
-  - [7.13 Five capabilities added after the original plan](#713-five-capabilities-added-after-the-original-plan)
-
-**[PART III — The evidence](#part-iii--the-evidence)**
-
-- [8. Benchmarks — the measurements and how to re-run them](#8-benchmarks--the-measurements-and-how-to-re-run-them)
-  - [8.1 Retrieval quality on the shipped corpus](#81-retrieval-quality-on-the-shipped-corpus)
-    - [⭐ The finding worth more than any of those numbers](#-the-finding-worth-more-than-any-of-those-numbers)
-  - [8.2 Answer quality — not measured on this corpus yet](#82-answer-quality--not-measured-on-this-corpus-yet)
-  - [8.3 The statistics behind every number](#83-the-statistics-behind-every-number)
-    - [8.3.1 Bootstrap confidence intervals](#831-bootstrap-confidence-intervals)
-    - [8.3.2 The paired permutation test](#832-the-paired-permutation-test)
-    - [8.3.3 Minimum detectable effect — the part that makes a null result useful](#833-minimum-detectable-effect--the-part-that-makes-a-null-result-useful)
-    - [8.3.4 The saturation check](#834-the-saturation-check)
-  - [8.4 The ablation study: eight configurations, and a null result worth more than a win](#84-the-ablation-study-eight-configurations-and-a-null-result-worth-more-than-a-win)
-    - [The measured result on the FIRST corpus — and why it was a null result](#the-measured-result-on-the-first-corpus--and-why-it-was-a-null-result)
-    - [The same study after the corpus was rebuilt](#the-same-study-after-the-corpus-was-rebuilt)
-    - [How to read an ablation table — আপনার নিজের ফলাফল কীভাবে পড়বেন](#how-to-read-an-ablation-table--আপনার-নিজের-ফলাফল-কীভাবে-পড়বেন)
-  - [8.5 Build, test and quality gates — re-run on 2026-12-23](#85-build-test-and-quality-gates--re-run-on-2026-12-23)
-- [9. Honest assessment](#9-honest-assessment)
-  - [9.1 The verdict in one page](#91-the-verdict-in-one-page)
-  - [9.2 What was asked, and what was delivered](#92-what-was-asked-and-what-was-delivered)
-  - [9.3 Verification evidence — every number and the command behind it](#93-verification-evidence--every-number-and-the-command-behind-it)
-    - [9.3.1 Completion checklist](#931-completion-checklist)
-    - [9.3.2 Reproducing this analysis](#932-reproducing-this-analysis)
-  - [9.4 What is genuinely strong](#94-what-is-genuinely-strong)
-  - [9.5 The gaps, numbered](#95-the-gaps-numbered)
-  - [9.6 Improvement opportunities, ranked by value against effort](#96-improvement-opportunities-ranked-by-value-against-effort)
-    - [9.6.1 What I would do next](#961-what-i-would-do-next)
-  - [9.7 Risks of showing this publicly](#97-risks-of-showing-this-publicly)
-  - [9.8 Every defect found during the build](#98-every-defect-found-during-the-build)
-  - [9.9 What could not be verified](#99-what-could-not-be-verified)
-  - [9.10 Interview readiness — the hardest questions and the honest answers](#910-interview-readiness--the-hardest-questions-and-the-honest-answers)
-  - [9.11 Standards compliance](#911-standards-compliance)
-  - [9.12 Closing assessment](#912-closing-assessment)
-- [10. Full project analysis](#10-full-project-analysis)
-  - [10.1 Complete inventory — what exists and what does not](#101-complete-inventory--what-exists-and-what-does-not)
-  - [10.2 Interview questions, feature by feature](#102-interview-questions-feature-by-feature)
-  - [10.3 The questions designed to trip the author up](#103-the-questions-designed-to-trip-the-author-up)
-  - [10.4 Where it scales, component by component](#104-where-it-scales-component-by-component)
-  - [10.5 What must not be built, and why](#105-what-must-not-be-built-and-why)
-  - [10.6 How to read this repository](#106-how-to-read-this-repository)
-
-**[PART IV — Using it](#part-iv--using-it)**
-
-- [11. What to say about this project in an interview](#11-what-to-say-about-this-project-in-an-interview)
-    - [The 30-second pitch](#the-30-second-pitch)
-    - [Likely follow-ups](#likely-follow-ups)
-    - [⚠️ Honesty rules](#-honesty-rules)
-- [12. Troubleshooting](#12-troubleshooting)
-
-**[PART V — Appendix: the original build plan](#part-v--appendix-the-original-build-plan)**
-
-  - [A.1 Step 0: Setup](#a1-step-0-setup)
-  - [A.2 Step 1: Config & Models](#a2-step-1-config--models)
-    - [`src/config.py`](#srcconfigpy)
-    - [`src/rag/schemas.py`](#srcragschemaspy)
-  - [A.3 Step 2: Document Loader & Chunking](#a3-step-2-document-loader--chunking)
-    - [`src/rag/extraction.py`](#srcragextractionpy)
-    - [`src/rag/semantic/chunks.py`](#srcragsemanticchunkspy)
-  - [A.4 Step 3: Embeddings (Local, Free)](#a4-step-3-embeddings-local-free)
-    - [`src/llm/embeddings.py`](#srcllmembeddingspy)
-  - [A.5 Step 4: Vector Store Abstraction](#a5-step-4-vector-store-abstraction)
-    - [`src/providers/vector_store/`](#srcprovidersvector_store)
-  - [A.6 Step 5: Hybrid Retrieval (BM25 + Dense + RRF)](#a6-step-5-hybrid-retrieval-bm25--dense--rrf)
-    - [`src/rag/retrieval/`](#srcragretrieval)
-  - [A.7 Step 6: Reranking](#a7-step-6-reranking)
-    - [`src/llm/rerank.py`](#srcllmrerankpy)
-  - [A.8 Step 7: Generation with Citations](#a8-step-7-generation-with-citations)
-    - [`src/rag/generation/`](#srcraggeneration)
-    - [`src/rag/service.py`](#srcragservicepy)
-  - [A.9 Step 8: The Evaluation Harness ⭐](#a9-step-8-the-evaluation-harness-)
-    - [`src/harness/metrics.py`](#srcharnessmetricspy)
-    - [`src/harness/judge.py`](#srcharnessjudgepy)
-    - [`src/harness/golden.py`](#srcharnessgoldenpy)
-    - [`src/harness/runner.py`](#srcharnessrunnerpy)
-  - [A.10 Step 9: Golden Dataset](#a10-step-9-golden-dataset)
-    - [`data/golden/questions.jsonl`](#datagoldenquestionsjsonl)
-    - [`scripts/evaluate.py`](#scriptsevaluatepy)
-  - [A.11 Step 10: Ablation Study](#a11-step-10-ablation-study)
-    - [`scripts/ablation.py`](#scriptsablationpy)
-  - [A.12 Step 11: FastAPI Service](#a12-step-11-fastapi-service)
-    - [`src/main.py + each domain's router.py`](#srcmainpy--each-domains-routerpy)
-    - [`scripts/ingest.py` and `scripts/ask.py`](#scriptsingestpy-and-scriptsaskpy)
-  - [A.13 Step 12: Tests, Docker, CI, Deploy](#a13-step-12-tests-docker-ci-deploy)
-    - [`tests/test_metrics.py`](#teststest_metricspy)
-    - [`tests/test_chunking.py`](#teststest_chunkingpy)
-    - [`tests/test_retrieval.py`](#teststest_retrievalpy)
-    - [`Dockerfile`](#dockerfile)
-    - [`docker-compose.yml`](#docker-composeyml)
-    - [`.github/workflows/ci.yml`](#githubworkflowsciyml)
-    - [Deploy (Fly.io)](#deploy-flyio)
-  - [A.14 The draft README versus the repository](#a14-the-draft-readme-versus-the-repository)
-
-**[Where to go next in this repository](#where-to-go-next-in-this-repository)**
+| # | Section | বাংলা |
+|---|---------|-------|
+| ⚠️ | [The three uncomfortable things, stated first](#-the-three-uncomfortable-things-stated-first) | শুরুতেই তিনটি অস্বস্তিকর কথা |
+| 🚀 | [Start here — one minute](#start-here--one-minute) | এখান থেকে শুরু করুন — এক মিনিট |
+| 🧭 | [Reading map — if you are …](#reading-map--if-you-are-) | কে কোন অংশ পড়বেন |
+| 📖 | [Glossary — every abbreviation used in this document](#glossary--every-abbreviation-used-in-this-document) | শব্দসংক্ষেপ ও পরিভাষা |
+| | **[PART I — What this project is](#part-i--what-this-project-is)** | **এই প্রজেক্ট কী** |
+| 1 | [Why this project is worth looking at](#1-why-this-project-is-worth-looking-at) | কেন এই প্রজেক্ট দেখার মতো |
+| 1.a | [What a reviewer sees](#what-a-reviewer-sees) | একজন রিভিউয়ার কী দেখেন |
+| 2 | [The core engineering decision](#2-the-core-engineering-decision) | মূল প্রকৌশল সিদ্ধান্ত |
+| 2.a | [The naive RAG everyone builds](#the-naive-rag-everyone-builds) | সবাই যে সাধারণ RAG বানায় |
+| 2.b | [What you build instead](#what-you-build-instead) | তার বদলে যা বানানো হয়েছে |
+| 3 | [Architecture — the components and what each one owns](#3-architecture--the-components-and-what-each-one-owns) | আর্কিটেকচার — কোন অংশের দায়িত্ব কী |
+| 3.a | [The one-way dependency rule](#the-one-way-dependency-rule) | একমুখী নির্ভরতার নিয়ম |
+| 3.b | [Data model — 13 tables, 4 schemas, 1 database](#data-model--13-tables-4-schemas-1-database) | ডেটা মডেল — ১৩ টেবিল, ৪ schema, ১ ডেটাবেস |
+| 3.c | [A Docker note worth knowing](#a-docker-note-worth-knowing) | Docker নিয়ে একটা জরুরি কথা |
+| | **[PART II — The system as it stands](#part-ii--the-system-as-it-stands)** | **বর্তমান সিস্টেম** |
+| 4 | [The whole project in one read](#4-the-whole-project-in-one-read) | এক পড়াতেই পুরো প্রজেক্ট |
+| 4.1 | [Summary in sixty seconds](#41-summary-in-sixty-seconds) | ষাট সেকেন্ডে সারসংক্ষেপ |
+| 4.2 | [Why the central decision went the way it did](#42-why-the-central-decision-went-the-way-it-did) | মূল সিদ্ধান্তটা কেন এভাবে নেওয়া হলো |
+| 4.3 | [The flow — one question, end to end](#43-the-flow--one-question-end-to-end) | প্রবাহ — একটা প্রশ্নের পুরো যাত্রা |
+| 4.4 | [The business logic — every rule, with its threshold](#44-the-business-logic--every-rule-with-its-threshold) | ব্যবসায়িক নিয়ম — প্রতিটা সীমাসহ |
+| 4.5 | [The database — the live schema](#45-the-database--the-live-schema) | ডেটাবেস — চালু schema, ERD |
+| 4.6 | [Where every piece of code lives](#46-where-every-piece-of-code-lives) | কোন কোড কোথায় আছে |
+| 4.7 | [How it scales today — measured](#47-how-it-scales-today--measured) | আজকের স্কেল — মাপা |
+| 4.8 | [What a novice should take away](#48-what-a-novice-should-take-away) | নতুনদের জন্য সারকথা |
+| 4.9 | [Run it yourself](#49-run-it-yourself) | নিজে চালিয়ে দেখুন |
+| 4.10 | [What else could be built](#410-what-else-could-be-built) | আর কী কী বানানো যেত |
+| 4.11 | [How it scales further — the next limit](#411-how-it-scales-further--the-next-limit) | আরও স্কেল — পরের সীমা কোথায় |
+| 4.12 | [Impacts — who this changes things for](#412-impacts--who-this-changes-things-for) | কার কী বদলায় |
+| 4.13 | [A guided code walk — one question, end to end](#413-a-guided-code-walk--one-question-end-to-end) | কোডের ভেতর দিয়ে হাঁটা — দশটা থামা |
+| 5 | [The controls in detail](#5-the-controls-in-detail) | নিয়ন্ত্রণগুলো — বিস্তারিত |
+| 5.1 | [No answer without a resolvable citation](#51-no-answer-without-a-resolvable-citation) | citation না মিললে উত্তর নেই |
+| 5.2 | [No monetary figure that is not in a retrieved passage](#52-no-monetary-figure-that-is-not-in-a-retrieved-passage) | passage-এ না থাকা টাকার অঙ্ক বাদ |
+| 5.3 | [Abstention is a typed outcome, not an error](#53-abstention-is-a-typed-outcome-not-an-error) | "জানি না" একটা বৈধ উত্তর, ভুল নয় |
+| 5.4 | [The audit trail is append-only and tamper-evident](#54-the-audit-trail-is-append-only-and-tamper-evident) | audit শিকল — শুধু যোগ হয়, বদল ধরা পড়ে |
+| 5.5 | [Money is `Decimal`, and a `float` is rejected](#55-money-is-decimal-and-a-float-is-rejected) | টাকা `Decimal`, `float` সরাসরি বাতিল |
+| 5.6 | [An independent judge, and what that does not buy](#56-an-independent-judge-and-what-that-does-not-buy) | স্বাধীন judge — আর তাতে যা হয় না |
+| 5.7 | [The configuration cannot drift from the documentation](#57-the-configuration-cannot-drift-from-the-documentation) | config আর ডকুমেন্ট আলাদা হতে পারে না |
+| 5.8 | [The system refuses to boot unsafely in production](#58-the-system-refuses-to-boot-unsafely-in-production) | অনিরাপদ অবস্থায় production-এ চালু হয় না |
+| 5.9 | [Spending has a ceiling](#59-spending-has-a-ceiling) | খরচের ছাদ বাঁধা |
+| 5.10 | [Rate limits survive a second replica](#510-rate-limits-survive-a-second-replica) | দ্বিতীয় replica-তেও rate limit ঠিক থাকে |
+| 5.11 | [Every screen is accessible, and it is checked by a machine](#511-every-screen-is-accessible-and-it-is-checked-by-a-machine) | প্রতিটা স্ক্রিন accessible — মেশিনে যাচাই করা |
+| 6 | [Roles and permissions](#6-roles-and-permissions) | কে কী করতে পারবে |
+| 6.1 | [The four roles](#61-the-four-roles) | চারটি ভূমিকা |
+| 6.2 | [Who can do what](#62-who-can-do-what) | কোন পদ কী পারে |
+| 6.3 | [How it is enforced](#63-how-it-is-enforced) | কীভাবে কার্যকর হয় |
+| 6.4 | [The lifecycle of one bad answer, role by role](#64-the-lifecycle-of-one-bad-answer-role-by-role) | একটা খারাপ উত্তর কোন পথে এগোয় |
+| 6.5 | [What the permission model deliberately does not do](#65-what-the-permission-model-deliberately-does-not-do) | যা এই permission মডেল ইচ্ছে করেই করে না |
+| 7 | [The features in detail](#7-the-features-in-detail) | প্রতিটি ফিচার বিস্তারিত — একই ছাঁচে: কী সমস্যা, কোন সিদ্ধান্ত, কী মাপা হয়েছে, কী করে না |
+| 7.1 | [Asking a question](#71-asking-a-question) | প্রশ্ন করা |
+| 7.2 | [Hybrid retrieval and the Retrieval Lab](#72-hybrid-retrieval-and-the-retrieval-lab) | হাইব্রিড retrieval ও Retrieval Lab |
+| 7.3 | [The corpus: ingestion and upload](#73-the-corpus-ingestion-and-upload) | corpus — নথি ঢোকানো ও আপলোড |
+| 7.4 | [The evaluation harness](#74-the-evaluation-harness) | মূল্যায়ন harness |
+| 7.5 | [The ablation study](#75-the-ablation-study) | ablation স্টাডি |
+| 7.6 | [The golden set](#76-the-golden-set) | golden প্রশ্নসেট |
+| 7.7 | [The answer feedback loop](#77-the-answer-feedback-loop) | উত্তরের উপর মতামতের চক্র |
+| 7.8 | [Streamed answers](#78-streamed-answers) | উত্তর ধীরে ধীরে আসা — streaming |
+| 7.9 | [Query rewriting and HyDE](#79-query-rewriting-and-hyde) | প্রশ্ন নতুন করে লেখা ও HyDE |
+| 7.10 | [Model providers and the hardware they run on](#710-model-providers-and-the-hardware-they-run-on) | কোন মডেল, কোন হার্ডওয়্যারে |
+| 7.10.1 | [How the two variables resolve a model](#7101-how-the-two-variables-resolve-a-model) | দুটো ভেরিয়েবল মিলে মডেল ঠিক হয় |
+| 7.10.2 | [Ollama — local, free, offline (the default)](#7102-ollama--local-free-offline-the-default) | Ollama — লোকাল, ফ্রি, অফলাইন (ডিফল্ট) |
+| 7.10.3 | [Google Gemini — free tier](#7103-google-gemini--free-tier) | Google Gemini — ফ্রি টিয়ার |
+| 7.10.4 | [OpenAI — paid](#7104-openai--paid) | OpenAI — টাকা লাগে |
+| 7.10.5 | [Anthropic — paid](#7105-anthropic--paid) | Anthropic — টাকা লাগে |
+| 7.10.6 | [`echo` — no model at all](#7106-echo--no-model-at-all) | `echo` — কোনো মডেল ছাড়াই |
+| 7.10.7 | [The cost guard](#7107-the-cost-guard) | খরচের পাহারা |
+| 7.10.8 | [Embedding providers are separate](#7108-embedding-providers-are-separate) | embedding provider আলাদা |
+| 7.10.9 | [Which hardware the models run on — CPU, Apple GPU, CUDA](#7109-which-hardware-the-models-run-on--cpu-apple-gpu-cuda) | CPU, Apple GPU না CUDA — .env থেকে নির্বাচন |
+| 7.11 | [The frontend](#711-the-frontend) | ফ্রন্টএন্ড |
+| 7.11.1 | [Three files carry the frontend's rules](#7111-three-files-carry-the-frontends-rules) | তিনটে ফাইলেই ফ্রন্টএন্ডের সব নিয়ম |
+| 7.11.2 | [The chart palette was validated](#7112-the-chart-palette-was-validated) | চার্টের রং যাচাই করা হয়েছে |
+| 7.11.3 | [Rebranding is one edit](#7113-rebranding-is-one-edit) | ব্র্যান্ড বদলাতে একটাই এডিট |
+| 7.12 | [Rate limiting that survives a second replica](#712-rate-limiting-that-survives-a-second-replica) | একাধিক replica-তেও টেকে এমন rate limit |
+| 7.13 | [Five capabilities added after the original plan](#713-five-capabilities-added-after-the-original-plan) | মূল পরিকল্পনার পরে যোগ হওয়া পাঁচটি ক্ষমতা |
+| | **[PART III — The evidence](#part-iii--the-evidence)** | **প্রমাণ ও মূল্যায়ন** |
+| 8 | [Benchmarks — the measurements and how to re-run them](#8-benchmarks--the-measurements-and-how-to-re-run-them) | বেঞ্চমার্ক — কী মাপা, কীভাবে আবার চালাবেন |
+| 8.1 | [Retrieval quality on the shipped corpus](#81-retrieval-quality-on-the-shipped-corpus) | এই corpus-এ retrieval-এর মান |
+| 8.1.a | [⭐ The finding worth more than any of those numbers](#-the-finding-worth-more-than-any-of-those-numbers) | সংখ্যাগুলোর চেয়েও বড় আবিষ্কার |
+| 8.2 | [Answer quality — not measured on this corpus yet](#82-answer-quality--not-measured-on-this-corpus-yet) | উত্তরের মান — এই corpus-এ এখনো মাপা হয়নি |
+| 8.3 | [The statistics behind every number](#83-the-statistics-behind-every-number) | প্রতিটা সংখ্যার পেছনের পরিসংখ্যান |
+| 8.3.1 | [Bootstrap confidence intervals](#831-bootstrap-confidence-intervals) | bootstrap আস্থা-ব্যবধান |
+| 8.3.2 | [The paired permutation test](#832-the-paired-permutation-test) | paired permutation পরীক্ষা |
+| 8.3.3 | [Minimum detectable effect — the part that makes a null result useful](#833-minimum-detectable-effect--the-part-that-makes-a-null-result-useful) | MDE — যার জন্য শূন্য ফলাফলও কাজে লাগে |
+| 8.3.4 | [The saturation check](#834-the-saturation-check) | saturation যাচাই |
+| 8.4 | [The ablation study: eight configurations, and a null result worth more than a win](#84-the-ablation-study-eight-configurations-and-a-null-result-worth-more-than-a-win) | আটটা কনফিগারেশন, আর জেতার চেয়ে দামি একটা শূন্য ফলাফল |
+| 8.4.a | [The measured result on the FIRST corpus — and why it was a null result](#the-measured-result-on-the-first-corpus--and-why-it-was-a-null-result) | প্রথম corpus-এর মাপা ফল — আর কেন সেটা শূন্য ফলাফল |
+| 8.4.b | [The same study after the corpus was rebuilt](#the-same-study-after-the-corpus-was-rebuilt) | corpus নতুন করে বানানোর পরে একই স্টাডি |
+| 8.4.c | [How to read an ablation table](#how-to-read-an-ablation-table--আপনার-নিজের-ফলাফল-কীভাবে-পড়বেন) | আপনার নিজের ফলাফল কীভাবে পড়বেন |
+| 8.5 | [Build, test and quality gates — re-run on 2026-12-23](#85-build-test-and-quality-gates--re-run-on-2026-12-23) | বিল্ড, টেস্ট ও মান যাচাই — ২০২৬-১২-২৩ তারিখে আবার চালানো |
+| 9 | [Honest assessment](#9-honest-assessment) | সৎ মূল্যায়ন |
+| 9.1 | [The verdict in one page](#91-the-verdict-in-one-page) | এক পাতায় রায় |
+| 9.2 | [What was asked, and what was delivered](#92-what-was-asked-and-what-was-delivered) | যা চাওয়া হয়েছিল, যা দেওয়া হলো |
+| 9.3 | [Verification evidence — every number and the command behind it](#93-verification-evidence--every-number-and-the-command-behind-it) | প্রতিটা সংখ্যার পেছনের কমান্ড |
+| 9.3.1 | [Completion checklist](#931-completion-checklist) | কাজ শেষের তালিকা |
+| 9.3.2 | [Reproducing this analysis](#932-reproducing-this-analysis) | এই বিশ্লেষণ নিজে চালানো |
+| 9.4 | [What is genuinely strong](#94-what-is-genuinely-strong) | যেগুলো সত্যিই শক্ত |
+| 9.5 | [The gaps, numbered](#95-the-gaps-numbered) | ফাঁকগুলো, নম্বর দিয়ে |
+| 9.6 | [Improvement opportunities, ranked by value against effort](#96-improvement-opportunities-ranked-by-value-against-effort) | উন্নতির সুযোগ — পরিশ্রমের তুলনায় লাভ অনুসারে |
+| 9.6.1 | [What I would do next](#961-what-i-would-do-next) | পরের ধাপে যা করতাম |
+| 9.7 | [Risks of showing this publicly](#97-risks-of-showing-this-publicly) | পাবলিক repo-র ঝুঁকি |
+| 9.8 | [Every defect found during the build](#98-every-defect-found-during-the-build) | বানানোর সময় যে বাগগুলো ধরা পড়েছে |
+| 9.9 | [What could not be verified](#99-what-could-not-be-verified) | যা যাচাই করা যায়নি |
+| 9.10 | [Interview readiness — the hardest questions and the honest answers](#910-interview-readiness--the-hardest-questions-and-the-honest-answers) | ইন্টারভিউয়ের প্রস্তুতি — কঠিন প্রশ্ন, সৎ উত্তর |
+| 9.11 | [Standards compliance](#911-standards-compliance) | দেওয়া মান কতটা মানা হয়েছে |
+| 9.12 | [Closing assessment](#912-closing-assessment) | শেষ কথা |
+| 10 | [Full project analysis](#10-full-project-analysis) | পূর্ণাঙ্গ প্রজেক্ট বিশ্লেষণ |
+| 10.1 | [Complete inventory — what exists and what does not](#101-complete-inventory--what-exists-and-what-does-not) | কী আছে আর কী নেই — পূর্ণ তালিকা |
+| 10.2 | [Interview questions, feature by feature](#102-interview-questions-feature-by-feature) | ফিচার ধরে ধরে ইন্টারভিউ প্রশ্ন |
+| 10.3 | [The questions designed to trip the author up](#103-the-questions-designed-to-trip-the-author-up) | যে প্রশ্নগুলো ফাঁদে ফেলার জন্য |
+| 10.4 | [Where it scales, component by component](#104-where-it-scales-component-by-component) | কোন অংশ কতদূর স্কেল করে |
+| 10.5 | [What must not be built, and why](#105-what-must-not-be-built-and-why) | যা বানানো উচিত নয়, আর কেন |
+| 10.6 | [How to read this repository](#106-how-to-read-this-repository) | এই repository কীভাবে পড়বেন |
+| | **[PART IV — Using it](#part-iv--using-it)** | **ব্যবহার** |
+| 11 | [What to say about this project in an interview](#11-what-to-say-about-this-project-in-an-interview) | ইন্টারভিউয়ে এই প্রজেক্ট নিয়ে কী বলবেন |
+| 11.a | [The 30-second pitch](#the-30-second-pitch) | ৩০ সেকেন্ডের বর্ণনা |
+| 11.b | [Likely follow-ups](#likely-follow-ups) | যে প্রশ্নগুলো এরপর আসবে |
+| 11.c | [⚠️ Honesty rules](#-honesty-rules) | সততার নিয়ম |
+| 12 | [Troubleshooting](#12-troubleshooting) | সমস্যা হলে কী করবেন |
+| | **[PART V — Appendix: the original build plan](#part-v--appendix-the-original-build-plan)** | **পরিশিষ্ট — পুরোনো build plan (বর্তমান repo-র বর্ণনা নয়)** |
+| A.1 | [Step 0: Setup](#a1-step-0-setup) | ধাপ ০ — প্রস্তুতি |
+| A.2 | [Step 1: Config & Models](#a2-step-1-config--models) | ধাপ ১ — config ও মডেল |
+| A.2.a | [`src/config.py`](#srcconfigpy) | `src/config.py` |
+| A.2.b | [`src/rag/schemas.py`](#srcragschemaspy) | `src/rag/schemas.py` |
+| A.3 | [Step 2: Document Loader & Chunking](#a3-step-2-document-loader--chunking) | ধাপ ২ — নথি পড়া ও টুকরো করা |
+| A.3.a | [`src/rag/extraction.py`](#srcragextractionpy) | `src/rag/extraction.py` |
+| A.3.b | [`src/rag/semantic/chunks.py`](#srcragsemanticchunkspy) | `src/rag/semantic/chunks.py` |
+| A.4 | [Step 3: Embeddings (Local, Free)](#a4-step-3-embeddings-local-free) | ধাপ ৩ — embedding (লোকাল, ফ্রি) |
+| A.4.a | [`src/llm/embeddings.py`](#srcllmembeddingspy) | `src/llm/embeddings.py` |
+| A.5 | [Step 4: Vector Store Abstraction](#a5-step-4-vector-store-abstraction) | ধাপ ৪ — vector store-এর বিমূর্তায়ন |
+| A.5.a | [`src/providers/vector_store/`](#srcprovidersvector_store) | `src/providers/vector_store/` |
+| A.6 | [Step 5: Hybrid Retrieval (BM25 + Dense + RRF)](#a6-step-5-hybrid-retrieval-bm25--dense--rrf) | ধাপ ৫ — হাইব্রিড retrieval |
+| A.6.a | [`src/rag/retrieval/`](#srcragretrieval) | `src/rag/retrieval/` |
+| A.7 | [Step 6: Reranking](#a7-step-6-reranking) | ধাপ ৬ — পুনরায় ক্রম সাজানো |
+| A.7.a | [`src/llm/rerank.py`](#srcllmrerankpy) | `src/llm/rerank.py` (আসল ফাইল `reranker.py`) |
+| A.8 | [Step 7: Generation with Citations](#a8-step-7-generation-with-citations) | ধাপ ৭ — citation সহ উত্তর তৈরি |
+| A.8.a | [`src/rag/generation/`](#srcraggeneration) | `src/rag/generation/` |
+| A.8.b | [`src/rag/service.py`](#srcragservicepy) | `src/rag/service.py` |
+| A.9 | [Step 8: The Evaluation Harness ⭐](#a9-step-8-the-evaluation-harness-) | ধাপ ৮ — মূল্যায়ন harness |
+| A.9.a | [`src/harness/metrics.py`](#srcharnessmetricspy) | `src/harness/metrics.py` |
+| A.9.b | [`src/harness/judge.py`](#srcharnessjudgepy) | `src/harness/judge.py` |
+| A.9.c | [`src/harness/golden.py`](#srcharnessgoldenpy) | `src/harness/golden.py` |
+| A.9.d | [`src/harness/runner.py`](#srcharnessrunnerpy) | `src/harness/runner.py` |
+| A.10 | [Step 9: Golden Dataset](#a10-step-9-golden-dataset) | ধাপ ৯ — golden ডেটাসেট |
+| A.10.a | [`data/golden/questions.jsonl`](#datagoldenquestionsjsonl) | `data/golden/questions.jsonl` |
+| A.10.b | [`scripts/evaluate.py`](#scriptsevaluatepy) | `scripts/evaluate.py` |
+| A.11 | [Step 10: Ablation Study](#a11-step-10-ablation-study) | ধাপ ১০ — ablation স্টাডি |
+| A.11.a | [`scripts/ablation.py`](#scriptsablationpy) | `scripts/ablation.py` |
+| A.12 | [Step 11: FastAPI Service](#a12-step-11-fastapi-service) | ধাপ ১১ — FastAPI সার্ভিস |
+| A.12.a | [`src/main.py + each domain's router.py`](#srcmainpy--each-domains-routerpy) | `src/main.py` ও প্রতিটি domain-এর `router.py` |
+| A.12.b | [`scripts/ingest.py` and `scripts/ask.py`](#scriptsingestpy-and-scriptsaskpy) | `scripts/ingest.py` ও `scripts/ask.py` |
+| A.13 | [Step 12: Tests, Docker, CI, Deploy](#a13-step-12-tests-docker-ci-deploy) | ধাপ ১২ — টেস্ট, Docker, CI, ডিপ্লয় |
+| A.13.a | [`tests/test_metrics.py`](#teststest_metricspy) | `tests/test_metrics.py` |
+| A.13.b | [`tests/test_chunking.py`](#teststest_chunkingpy) | `tests/test_chunking.py` |
+| A.13.c | [`tests/test_retrieval.py`](#teststest_retrievalpy) | `tests/test_retrieval.py` |
+| A.13.d | [`Dockerfile`](#dockerfile) | `Dockerfile` |
+| A.13.e | [`docker-compose.yml`](#docker-composeyml) | `docker-compose.yml` |
+| A.13.f | [`.github/workflows/ci.yml`](#githubworkflowsciyml) | `.github/workflows/ci.yml` |
+| A.13.g | [Deploy (Fly.io)](#deploy-flyio) | ডিপ্লয় (Fly.io) |
+| A.14 | [The draft README versus the repository](#a14-the-draft-readme-versus-the-repository) | খসড়া README বনাম আসল repository |
+| 🔚 | [Where to go next in this repository](#where-to-go-next-in-this-repository) | এরপর কোথায় যাবেন |
 
 
 
@@ -262,43 +271,43 @@ behind a spend ceiling ([§7.10](#710-model-providers-and-the-hardware-they-run-
 
 এই ডকুমেন্টে ব্যবহৃত প্রতিটা সংক্ষেপ, বর্ণানুক্রমে:
 
-| Term | Expansion | What it means here, in one line |
+| Term | Expansion | What it means here, in one line · এক লাইনে মানে |
 |---|---|---|
-| **ADR** | Architecture Decision Record | A short file recording one decision, what it rejected, and what it costs — [`docs/adr/`](docs/adr/) |
-| **AML / CFT** | Anti-Money Laundering / Combating the Financing of Terrorism | The regulatory domain the corpus imitates |
-| **axe-core** | — | The accessibility engine that audits each rendered screen for WCAG violations |
-| **BM25** | Best Matching 25 | A lexical ranking function: scores a passage by how often the query's exact words appear in it, adjusted for passage length. Finds "Circular 26 of 2019" when embeddings cannot. |
-| **CDD** | Customer Due Diligence | A corpus topic |
-| **CI** | Continuous Integration | GitHub Actions: six jobs that must pass before a change is considered good |
-| **CI (statistics)** | Confidence Interval | The range a metric would fall in if the question set were resampled — always printed beside the metric |
-| **Cohen's *d*** | — | Effect size: how large a difference is, in units of its own variability |
-| **Cross-encoder** | — | A model that reads the query and one passage **together** and scores the pair. Slow but accurate; used to rerank 20 candidates down to 5. |
-| **CVD** | Colour Vision Deficiency | Deuteranopia / protanopia / tritanopia — the chart palette is validated against simulations of all three |
-| **ΔE** | Delta E | Perceptual distance between two colours in OKLab space; the palette requires ≥15 for normal vision, ≥8 under CVD simulation |
-| **Dense retrieval** | — | Retrieval by embedding similarity — meaning, not words |
-| **ERD** | Entity Relationship Diagram | The database picture in [§4.5](#45-the-database--the-live-schema) |
-| **HNSW** | Hierarchical Navigable Small World | The approximate-nearest-neighbour index type used on the embedding column |
-| **HyDE** | Hypothetical Document Embeddings | Ask the model to draft a hypothetical answer, then retrieve using that draft's embedding — implemented, not yet measured |
-| **JWT** | JSON Web Token | The signed access token; 15-minute lifetime, paired with a rotating refresh cookie |
-| **LLM** | Large Language Model | The generator (`qwen3:8b` by default) and, separately, the judge |
-| **LLM-as-judge** | — | Using a second model to grade an answer's faithfulness. Credible only if the judge is a different model family — [ADR 0005](docs/adr/0005-separate-judge-model.md) |
-| **MDE** | Minimum Detectable Effect | The smallest difference the current question set could have detected. Without it, a null result is unreadable. |
-| **MFS** | Mobile Financial Services | A corpus topic |
-| **MMR** | Maximal Marginal Relevance | Diversity filter: penalises a candidate that largely repeats one already selected |
-| **MRR** | Mean Reciprocal Rank | Average of 1/(rank of the first relevant passage) — rewards getting it right at position one |
-| **nDCG** | Normalised Discounted Cumulative Gain | Ranking quality with position discounting: relevant passages lower down count for less |
-| **OKLab / OKLCH** | — | Perceptually uniform colour spaces; the chart palette is specified and validated in them |
-| **OpenAPI** | — | The machine-readable API description FastAPI serves at `/docs` |
-| **ORM** | Object-Relational Mapper | SQLAlchemy — Python classes mapped to tables |
-| **PEP** | Politically Exposed Person | A corpus topic |
-| **pgvector** | — | The Postgres extension that adds a `vector` column type and vector indexes |
-| **RAG** | Retrieval-Augmented Generation | Retrieve passages, then answer **only** from them, citing which ones |
-| **Recall@k** | — | Fraction of questions with at least one relevant passage in the top *k* |
-| **RRF** | Reciprocal Rank Fusion | Combines two ranked lists by summing 1/(k + rank), k=60. No score calibration needed, which is why it is used instead of weighted score blending. |
-| **SSE** | Server-Sent Events | The one-way streaming format used to send answer stages to the browser as they happen |
-| **STR** | Suspicious Transaction Report | A corpus topic |
-| **tsvector / GIN** | — | Postgres' full-text representation and the index type over it; this is how BM25-style lexical search is served from the same row as the embedding |
-| **WCAG** | Web Content Accessibility Guidelines | Version 2.1, levels A and AA — the accessibility bar every screen is audited against |
+| **ADR** | Architecture Decision Record | A short file recording one decision, what it rejected, and what it costs — [`docs/adr/`](docs/adr/)<br>**বাংলা:** এক পাতার সিদ্ধান্ত-নথি: কী বেছে নেওয়া হলো, কী বাদ দেওয়া হলো, আর তার দাম কী |
+| **AML / CFT** | Anti-Money Laundering / Combating the Financing of Terrorism | The regulatory domain the corpus imitates<br>**বাংলা:** অর্থপাচার ও সন্ত্রাসে অর্থায়ন প্রতিরোধ — corpus যে নিয়ন্ত্রক জগৎ নকল করে |
+| **axe-core** | — | The accessibility engine that audits each rendered screen for WCAG violations<br>**বাংলা:** যে ইঞ্জিন প্রতিটা স্ক্রিন পরীক্ষা করে WCAG লঙ্ঘন ধরে |
+| **BM25** | Best Matching 25 | A lexical ranking function: scores a passage by how often the query's exact words appear in it, adjusted for passage length. Finds "Circular 26 of 2019" when embeddings cannot.<br>**বাংলা:** শব্দ-ভিত্তিক ক্রম: প্রশ্নের হুবহু শব্দ passage-এ কতবার আছে তা দিয়ে নম্বর। "Circular 26 of 2019" embedding খুঁজে না পেলেও এটা পায়। |
+| **CDD** | Customer Due Diligence | A corpus topic<br>**বাংলা:** গ্রাহক যাচাই — corpus-এর একটা বিষয় |
+| **CI** | Continuous Integration | GitHub Actions: six jobs that must pass before a change is considered good<br>**বাংলা:** GitHub Actions-এর ছয়টা job; সব পাস না হলে পরিবর্তন গ্রহণযোগ্য নয় |
+| **CI (statistics)** | Confidence Interval | The range a metric would fall in if the question set were resampled — always printed beside the metric<br>**বাংলা:** প্রশ্নসেট আবার নিলে সংখ্যাটা যে সীমার মধ্যে পড়ত — সবসময় সংখ্যার পাশেই ছাপা হয় |
+| **Cohen's *d*** | — | Effect size: how large a difference is, in units of its own variability<br>**বাংলা:** প্রভাবের আকার: পার্থক্যটা নিজের ওঠানামার তুলনায় কত বড় |
+| **Cross-encoder** | — | A model that reads the query and one passage **together** and scores the pair. Slow but accurate; used to rerank 20 candidates down to 5.<br>**বাংলা:** প্রশ্ন আর একটা passage **একসাথে** পড়ে জোড়াটাকে নম্বর দেয়। ধীর কিন্তু নিখুঁত; ২০টা থেকে ৫টা বাছতে ব্যবহার হয়। |
+| **CVD** | Colour Vision Deficiency | Deuteranopia / protanopia / tritanopia — the chart palette is validated against simulations of all three<br>**বাংলা:** বর্ণান্ধতার তিন রকম — চার্টের রং তিনটার সিমুলেশনেই যাচাই করা |
+| **ΔE** | Delta E | Perceptual distance between two colours in OKLab space; the palette requires ≥15 for normal vision, ≥8 under CVD simulation<br>**বাংলা:** OKLab-এ দুই রঙের দূরত্ব; স্বাভাবিক দৃষ্টিতে ≥১৫, CVD সিমুলেশনে ≥৮ লাগে |
+| **Dense retrieval** | — | Retrieval by embedding similarity — meaning, not words<br>**বাংলা:** embedding-এর মিল দিয়ে খোঁজা — অর্থ ধরে, শব্দ ধরে নয় |
+| **ERD** | Entity Relationship Diagram | The database picture in [§4.5](#45-the-database--the-live-schema)<br>**বাংলা:** ডেটাবেসের ছবি |
+| **HNSW** | Hierarchical Navigable Small World | The approximate-nearest-neighbour index type used on the embedding column<br>**বাংলা:** embedding কলামের উপর বসানো আনুমানিক নিকটতম-প্রতিবেশী index |
+| **HyDE** | Hypothetical Document Embeddings | Ask the model to draft a hypothetical answer, then retrieve using that draft's embedding — implemented, not yet measured<br>**বাংলা:** মডেলকে দিয়ে একটা কাল্পনিক উত্তর লিখিয়ে, সেই লেখার embedding দিয়ে খোঁজা — বানানো আছে, মাপা হয়নি |
+| **JWT** | JSON Web Token | The signed access token; 15-minute lifetime, paired with a rotating refresh cookie<br>**বাংলা:** সই করা access token; ১৫ মিনিট আয়ু, সাথে ঘুরে-বদলানো refresh কুকি |
+| **LLM** | Large Language Model | The generator (`qwen3:8b` by default) and, separately, the judge<br>**বাংলা:** উত্তর লেখার মডেল (ডিফল্ট `qwen3:8b`), আর আলাদা করে judge মডেল |
+| **LLM-as-judge** | — | Using a second model to grade an answer's faithfulness. Credible only if the judge is a different model family — [ADR 0005](docs/adr/0005-separate-judge-model.md)<br>**বাংলা:** দ্বিতীয় একটা মডেল দিয়ে উত্তরের বিশ্বস্ততা যাচাই। judge ভিন্ন পরিবারের না হলে এটা বিশ্বাসযোগ্য নয়। |
+| **MDE** | Minimum Detectable Effect | The smallest difference the current question set could have detected. Without it, a null result is unreadable.<br>**বাংলা:** বর্তমান প্রশ্নসেট দিয়ে সবচেয়ে ছোট যে পার্থক্য ধরা যেত। এটা না থাকলে শূন্য ফলাফলের কোনো মানে হয় না। |
+| **MFS** | Mobile Financial Services | A corpus topic<br>**বাংলা:** মোবাইল আর্থিক সেবা — corpus-এর একটা বিষয় |
+| **MMR** | Maximal Marginal Relevance | Diversity filter: penalises a candidate that largely repeats one already selected<br>**বাংলা:** বৈচিত্র্যের ছাঁকনি: আগে বাছা passage-এর পুনরাবৃত্তি হলে নম্বর কমায় |
+| **MRR** | Mean Reciprocal Rank | Average of 1/(rank of the first relevant passage) — rewards getting it right at position one<br>**বাংলা:** প্রথম সঠিক passage-এর ক্রমের উল্টোভাগের গড় — এক নম্বরে ঠিক হলে বেশি পুরস্কার |
+| **nDCG** | Normalised Discounted Cumulative Gain | Ranking quality with position discounting: relevant passages lower down count for less<br>**বাংলা:** ক্রম-মান, নিচের দিকের সঠিক passage কম গোনা হয় |
+| **OKLab / OKLCH** | — | Perceptually uniform colour spaces; the chart palette is specified and validated in them<br>**বাংলা:** চোখের কাছে সমান-ধাপের রঙের স্থান; চার্টের রং এখানেই নির্ধারিত ও যাচাই করা |
+| **OpenAPI** | — | The machine-readable API description FastAPI serves at `/docs`<br>**বাংলা:** FastAPI `/docs`-এ যে মেশিন-পাঠযোগ্য API বর্ণনা দেয় |
+| **ORM** | Object-Relational Mapper | SQLAlchemy — Python classes mapped to tables<br>**বাংলা:** SQLAlchemy — Python ক্লাস থেকে টেবিলের মিল |
+| **PEP** | Politically Exposed Person | A corpus topic<br>**বাংলা:** রাজনৈতিকভাবে প্রভাবশালী ব্যক্তি — corpus-এর একটা বিষয় |
+| **pgvector** | — | The Postgres extension that adds a `vector` column type and vector indexes<br>**বাংলা:** Postgres-এর এক্সটেনশন, যা `vector` কলাম ও vector index যোগ করে |
+| **RAG** | Retrieval-Augmented Generation | Retrieve passages, then answer **only** from them, citing which ones<br>**বাংলা:** passage এনে, **শুধু সেগুলো থেকেই** উত্তর দেওয়া, আর কোনটা থেকে দিলো তা বলা |
+| **Recall@k** | — | Fraction of questions with at least one relevant passage in the top *k*<br>**বাংলা:** কত ভাগ প্রশ্নের অন্তত একটা সঠিক passage প্রথম *k*-এর মধ্যে আছে |
+| **RRF** | Reciprocal Rank Fusion | Combines two ranked lists by summing 1/(k + rank), k=60. No score calibration needed, which is why it is used instead of weighted score blending.<br>**বাংলা:** দুটো ক্রমতালিকা মেলায় 1/(k + rank) যোগ করে, k=60। score ক্যালিব্রেট করতে হয় না — তাই ওজন-মেশানোর বদলে এটাই ব্যবহার করা হয়েছে। |
+| **SSE** | Server-Sent Events | The one-way streaming format used to send answer stages to the browser as they happen<br>**বাংলা:** একমুখী streaming — উত্তরের ধাপগুলো যখন ঘটছে তখনই ব্রাউজারে পাঠানো হয় |
+| **STR** | Suspicious Transaction Report | A corpus topic<br>**বাংলা:** সন্দেহজনক লেনদেন প্রতিবেদন — corpus-এর একটা বিষয় |
+| **tsvector / GIN** | — | Postgres' full-text representation and the index type over it; this is how BM25-style lexical search is served from the same row as the embedding<br>**বাংলা:** Postgres-এর পূর্ণ-পাঠ রূপ আর তার index; embedding যে সারিতে, BM25-ধাঁচের শব্দ-খোঁজও সেই সারি থেকেই আসে |
+| **WCAG** | Web Content Accessibility Guidelines | Version 2.1, levels A and AA — the accessibility bar every screen is audited against<br>**বাংলা:** ওয়েব অভিগম্যতার মান, সংস্করণ ২.১, স্তর A ও AA — প্রতিটা স্ক্রিন এর বিপরীতে পরীক্ষা করা |
 
 ---
 # PART I — What this project is
@@ -336,6 +345,8 @@ This project closes that gap with a real **evaluation harness** measuring retrie
 
 ### What a reviewer sees
 
+**বাংলা।** একজন রিভিউয়ার প্রথম যে জিনিসগুলো চোখে দেখেন — নিচের সারিগুলো ঠিক সেগুলোই।
+
 | Signal | How this project proves it |
 |--------|---------------------------|
 | You measure, not guess | Recall@k, MRR, nDCG, faithfulness, citation accuracy |
@@ -348,6 +359,8 @@ This project closes that gap with a real **evaluation harness** measuring retrie
 ---
 
 # 2. The core engineering decision
+
+**বাংলা।** পুরো প্রজেক্টের মূল প্রকৌশল সিদ্ধান্তটা এখানে — কেন retrieval নয়, মাপাটাই মূল কাজ।
 
 ### The naive RAG everyone builds
 
@@ -366,6 +379,8 @@ Question → embed → top-5 chunks → stuff into prompt → LLM answers
 | No abstention | তথ্য না থাকলেও উত্তর বানিয়ে দেয় | Dangerous |
 
 ### What you build instead
+
+**বাংলা।** সাধারণ RAG-এর বদলে এখানে যা বানানো হয়েছে: ingestion → হাইব্রিড retrieval → citation সহ উত্তর → আর সবার উপরে মূল্যায়ন harness।
 
 ```
                     ┌─────────────────────────────────────────┐
@@ -485,6 +500,8 @@ banking-compliance-rag-eval/
 
 ### The one-way dependency rule
 
+**বাংলা।** নির্ভরতা একমুখী: একটা domain নিচের শেয়ার করা স্তর import করতে পারে, কিন্তু পাশের domain-এর ভেতরটা নয় — শুধু তার schema। `common/` উপরের কিছুই import করে না, আর `os.environ` পড়ে একমাত্র `config.py`। এই নিয়মের জন্যই প্রতিটা module আলাদা করে টেস্ট করা যায়, আর unit টেস্ট ডেটাবেস-মডেল-নেটওয়ার্ক ছাড়াই কয়েক সেকেন্ডে চলে।
+
 ```
 evaluation/              ← offline suites. Imports src/. Nothing imports it.
   ↓
@@ -507,6 +524,8 @@ why the unit tests run in seconds with no database, no model
 download and no network.
 
 ### Data model — 13 tables, 4 schemas, 1 database
+
+**বাংলা।** পুরো আর্কিটেকচারটা একটা সারিতে ধরা আছে — `chunks`। passage, তার `vector(384)` embedding (HNSW index সহ), আর generated `tsvector` (GIN index সহ) একই সারির কলাম, একই INSERT-এ লেখা। তাই একটা chunk শব্দ-index-এ আছে অথচ vector-index-এ নেই — এটা ঘটা অসম্ভব। দুটো আলাদা store হলে এই অমিল ঘটত, বাইরে থেকে ধরাও যেত না, শুধু অকারণে recall কমে যেত।
 
 ```
 rag_core    documents · chunks · ingest_runs
@@ -556,6 +575,8 @@ never built a retrieval system.
 ---
 
 # 4. The whole project in one read
+
+**বাংলা।** এই অধ্যায়টা একবার উপর থেকে নিচ পড়লেই পুরো প্রজেক্ট বোঝার জন্য লেখা — আগের কোনো জ্ঞান লাগে না।
 
 ## 4.1 Summary in sixty seconds
 
@@ -868,6 +889,8 @@ recall loss.
 
 ## 4.6 Where every piece of code lives
 
+**বাংলা।** "এক লাফে যেকোনো জিনিস খুঁজে পাওয়া" — প্রতি দায়িত্বের জন্য এক সারি। প্রতিটা হিসাব সহ পূর্ণ তালিকা আছে [`docs/code-navigation.md`](docs/code-navigation.md)-এ।
+
 "Find anything in one hop" — one row per concern. The exhaustive version,
 including every calculation, is [`docs/code-navigation.md`](docs/code-navigation.md).
 
@@ -934,6 +957,8 @@ this system, and no number is quoted in place of one
 
 ## 4.8 What a novice should take away
 
+**বাংলা।** নতুন কেউ এই প্রজেক্ট থেকে যে কথাগুলো নিয়ে যাবেন।
+
 | Lesson | Why it generalises beyond this project |
 |---|---|
 | **A demo and a system differ by the measurement, not the model.** | Swapping in a bigger model is an afternoon. Being able to prove the swap helped is the job. |
@@ -944,6 +969,8 @@ this system, and no number is quoted in place of one
 | **Keep the lexical and vector indexes in the same row.** | Two stores can disagree, invisibly. One row cannot. |
 
 ## 4.9 Run it yourself
+
+**বাংলা।** `make up` Postgres ও Redis তোলে, migration চালায়, ডেমো ইউজার বানায়, corpus ঢোকায়, আর দুটো সার্ভিসই চালু করে। উত্তর পেতে একটা generator লাগে: `make ollama-up && make ollama-pull` ডিফল্ট মডেল নামায়, অথবা `LLM_PROVIDER=echo` দিলে কোনো মডেল ছাড়াই সিস্টেম ঘুরে দেখা যায়। `make help` ৬৩টা target দেখায়। কিছু আটকে গেলে [§12](#12-troubleshooting) দেখুন — ওখানে যেসব সমস্যা সত্যিই ঘটেছে সেগুলোই লেখা।
 
 ```bash
 cp backend/.env.example backend/.env        # 1. settings (defaults work)
@@ -983,6 +1010,8 @@ failures that have actually happened.
 
 ## 4.11 How it scales further — the next limit
 
+**বাংলা।** এরপর স্কেল করতে গেলে প্রথম যে দেয়ালে ধাক্কা লাগবে।
+
 | Component | Where it breaks first | The change that lifts it |
 |---|---|---|
 | Cross-encoder rerank | CPU-bound and on the request path; concurrency is bounded by cores | Move reranking to a queue, or to a GPU worker — `TORCH_DEVICE` already selects CUDA or Apple Metal |
@@ -993,6 +1022,8 @@ failures that have actually happened.
 | Audit chain | Verification walks every row | Checkpoint the chain periodically and verify from the last checkpoint |
 
 ## 4.12 Impacts — who this changes things for
+
+**বাংলা।** **যা এই প্রজেক্ট বদলায় না, স্পষ্ট করেই বলি:** এটা কোনো মডেলকে বিশ্বাসযোগ্য বানায় না, মূল নথি পড়ার দরকার দূর করে না, যে নথি index করা হয়নি তার উপর কাজ করে না, আর আসল সার্কুলার বা আসল ব্যবহারকারীর উপর কখনো পরীক্ষা করা হয়নি।
 
 | Role | What changes | Measured? | What does **not** change |
 |---|---|---|---|
@@ -1008,6 +1039,8 @@ not work on documents it has not indexed, and it has never been tested on
 real regulatory text or with real users.
 
 ## 4.13 A guided code walk — one question, end to end
+
+**বাংলা।** ফাইলগুলো খুলে পাশে রেখে একটা বাস্তব প্রশ্নের পুরো পথ অনুসরণ করুন — **"নগদ লেনদেন রিপোর্টের সীমা কত?"** মাঝখানে তিনটে breakpoint সিস্টেমের চরিত্রটা দেখিয়ে দেয়।
 
 Follow one realistic question with the files open:
 **"What is the cash transaction reporting threshold?"**
@@ -1063,6 +1096,8 @@ and the judge is a model.
 
 ## 5.2 No monetary figure that is not in a retrieved passage
 
+**বাংলা।** উত্তরে থাকা প্রতিটা টাকার অঙ্ক `Decimal` হিসেবে পড়া হয় এবং সরবরাহ করা passage-গুলোর কোনো একটায় থাকতেই হবে। কোথাও না থাকলে উত্তরটা অনিরাপদ, আর সেটা কত শতাংশ ঘটে (`unsupported_amount_rate`) তা একটা মেট্রিক — যার সীমা **0.000**। এটাই প্রজেক্টের সবচেয়ে জরুরি নিয়ন্ত্রণ, কারণ পাঠক সীমার উপর ভিত্তি করে কাজ করেন; পাশে citation থাকলে তিনি আর যাচাই করেন না।
+
 **What it refuses.** Every amount in the answer is parsed as a `Decimal`
 and must appear in one of the supplied passages. An amount that appears
 nowhere makes the answer unsafe, and the rate at which that happens
@@ -1090,6 +1125,8 @@ now counts a separator only *between* digit groups — bug 18 in
 
 ## 5.3 Abstention is a typed outcome, not an error
 
+**বাংলা।** rerank-এর পরেও সেরা passage-এর স্কোর যদি সীমার (ডিফল্ট 0.25) নিচে থাকে, সিস্টেম উত্তরই তৈরি করে না — কারণ ও স্কোর সহ একটা abstention ফেরত দেয়। দুদিক থেকেই মাপা হয়: ঠিকভাবে না-বলা (`correct_abstention_rate`) আর অকারণে না-বলা (`over_abstention_rate`) — একটাকে টিউন করতে গেলে অন্যটা চুপচাপ নষ্ট হয়ে যায় বলে দুটোই আলাদা রাখা হয়েছে।
+
 **What it refuses.** If the best passage after reranking scores below the
 relevance floor (0.25 by default), the system does not generate at all. It
 returns an abstention carrying the reason and the score that triggered it.
@@ -1114,6 +1151,8 @@ says so, because it is the kind of thing that gets "fixed" by someone
 tidying up.
 
 ## 5.4 The audit trail is append-only and tamper-evident
+
+**বাংলা।** প্রতিটা ঘটনার hash হয় `row_hash = SHA256(previous_hash ‖ canonical_json(payload))` নিয়মে, তাই প্রতিটা সারি তার আগেরটার সাথে বাঁধা। অ্যাপ্লিকেশনে `UPDATE` বা `DELETE`-এর কোনো পথ নেই, আর `make audit` পুরো শিকলটা আবার গুনে দেখে। **যেখানে বেশিরভাগ বাস্তবায়ন ভুল করে:** যে verifier শুধু নিজের সারির hash মেলায়, সে **মুছে ফেলা** সারি ধরতে পারে না। এখানকার verifier বিষয়বস্তু *আর* শিকলের জোড়া — দুটোই মেলায়, তাই ফাঁক ধরা পড়ে।
 
 **What it refuses.** Every event is hashed as
 `row_hash = SHA256(previous_hash ‖ canonical_json(payload))`, so each row
@@ -1142,6 +1181,8 @@ actor's id, email and role are copied into the row at write time
 
 ## 5.5 Money is `Decimal`, and a `float` is rejected
 
+**বাংলা।** [`backend/src/common/money.py`](backend/src/common/money.py) `float` পেলে রূপান্তর করে না, সরাসরি ব্যর্থ হয় — এটা lint নিয়ম নয়, চলন্ত অবস্থার প্রত্যাখ্যান, টেস্ট সহ। কারণ বাইনারি floating point-এ `0.1 + 0.2 != 0.3`; আর যে সিস্টেম নিয়ন্ত্রক সীমা উদ্ধৃত করে, সেখানে শেষ ঘরের গোলমাল মানে অন্য একটা সীমা। চুপচাপ রূপান্তর করার চেয়ে ব্যর্থ হওয়া ভালো, কারণ তখন ভুলটা রিপোর্টে নয়, টেস্টে ধরা পড়ে।
+
 **What it refuses.** [`backend/src/common/money.py`](backend/src/common/money.py)
 raises on a `float` argument instead of converting it. Not a lint rule, not
 a convention — a runtime refusal, with tests.
@@ -1156,6 +1197,8 @@ stays inside a string in the answer text is still just text. That is what
 [§5.2](#52-no-monetary-figure-that-is-not-in-a-retrieved-passage) is for.
 
 ## 5.6 An independent judge, and what that does not buy
+
+**বাংলা।** judge মডেল generator-এর চেয়ে ভিন্ন পরিবারের (শেষ পূর্ণ রানে `qwen3:8b`-কে নম্বর দিয়েছে `gemma3:12b`)। `judge_is_independent` রানের সাথেই জমা থাকে আর স্কোর যেখানে দেখানো হয় সেখানেই দেখা যায়, যাতে নিজে-নিজেকে দেওয়া নম্বরকে স্বাধীন নম্বর ভুল করা না যায়। তবে judge আর generator একই ধরনের ডেটায় শেখা, তাই পক্ষপাতও ভাগাভাগি করে — পরিবার আলাদা রাখা সবচেয়ে সস্তা প্রতিকার, সমাধান নয়।
 
 **What it refuses.** Judged metrics are produced by a model from a
 different family than the generator (`gemma3:12b` judging `qwen3:8b` in the
@@ -1174,6 +1217,8 @@ membership against the golden labels — are the ones to argue from.
 
 ## 5.7 The configuration cannot drift from the documentation
 
+**বাংলা।** কোডে কোনো setting আছে অথচ `.env.example`-এ নেই (বা উল্টোটা) হলে `make check-env` ব্যর্থ হয়। আজ মাপা: **১৯২/১৯২ backend setting, ৫৯/৫৯ frontend variable।** যা ধরে না: কোনো setting-এর *বর্ণনা* ভুল হলে — এটা থাকা যাচাই করে, সত্যতা নয়।
+
 **What it refuses.** `make check-env` fails when a setting exists in code
 without a documented counterpart in `.env.example`, or the reverse.
 Measured today: **192/192 backend settings, 59/59 frontend variables.**
@@ -1191,6 +1236,8 @@ a different configuration.
 
 ## 5.8 The system refuses to boot unsafely in production
 
+**বাংলা।** `APP_ENV=production` হলে চালু হওয়ার সময়ই ডেমো পাসওয়ার্ড, ডিফল্ট secret key, ঢিলেঢালা CORS তালিকা আর অনুপস্থিত ডেটাবেস URL বাতিল হয় — সার্ভ করার বদলে process বন্ধ হয়ে যায়। যা ধরে না: যা সে দেখতেই পায় না — খোলা security group, পাবলিক ডেটাবেস পোর্ট, এনক্রিপ্ট না করা ডিস্ক।
+
 **What it refuses.** With `APP_ENV=production`, startup validation rejects
 the demo credentials, a default secret key, a permissive CORS origin list,
 and a missing database URL. The process exits rather than serving.
@@ -1202,6 +1249,8 @@ and a missing database URL. The process exits rather than serving.
 an open security group, a public database port, an unencrypted volume.
 
 ## 5.9 Spending has a ceiling
+
+**বাংলা।** কোনো রানের আনুমানিক খরচ `MAX_SPEND_USD_PER_RUN` (ডিফল্ট $1.00) ছাড়ালে সেটা শুরুই হয় না। provider অনুযায়ী token গুনে খরচ অনুমান হয় আর `estimated_usd` হিসেবে রানের সাথে জমা থাকে। লোকাল provider-এ অঙ্কটা $0, তাই পাহারাটা কখনো জাগে না — এটা সেই দিনের জন্য, যেদিন কেউ `LLM_PROVIDER=openai` দিয়ে ১৫৫টা প্রশ্নের রান শুরু করবেন।
 
 **What it refuses.** A run whose estimated cost exceeds
 `MAX_SPEND_USD_PER_RUN` (default $1.00) does not start. Cost is estimated
@@ -1216,6 +1265,8 @@ figure is $0 and the guard never fires — it exists for the day someone
 sets `LLM_PROVIDER=openai` and starts a 155-question run.
 
 ## 5.10 Rate limits survive a second replica
+
+**বাংলা।** প্রতিটা পরিচয়ের জন্য sliding window, Redis sorted set-এ, আর পড়া-বদলানো-লেখা পুরোটা একটা Lua script-এ — তাই atomic: ডিফল্ট ১২০/মিনিট, login ১০, ask ২০, ingest ৪, evaluation ১০/ঘণ্টা। মেমোরিতে গুনলে replica-র সংখ্যা দিয়ে সীমা গুণ হয়ে যায় — দুটো replica-তে ১০-এর সীমা আসলে ২০, আর login সীমাটা নিরাপত্তার নিয়ন্ত্রণ।
 
 **What it refuses.** A sliding window per identity, implemented as a Redis
 sorted set driven by a Lua script so the read-modify-write is atomic:
@@ -1239,6 +1290,8 @@ form — bug 24 in [§9.8](#98-every-defect-found-during-the-build).
 
 ## 5.11 Every screen is accessible, and it is checked by a machine
 
+**বাংলা।** end-to-end suite দশটা স্ক্রিনেই axe-core চালায়, আলো ও অন্ধকার দুই মোডে; একটা WCAG 2.1 A/AA লঙ্ঘন হলেই বিল্ড ফেল। মাপা: **দশ স্ক্রিনে ০টি লঙ্ঘন।** যা ধরে না: স্বয়ংক্রিয় পরীক্ষা যা পারে না — পড়ার ক্রম যুক্তিসঙ্গত কিনা, label-এ কাজের কথা আছে কিনা, screen-reader ব্যবহারকারী আসলেই কাজ শেষ করতে পারেন কিনা।
+
 **What it refuses.** The end-to-end suite runs axe-core against all ten
 screens in light and dark mode; a WCAG 2.1 A/AA violation fails the build.
 Measured: **0 violations across ten screens.**
@@ -1257,6 +1310,8 @@ manual audit and no assistive-technology testing has been done
 ---
 
 # 6. Roles and permissions
+
+**বাংলা।** চারটি ভূমিকা, কে কী পারে, আর সেটা কোথায় কার্যকর হয়।
 
 ## 6.1 The four roles
 
@@ -1278,6 +1333,8 @@ prevent.
 **Where:** [`backend/src/auth/constants.py`](backend/src/auth/constants.py)
 
 ## 6.2 Who can do what
+
+**বাংলা।** নিচের ছকে প্রতিটা endpoint-এর বিপরীতে কোন ভূমিকা লাগে তা দেওয়া আছে। audit-এর endpoint তিনটি **শুধু admin**-এর; `/health` আর `/branding` সবার জন্য খোলা; `/config` দেখতে সাইন-ইন লাগে।
 
 | Capability | viewer | analyst | reviewer | admin | Endpoint |
 |---|:--:|:--:|:--:|:--:|---|
@@ -1337,6 +1394,8 @@ document depends on that instrument staying fixed
 
 ## 6.5 What the permission model deliberately does not do
 
+**বাংলা।** এই permission মডেল ইচ্ছে করেই যা করে না — এবং কেন করে না।
+
 | Not done | Why |
 |---|---|
 | **Per-document or per-tenant access control** | There is one corpus and one tenant. Row-level isolation is listed as a prerequisite for multi-bank use ([§4.10](#410-what-else-could-be-built)) rather than half-built now. |
@@ -1357,6 +1416,8 @@ Every chapter below has the same six parts, so the shape is learned once:
 works → where the code lives → what was measured → what it does not do.**
 
 ## 7.1 Asking a question
+
+**বাংলা।** একজন compliance officer-এর দরকার আসল passage, ঘুরিয়ে লেখা সারাংশ নয়। এই ফিচারের কাজ: শুধু আনা লেখা থেকে উত্তর দেওয়া, আর উত্তরটা এক নজরে যাচাইযোগ্য রাখা। কাজের ধাপ তেরোটা — [§4.3](#43-the-flow--one-question-end-to-end)-এ সেই ক্রমেই দেওয়া।
 
 **What problem it exists for.** A compliance officer needs the passage, not
 a paraphrase. The feature exists to answer from retrieved text and to make
@@ -1388,6 +1449,8 @@ being re-measured and **no faithfulness figure is stated**
 memory, or answers that combine more than the final five passages.
 
 ## 7.2 Hybrid retrieval and the Retrieval Lab
+
+**বাংলা।** embedding অর্থ বোঝে কিন্তু শনাক্তকারী হারায়। "Circular 26 of 2019" চাইলে dense retrieval *অন্য* একটা সার্কুলারের passage আনে, কারণ বাক্যদুটো প্রায় একই অর্থের। আবার শব্দ-খোঁজ token পায় কিন্তু ঘুরিয়ে বলা কথা মিস করে। দুটো ব্যর্থতাই বাস্তব, তাই দুটো retriever-ই চলে — একই সারির উপর HNSW cosine আর Postgres full-text, `Σ 1/(k + rank)` দিয়ে মেশানো, তারপর rerank। **Retrieval Lab** স্ক্রিন তিনটে (dense, lexical, hybrid) পাশাপাশি চালিয়ে দেখায় কে কী আলাদা করে পেল।
 
 **What problem it exists for.** Embeddings find meaning and lose
 identifiers. Ask for "Circular 26 of 2019" and dense retrieval returns a
@@ -1426,6 +1489,8 @@ reports the minimum effect it could have detected instead of claiming one
 ([§8.4](#84-the-ablation-study-eight-configurations-and-a-null-result-worth-more-than-a-win)).
 
 ## 7.3 The corpus: ingestion and upload
+
+**বাংলা।** মেট্রিক যে কেউ repo clone করে আবার বের করতে পারবেন — এই শর্তেই আসল সার্কুলার বাদ: ওগুলো পুনঃবিতরণ করা যায় না, আর একই নামে সংশোধিত হয়ে যায়। তাই corpus হলো ১৮টা কৃত্রিম, watermark করা নথি, সাথে নিজের নথি দেওয়ার জন্য পাহারা দেওয়া একটা upload পথ। লেখার আগে সাতটা যাচাই হয় — ফাইলের নাম কমিয়ে নেওয়া হয়, কারণ ওটা একইসাথে path **ও** doc id।
 
 **What problem it exists for.** Metrics must be reproducible by anyone who
 clones the repository, which rules out real circulars — they cannot be
@@ -1471,6 +1536,8 @@ and no provenance chain back to an issuing authority.
 
 ## 7.4 The evaluation harness
 
+**বাংলা।** "আমাদের RAG ভালো কাজ করে" — এটা কেউ যাচাই করতে পারে না। harness সেটাকে বদলে দেয় আস্থা-ব্যবধান সহ সংখ্যায়, আর তার চেয়েও জরুরি — প্রশ্নসেটটা আসলে *কতটুকু* ধরতে পারত সেই কথায়। কাজের ধাপ: golden প্রশ্ন লোড → পুরো pipeline-এ চালানো → Recall@k, Precision@k, MRR, nDCG, hit rate, abstention ও unsupported-amount হার গণনা → স্বাধীন মডেল দিয়ে বিশ্বস্ততা যাচাই → bootstrap ব্যবধান → একটা `eval_runs` সারি আর প্রতি প্রশ্নে একটা `eval_question_results` সারি লেখা।
+
 **What problem it exists for.** "Our RAG system works well" is not a
 claim anyone can check. The harness turns it into numbers with intervals,
 and — crucially — into a statement about what the question set *could* have
@@ -1514,6 +1581,8 @@ inter-annotator agreement figure, because there is one labeller
 
 ## 7.5 The ablation study
 
+**বাংলা।** RAG-এর প্রতিটা অংশ লোককথায় ন্যায্যতা পায় — "rerank কাজে লাগে", "hybrid dense-কে হারায়"। এই ফিচার সেই দাবিগুলো এই corpus-এ পরীক্ষা করে, আর যা পাওয়া যায় তা-ই প্রকাশ করে — কিছুই না পাওয়া গেলে সেটাও।
+
 **What problem it exists for.** Every RAG component is justified by
 folklore — "reranking helps", "hybrid beats dense". This feature exists to
 test those claims on this corpus and to publish whatever it finds,
@@ -1547,6 +1616,8 @@ for them is stated here ([§9.9](#99-what-could-not-be-verified)).
 
 ## 7.6 The golden set
 
+**বাংলা।** লেবেলগুলোই আসল মাপার যন্ত্র। এই ডকুমেন্টের বাকি সব কথা আসলে ওই লেবেল নিয়েই বলা। `data/golden/questions.jsonl` সত্যের উৎস; `POST /evaluation/golden/sync` ফাইল আর টেবিল মেলায়; Golden Set স্ক্রিন লাইভ যাচাই সহ লেবেল সম্পাদনা করে।
+
 **What problem it exists for.** The labels *are* the measuring instrument.
 Everything else in this document is a statement about them.
 
@@ -1577,6 +1648,8 @@ agreement — the largest single credibility gap in the project
 ([§9.5](#95-the-gaps-numbered)).
 
 ## 7.7 The answer feedback loop
+
+**বাংলা।** শুধু হাতে লিখে বাড়ানো golden set ধীরে বাড়ে, আর লেখকের অন্ধ জায়গাতেই আটকে থাকে। এটাই একমাত্র পথ যেখানে ব্যবহারের ভেতর দিয়ে ডেটাসেট বাড়ে। তিনটে রায় রাখা হয়েছে, দুটো নয়: *ভুল* মানে উত্তর তৈরির দোষ, আর *অসম্পূর্ণ* প্রায় সবসময়ই retrieval-এর দোষ — দুটোকে এক thumbs-down-এ মেশালে "কোথায় খুঁজতে হবে" সেই তথ্যটাই হারিয়ে যায়।
 
 **What problem it exists for.** A golden set that only grows by authoring
 grows slowly and in the author's blind spots. This is the one path by
@@ -1621,6 +1694,8 @@ that would need two evaluation runs either side of a promotion.
 detect duplicate complaints.
 
 ## 7.8 Streamed answers
+
+**বাংলা।** লোকাল 8B মডেলের সময় লাগে কয়েক সেকেন্ড থেকে কয়েক ডজন সেকেন্ড; ততক্ষণ ফাঁকা স্ক্রিন মানে ব্যবহারকারীর কাছে "নষ্ট"। **আসল সিদ্ধান্তটা হলো কী stream করা হয় *না*:** উত্তর সম্পূর্ণ না হওয়া পর্যন্ত কিছুই যাচাই করা যায় না — citation মেলানো যায় না, টাকার অঙ্ক passage-এর সাথে মেলানো যায় না। তাই `STREAM_ANSWER_TOKENS` **বন্ধ**; বদলে stream হয় ধাপের খবর আর আনা passage-গুলো — গতির অনুভূতির প্রায় পুরোটা, ঝুঁকির কিছুই নয়।
 
 **What problem it exists for.** A local 8B model takes seconds to tens of
 seconds. A blank screen for that long reads as broken.
@@ -1668,6 +1743,8 @@ keep-alive would need a thread; a proxy with a short idle timeout can cut a
 long generation.
 
 ## 7.9 Query rewriting and HyDE
+
+**বাংলা।** ব্যবহারকারীর ভাষা আর corpus-এর ভাষা সবসময় এক নয়; term expansion আর HyDE তার দুটো প্রচলিত উত্তর। **দুটোই বানানো আছে, দুটোই বন্ধ** — কারণ "query expansion কি কাজে লাগে?" একটা মাপার মতো প্রশ্ন, আর এই প্রজেক্টের পুরো বক্তব্যই হলো এমন প্রশ্ন ধরে নেওয়া নয়, মেপে দেখা।
 
 **What problem it exists for.** A user's phrasing is not always the
 corpus's phrasing. Term expansion and Hypothetical Document Embeddings are
@@ -1742,6 +1819,8 @@ JUDGE_MODEL=qwen2.5:14b  # a DIFFERENT family, so it is not self-grading
 
 ### 7.10.1 How the two variables resolve a model
 
+**বাংলা।** `LLM_PROVIDER` ঠিক করে কোন adapter, আর `LLM_TIER` ঠিক করে কোন মডেলের নাম পড়া হবে। মীমাংসা হয় একটাই জায়গায় — `Settings.model_for()` — তাই "টিউন করার সময় সস্তা মডেল, প্রকাশের সংখ্যার জন্য শক্তিশালীটা" এক লাইনের বদল। **API key ছাড়া ক্লাউড provider বাছলে চালু হওয়ার সময়ই ব্যর্থ হয়**, প্রথম প্রশ্নের সময় নয়।
+
 `LLM_PROVIDER` picks the adapter; `LLM_TIER` picks which model name is read:
 
 | Provider | `free` reads | `paid` reads |
@@ -1758,6 +1837,8 @@ a one-line change. **A selected cloud provider without its API key fails
 at startup**, not on the first question a user asks.
 
 ### 7.10.2 Ollama — local, free, offline (the default)
+
+**বাংলা।** `health` দেখে মডেলটা আসলেই নামানো আছে কিনা — কারণ daemon চলছে অথচ মডেল নেই, এই অবস্থায় প্রথম আসল প্রশ্নেই 404 আসে, যা সমস্যা ধরার অনেক খারাপ জায়গা। যেকোনো নামানো মডেল চলে: `ollama list` দিয়ে দেখে `OLLAMA_MODEL` সেট করে restart দিন।
 
 ```bash
 curl -fsSL https://ollama.com/install.sh | sh    # Linux
@@ -1791,6 +1872,8 @@ Any pulled model works — `ollama list` shows yours, then set
 
 ### 7.10.3 Google Gemini — free tier
 
+**বাংলা।** ফ্রি টিয়ারের rate limit সত্যিকারের, আর একটা পূর্ণ মূল্যায়নে প্রায় ১০২টা কল লাগে। তাই 429 এলে সেটা সাধারণ ব্যর্থতা হিসেবে নয়, এই প্রসঙ্গ সহ জানানো হয়।
+
 ```bash
 # 1. Key: https://aistudio.google.com/apikey
 # 2. backend/.env
@@ -1805,6 +1888,8 @@ Free-tier rate limits are real, and a full evaluation is ~102 calls. A 429
 is reported with that context rather than as a generic failure.
 
 ### 7.10.4 OpenAI — paid
+
+**বাংলা।** `OPENAI_BASE_URL` বদলানো যায়, তাই OpenAI-সঙ্গতিপূর্ণ যেকোনো endpoint — vLLM, LM Studio, gateway, Azure — নতুন adapter ছাড়াই চলে। মনে রাখবেন, OpenAI ও Anthropic-এ `LLM_TIER=free` মানে বিনামূল্যে নয়, সস্তা মডেল।
 
 ```bash
 # Key: https://platform.openai.com/api-keys
@@ -1822,6 +1907,8 @@ vLLM, LM Studio, a gateway, Azure — works with no new adapter.
 
 ### 7.10.5 Anthropic — paid
 
+**বাংলা।** `health` শুধু বলে key আছে কিনা — key সত্যিই কাজ করে কিনা দেখতে টাকা লাগে এমন একটা কল দরকার, আর health check-এ টাকা খরচ করা চলে না। তাই আউটপুট বেশি কিছু দাবি না করে এটাই বলে।
+
 ```bash
 # Key: https://console.anthropic.com/settings/keys
 #   LLM_PROVIDER=anthropic
@@ -1836,6 +1923,8 @@ rather than implying more.
 
 ### 7.10.6 `echo` — no model at all
 
+**বাংলা।** এটা সত্যিকারের, বেছে নেওয়ার মতো একটা provider: আনা passage থেকেই ঠিকঠাক citation চিহ্ন সহ উত্তর সাজায়, আর কিছুই বানায় না। CI এটাই ব্যবহার করে — তাই prompt সাজানো, citation পড়া, টাকার অঙ্কের পাহারা সহ পুরো generation পথ কয়েক সেকেন্ডেই পরীক্ষা হয়ে যায়, কোনো ডাউনলোড বা key ছাড়াই।
+
 ```ini
 LLM_PROVIDER=echo
 ```
@@ -1846,6 +1935,8 @@ the full generation path — prompt assembly, citation parsing, the figure
 guardrail — is exercised in seconds with no download and no key.
 
 ### 7.10.7 The cost guard
+
+**বাংলা।** টাকা হারায় harness-এই: ৫১ প্রশ্নের পূর্ণ মূল্যায়নে প্রায় ১০২টা কল, আর ablation সেটাকে কনফিগারেশনের সংখ্যা দিয়ে গুণ করে। পাহারাটা **প্রথম বিলযোগ্য কলের আগেই** খরচ হিসাব করে ফেলে এবং ছাদ পেরোলে থামিয়ে দেয়, তাই এতে ধরা পড়লে এক পয়সাও যায় না। হিসাবটা ইচ্ছে করেই বেশি ধরে, আর অচেনা পেইড মডেলকে ফ্রি নয় — দামি ধরে, যাতে নাম বদলে পাহারা এড়ানো না যায়।
 
 ```ini
 COST_GUARD_ENABLED=true
@@ -1862,6 +1953,8 @@ is priced pessimistically rather than as free, so a model rename cannot
 bypass it.
 
 ### 7.10.8 Embedding providers are separate
+
+**বাংলা।** কারণ embedding মডেলই ঠিক করে **জমা হওয়া vector-এর মাত্রা**। embedding মডেল বদলালে জমা থাকা প্রতিটা vector অকেজো হয়ে যায়; `make reindex` আবার embed করে। মিল না থাকলে store **প্রতিটা query প্রত্যাখ্যান করে** — কারণ এটাই RAG-এর একমাত্র ব্যর্থতা যাতে কোনো error-ই হয় না: দুই মডেলের vector-এর cosine দূরত্বও দেখতে একদম স্বাভাবিক সংখ্যা, তাই সিস্টেম আত্মবিশ্বাসের সাথে নয়েজ থেকে উত্তর দিয়ে যেত।
 
 Because the embedding model determines the **stored vector dimension**.
 
@@ -1965,6 +2058,8 @@ not fit and the rest stayed on CPU.
 
 ## 7.11 The frontend
 
+**বাংলা।** পরিকল্পনায় শুধু একটা FastAPI সার্ভিস ছিল। ফ্রন্টএন্ড যোগ করা হয়েছে কারণ পুরো প্রজেক্টের সবচেয়ে স্পষ্ট প্রদর্শনী হলো **Retrieval Lab**, আর সেটা টার্মিনালে হয় না — তিনটে ক্রমতালিকা পাশাপাশি, সাথে কোন retriever একা কী পেল। প্রযুক্তি: React 18, JSX + JSDoc (TypeScript নয়), Ant Design 5, Tailwind, TanStack Query 5, feature অনুযায়ী ফোল্ডার, প্রতিটা স্ক্রিন lazy-load।
+
 > The plan specified a FastAPI service. A frontend was added because the
 > **Retrieval Lab** is the clearest demonstration in the whole project and
 > it cannot exist in a terminal: three ranked lists side by side, with what
@@ -1986,6 +2081,8 @@ feature-sliced directories, every screen lazily loaded.
 | **Configuration** | The exact active settings, read-only. |
 
 ### 7.11.1 Three files carry the frontend's rules
+
+**বাংলা।** ফ্রন্টএন্ডের সব নিয়ম তিনটে ফাইলেই ধরা — নিচের ছকে কোনটা কী ঠিক করে।
 
 | File | Rule |
 |---|---|
@@ -2022,6 +2119,8 @@ and a table view, so identity never depends on colour alone.
 
 ### 7.11.3 Rebranding is one edit
 
+**বাংলা।** hex মানগুলো **উদ্ধৃতিচিহ্নে** রাখা, কারণ dotenv ফাইলে উদ্ধৃতি ছাড়া `#` মানে মন্তব্য — তখন variable চুপচাপ ফাঁকা হয়ে যায় আর UI ডিফল্টে ফিরে যায় (§9.8-এর ২০ নম্বর বাগ)। ব্র্যান্ডের মূল রং teal-600 নয়, teal-700 `#0F766E` — কারণ teal-600-এর উপর লেখার contrast মাপা হয়েছে 3.74:1, যা ৪.৫:১ নিয়মের নিচে; `#0D9488` চার্টের প্রথম সিরিজ হিসেবেই থাকে, যেখানে ৩:১ নিয়ম খাটে।
+
 ```ini
 # frontend/.env
 VITE_APP_NAME=ClauseLens
@@ -2046,6 +2145,8 @@ footer. Nothing is hardcoded.
 ---
 
 ## 7.12 Rate limiting that survives a second replica
+
+**বাংলা।** Redis sorted set-এ sliding window, আর পড়া-ছাঁটা-গোনা-লেখা পুরোটা একটা **Lua script**-এ, তাই atomic। এক load balancer-এর পেছনে দুটো API process-কে একই বাজেট ভাগ করতে হয়; প্রতি process-এ আলাদা গুনলে N replica-তে N গুণ সীমা — অর্থাৎ নিয়ন্ত্রণটা থাকার ভান করে, আসলে থাকে না। Redis-এ সমস্যা হলে in-process window-তে নেমে আসে আর log হয় **একবার**, প্রতি request-এ নয়।
 
 A sliding window in a Redis sorted set, with the read-trim-count-write
 sequence in a **Lua script** so it is atomic. Two API processes behind one
@@ -2089,7 +2190,11 @@ explicit "not measured" wherever a number does not exist.
 
 # 8. Benchmarks — the measurements and how to re-run them
 
+**বাংলা।** এই অংশের প্রতিটা সংখ্যা মাপা, আর পাশে সেই কমান্ডটাই দেওয়া যা দিয়ে আপনি নিজে আবার মাপতে পারবেন।
+
 ## 8.1 Retrieval quality on the shipped corpus
+
+**বাংলা।** `make up && make eval` (retrieval, ফ্রি) আর `make eval-full` (উত্তরের মান) দিয়ে নিজে চালিয়ে দেখুন। corpus repo-র সাথেই আসে, তাই এই সংখ্যাগুলো **দাবি নয়, যাচাইযোগ্য**। সেটআপ: হাইব্রিড (dense + BM25, RRF) · cross-encoder rerank · section chunking · `all-MiniLM-L6-v2` · generator `qwen3:8b` · judge `gemma3:12b` · **১৮ নথি → ৩৮৮ chunk** · **১৫৫টা লেবেল করা প্রশ্ন** (১৩১ উত্তরযোগ্য + ২৪টা abstention পরীক্ষা) · **$0, পুরোপুরি লোকাল**।
 
 Reproduce with `make up && make eval` (retrieval, free) and `make eval-full`
 (answer quality). The corpus ships with the repository, so these numbers are
@@ -2214,6 +2319,8 @@ number that reads as precision and is noise.
 
 ### 8.3.1 Bootstrap confidence intervals
 
+**বাংলা।** ২,০০০ বার ফেরত-সহ নমুনা নিয়ে প্রতিবার গড় বের করা হয়, তারপর ২.৫ ও ৯৭.৫ শতাংশক নেওয়া হয়। এটা non-parametric, অর্থাৎ বণ্টন নিয়ে কোনো অনুমান করে না — যা জরুরি, কারণ retrieval-এর মেট্রিক স্পষ্টতই normal নয়: `recall@1` শূন্য আর একের স্তূপ, MRR দলা পাকায় ১, ০.৫, ০.৩৩-এ। seed বাঁধা, কারণ **একই ডেটায় দুই রানে যে ব্যবধান নড়ে যায়, সেটা কেউ যাচাই করতে পারে না।**
+
 2,000 resamples with replacement, recompute the mean each time, take the
 2.5th and 97.5th percentiles. Non-parametric, so it assumes nothing about
 the distribution — which matters because retrieval metrics are visibly not
@@ -2224,6 +2331,8 @@ The seed is fixed. **A published interval that moves between runs of the
 same data is not a result anyone can check.**
 
 ### 8.3.2 The paired permutation test
+
+**বাংলা।** দুটো কনফিগারেশন **একই প্রশ্নের উপর** চালানো হয়, তাই পর্যবেক্ষণগুলো জোড়া বাঁধা। শূন্য-প্রকল্পে দুটো সিস্টেম বদলাবদলিযোগ্য — প্রতি প্রশ্নের স্কোরজোড়া যেকোনোটা থেকেই আসতে পারত। তাই প্রতিটা জোড়ার পার্থক্যের চিহ্ন এলোমেলোভাবে ৫,০০০ বার উল্টে দেখা হয়, পাওয়া পার্থক্যের সমান বা বেশি কতবার আসে। জোড়া বাঁধাটাই শক্তি দেয়: ৪২টা প্রশ্নে জোড়াহীন পরীক্ষা সত্যিকারের ০.০৫ উন্নতিও ধরতে পারে না।
 
 Two configurations are evaluated on **the same questions**, so the
 observations are paired. Under the null hypothesis the systems are
@@ -2266,6 +2375,8 @@ and common outcome that a p-value alone conceals.
 
 ### 8.3.4 The saturation check
 
+**বাংলা।** baseline যদি আগে থেকেই সর্বোচ্চের কাছাকাছি থাকে, কোনো কনফিগারেশনের আর জায়গা থাকে না — তখন পুরো ছকটাই নয়েজ। harness নিজেই এটা ধরে ফেলে এবং বিজয়ী ঘোষণা না করে এই কথাটা দিয়েই ফলাফল শুরু করে। **SciPy ব্যবহার করা হয়নি** — দুটো পদ্ধতিই NumPy-র উপর vectorised লুপ, তাই একটা বড় নির্ভরতা কম আর হিসাবটা চোখে দেখা যায়।
+
 When the baseline metric is already near its maximum, no configuration has
 headroom and the table is noise. The harness detects this and leads its
 findings with it, rather than marking a winner.
@@ -2279,6 +2390,8 @@ inspectable in `eval/stats.py`.
 ---
 
 ## 8.4 The ablation study: eight configurations, and a null result worth more than a win
+
+**বাংলা।** চলতি স্টাডি: `study_id b482ad5dd9b84ed8` · ২০২৬-১২-২২ · `dense only` baseline-এর বিপরীতে আটটা কনফিগারেশন · ১৫৫ প্রশ্ন (১৩১ উত্তরযোগ্য) · ১৮ নথি · **$0**। ফল লেখা হয় `data/reports/ablation.json`-এ; ওই ফোল্ডার commit করা হয় না, তাই `make ablation` আবার বানিয়ে নেয়। আরও দুটো কনফিগারেশন — term expansion আর HyDE — কোডে আছে কিন্তু **চালানো হয়নি**।
 
 **The current study:** `study_id b482ad5dd9b84ed8` · 2026-12-22T17:02Z ·
 eight configurations against a `dense only` baseline · 155 questions, 131 of
@@ -2328,6 +2441,8 @@ in its own generated findings:
 > **not** *"these components are equivalent"*.
 
 ### The same study after the corpus was rebuilt
+
+**বাংলা।** একই কোড, একই আটটা কনফিগারেশন, কিন্তু নতুন corpus-এ (১৮ নথি, ৩৮৮ chunk, ১৫৫ প্রশ্ন): **baseline ০.৯৪৮ থেকে নেমে ০.৬৮২** — এটাই পুরো উদ্দেশ্য, কারণ এখন কোনো অংশের উন্নতি করার জায়গা আছে। একটা তুলনা significance পেরিয়েছে: candidate pool-এর গভীরতা, p=0.0062, Cohen's *d* −0.25। † চিহ্নিত সারিগুলো **document** id-র উপর মাপা — তুলনামূলক সহজ প্রশ্ন, তাই ওগুলো উপরের সারিগুলোর সাথে **তুলনাযোগ্য নয়**।
 
 18 documents, 388 chunks, 155 questions (131 answerable). Same code, same
 eight configurations, measured 2026-12-22 (study `b482ad5dd9b84ed8`):
@@ -2472,6 +2587,8 @@ statistical power.**
 
 ## 9.2 What was asked, and what was delivered
 
+**বাংলা।** যা চাওয়া হয়েছিল আর যা দেওয়া হলো — পাশাপাশি। **একটা জিনিস চাওয়া হয়েছিল যা আমি করিনি, সেটা স্পষ্ট করে বলি:** "সবচেয়ে অপ্টিমাইজড DB" চাওয়া হয়েছিল; আমি আলাদা vector ডেটাবেস (Qdrant, Weaviate, Milvus) না নিয়ে Postgres + pgvector নিয়েছি। কোটি কোটি vector-এ ওগুলো দ্রুত হতো, কিন্তু এই মাপে ওরা শুধু আরেকটা stateful সার্ভিস যোগ করত, মাপা যায় এমন কোনো লাভ ছাড়াই।
+
 | You asked for | Status | Where |
 |---|:--:|---|
 | Full stack: frontend, backend, database, everything | ✅ | `frontend/` · `backend/` · Postgres 16 + pgvector, 13 tables, 4 schemas |
@@ -2504,6 +2621,8 @@ cost are in [ADR 0001](docs/adr/0001-postgres-pgvector-as-system-of-record.md)
 ---
 
 ## 9.3 Verification evidence — every number and the command behind it
+
+**বাংলা।** এখানকার কোনো কথাই বিশ্বাসের উপর নিতে হবে না — প্রতিটা সংখ্যার পাশে তার কমান্ড আছে।
 
 Nothing here has to be taken on trust.
 
@@ -2554,6 +2673,8 @@ that proves each one is given, so nothing here has to be taken on trust.
 
 #### The corpus and the labels
 
+**বাংলা।** corpus আর লেবেল — ১৮টা কৃত্রিম watermark করা নথি, ১৫৫টা প্রশ্ন (১৫% অনুত্তরযোগ্য), আর ইচ্ছে করে বিভ্রান্তিকর প্রশ্ন (`30 days` চারটে সম্পর্কহীন ধারায় আছে, `24 hours` চারটেতে)।
+
 - [x] `data/corpus/` — 18 **synthetic, watermarked** documents (no real,
       proprietary or internal material anywhere) → `ls data/corpus/`
 - [x] `data/golden/questions.jsonl` — **155 questions, 15% unanswerable**
@@ -2565,6 +2686,8 @@ that proves each one is given, so nothing here has to be taken on trust.
 
 #### The pipeline
 
+**বাংলা।** pipeline — ingestion সফল এবং **একই ফল বারবার** দেয়, embedding ডিস্কে জমা থাকে (দ্বিতীয় রানে ৩৮৮-র ৩৮৮টাই পুনঃব্যবহার), তিনটে chunking কৌশলই কাজ করে, আর retrieval-এ কোন retriever কী দিলো তার পুরো হিসাব থাকে।
+
 - [x] Ingestion succeeds and is **idempotent** → `make reingest && make reingest`
 - [x] Embeddings cached on disk; 388 of 388 reused on a second run
 - [x] All three chunking strategies work, with two regression-tested
@@ -2572,6 +2695,8 @@ that proves each one is given, so nothing here has to be taken on trust.
 - [x] Hybrid retrieval with full per-retriever provenance → `make compare q="Circular 26 of 2019"`
 
 #### Measurement
+
+**বাংলা।** মাপজোখ — প্রতিটা retrieval মেট্রিকের সাথে ৯৫% bootstrap ব্যবধান, স্বাধীন judge দিয়ে উত্তরের মেট্রিক, আর paired permutation test, Cohen's *d* ও MDE সহ ablation ছক। harness **নিজের সীমাবদ্ধতা নিজেই জানিয়েছে**: প্রথম বেঞ্চমার্ক saturated আর ablation দুর্বল — লুকানোর বদলে সেটাই প্রধান ফল হিসেবে ছাপা হয়েছে।
 
 - [x] Every retrieval metric obtained, **each with a 95% bootstrap
       confidence interval** → `make eval`
@@ -2586,6 +2711,8 @@ that proves each one is given, so nothing here has to be taken on trust.
       documents, 155 questions) until one comparison cleared significance.
 
 #### Quality
+
+**বাংলা।** মান — **৫৭২টা টেস্ট পাস** (৪৩১ backend unit, ৪৩ API integration, ৮৪ frontend, ১৪ Playwright), মেট্রিকের টেস্ট **হাতে কষা** মানের সাথে মেলানো (nDCG `1/log₂3`-এর সাথে নয় ঘর পর্যন্ত), `ruff` ও ESLint শূন্য সতর্কতায় পরিষ্কার, আর `.env.example`-এ **১৯২/১৯২ ও ৫৯/৫৯** মিল।
 
 - [x] **572 tests passing** — 431 backend unit (no DB, no model, no
       network, ~8 s), 43 API integration, 84 frontend → `make test-all`,
@@ -2604,6 +2731,8 @@ that proves each one is given, so nothing here has to be taken on trust.
 
 #### Ship
 
+**বাংলা।** চালানো — `docker compose up`-এ পুরো stack ওঠে, দুটো image-ই বিল্ড ও রান হয় (web ৯৯ MB, API ২.৪৪ GB — **শুধু CPU-র torch** দিয়ে, নইলে প্রায় ৫ GB হতো), **CI-তে ৬টা job**, আর ডিপ্লয় নথিভুক্ত: লোকাল → Docker → Fly.io।
+
 - [x] `docker compose up` runs the whole stack → `make serve`
 - [x] Both images build and run — web 99 MB, API 2.44 GB with **CPU-only
       torch** (`torch.version.cuda is None`, verified in the container)
@@ -2618,6 +2747,8 @@ that proves each one is given, so nothing here has to be taken on trust.
 
 #### Honesty
 
+**বাংলা।** সততা — README-তে স্পষ্ট লেখা আছে corpus কৃত্রিম, judge-এর সীমাবদ্ধতা কী, আর saturation-এর ফলটাই প্রধান সীমাবদ্ধতা। **টেস্ট লিখতে গিয়ে পাওয়া চারটে বাগ** চুপচাপ ঠিক না করে তালিকাভুক্ত করা হয়েছে, আর প্রতিটা আর্কিটেকচার সিদ্ধান্তের ADR-এ কী বাদ দেওয়া হলো ও তার দাম কী, দুটোই লেখা।
+
 - [x] README states the corpus is **synthetic**, in seven enforcement layers
 - [x] README states the **LLM-as-judge limitation** and separates exact
       metrics from estimated ones
@@ -2629,6 +2760,8 @@ that proves each one is given, so nothing here has to be taken on trust.
 ---
 
 ### 9.3.2 Reproducing this analysis
+
+**বাংলা।** এই বিশ্লেষণটা আপনি নিজে কীভাবে আবার চালাবেন।
 
 ```bash
 make up                       # from nothing to a running, ingested stack
@@ -2656,12 +2789,16 @@ docker build ./backend && docker build ./frontend
 
 ## 9.4 What is genuinely strong
 
+**বাংলা।** কোন জায়গাগুলো সত্যিই শক্ত — আর কোনগুলো প্রশ্নের মুখে পড়বে।
+
 #### What will land
+
+**বাংলা।** যেগুলো কাজে লাগবে: harness নিজের দুর্বলতা নিজেই জানায় (প্রায় কেউ করে না, আর নকল করা সবচেয়ে কঠিন), পঁচিশটা বাগ প্রকাশ করা — যার আঠারোটা নীরব, প্রতিটা দাবির পাশে কমান্ড, আটটা ADR-এ সিদ্ধান্তের দামও লেখা, আর চার্টের রং বেছে নেওয়া নয় — যাচাই করা।
 
 1. **The harness reports its own lack of power.** Almost nobody does this.
    An interviewer who understands statistics will notice immediately, and
    it is the hardest thing in the repository to fake.
-2. **Twenty-four bugs listed, eighteen of them silent.** Publishing your own bugs
+2. **Twenty-five bugs listed, eighteen of them silent.** Publishing your own bugs
    signals that the verification was real.
 3. **Every claim has a command.** "Run `make up`" is a different
    proposition from "trust the table".
@@ -2674,6 +2811,8 @@ docker build ./backend && docker build ./frontend
 
 #### What will be probed
 
+**বাংলা।** যেগুলো নিয়ে খোঁচানো হবে — আগেভাগেই তালিকা করা।
+
 | Probe | The honest answer |
 |---|---|
 | "Your p-values are all 1.0 — isn't the ablation a failure?" | It found that the test set cannot discriminate, and quantified it: MDE 0.019 against deltas ≤0.012. The fix is a harder corpus, and I'd rather report that than dress noise as a finding. |
@@ -2684,6 +2823,8 @@ docker build ./backend && docker build ./frontend
 
 #### What is missing versus a senior production codebase
 
+**বাংলা।** একটা সিনিয়র production codebase-এর তুলনায় যা নেই: distributed rate limiting-এর বাইরের অংশ, job queue, tracing, load testing, secret manager। প্রতিটার পাশে কত সময় লাগবে তা লেখা — আর নিজে কী বানাননি তা ঠিকঠাক জানাটাই সিনিয়র লক্ষণ।
+
 No E2E tests, no distributed rate limiting, no job queue, no tracing, no
 load testing, no secret manager. Each is listed in §6 with an effort
 estimate — which is itself the signal: knowing precisely what you have
@@ -2692,6 +2833,8 @@ not built is a senior trait.
 ---
 
 ## 9.5 The gaps, numbered
+
+**বাংলা।** ফাঁকগুলো নম্বর দিয়ে, গুরুত্ব অনুযায়ী ভাগ করে — যাতে আপনি ধরার আগেই লেখকের মুখে শোনা যায়।
 
 #### ✅ Closed — what was the one real weakness
 
@@ -2749,6 +2892,8 @@ label fails.
 
 #### 🟠 Significant
 
+**বাংলা।** 🟠 গুরুত্বপূর্ণ — এগুলো সত্যিকারের ঘাটতি।
+
 | # | Gap | Impact | Effort |
 |---|---|---|---|
 | ~~G2~~ | ~~**No frontend component tests.** Only pure utils (39 tests).~~ — **closed 2026-12-23**: 84 frontend tests across 8 files (`QueryState`, `PassageCard`, `RoleGuard`, `AnswerFeedback`, the Ask screen, the stream reducer, and the two utils files). | Done. The asymmetry with the backend is narrowed, not erased: the Retrieval Lab, Evaluation and Ablation screens still have no component tests. | — |
@@ -2759,6 +2904,8 @@ label fails.
 | **G7** | **A single labeller**, no inter-annotator agreement. | Every metric rests on one person's judgement, with no measure of how reproducible it is. | 1 day with a second labeller |
 
 #### 🟡 Worth doing
+
+**বাংলা।** 🟡 করলে ভালো — জরুরি নয়, কিন্তু মূল্য আছে।
 
 | # | Gap | Note |
 |---|---|---|
@@ -2779,6 +2926,8 @@ label fails.
 
 #### ⚪ Deliberately out of scope
 
+**বাংলা।** ⚪ ইচ্ছে করেই বাদ: multi-tenancy, SSO/SAML, মানুষের রিভিউ কিউ, মডেল fine-tuning, বহুভাষিক retrieval, PII মুছে ফেলা। production-এ প্রতিটাই ঠিক সিদ্ধান্ত, কিন্তু portfolio প্রজেক্টে ভুল — কারণ ওগুলো হতো অপরীক্ষিত বাড়তি জায়গা।
+
 Multi-tenancy · SSO/SAML · a human review queue · model fine-tuning ·
 multilingual retrieval · PII redaction. Each would be the right call for a
 production deployment and wrong for a portfolio project, where they would
@@ -2788,9 +2937,13 @@ be untested surface area.
 
 ## 9.6 Improvement opportunities, ranked by value against effort
 
+**বাংলা।** ক্রম সাজানো হয়েছে **ঘণ্টাপ্রতি লাভ** অনুযায়ী, কঠিন-সহজ অনুযায়ী নয়।
+
 Ranked by **value per hour**, not by difficulty.
 
 #### Do these before showing it to anyone — ~4 hours
+
+**বাংলা।** কাউকে দেখানোর আগে এগুলো করুন — আনুমানিক ৪ ঘণ্টা।
 
 | # | Action | Why it is worth the most |
 |---|---|---|
@@ -2800,6 +2953,8 @@ Ranked by **value per hour**, not by difficulty.
 | 4 | **Deploy it somewhere and put the URL in the README** | "Live demo" converts a reader into a user. `infra/fly/fly.toml` is ready. |
 
 #### Then, in order — 1–2 weeks
+
+**বাংলা।** তারপর এই ক্রমে — ১-২ সপ্তাহ।
 
 | # | Action | Unlocks |
 |---|---|---|
@@ -2833,6 +2988,8 @@ rerank আর BM25 fusion-এর প্রভাব (~০.০২) এখনো M
 
 ### 9.6.1 What I would do next
 
+**বাংলা।** এই মূল্যায়ন লেখার পরে যা **শেষ হয়েছে**: corpus ও golden set নতুন করে বানানো (G1), `JUDGE_SAMPLES=3`, `make up`-এ পুরো stack ওঠা, mypy শূন্য error-এ আটকানো (G10), CI-তে ডকুমেন্ট লিংক যাচাই, Redis-ভিত্তিক rate limit (G5), frontend টেস্ট (G2), corpus upload (G19), query rewriting ও HyDE (G20), feedback loop (G17), SSE streaming (G18)। **এই মাসে:** golden set প্রায় ৪০০ উত্তরযোগ্য প্রশ্নে নেওয়া (G21), যাতে ablation +০.০২ মাপের প্রভাবও ধরতে পারে।
+
 **Done since this assessment was written:** the corpus and golden set
 rebuild (G1) · `JUDGE_SAMPLES=3` · `make up` bringing the whole stack up on
 its own · mypy blocking at zero errors (G10) · a documentation link check in
@@ -2860,6 +3017,8 @@ metric rest on whatever readers felt about an answer.
 
 ## 9.7 Risks of showing this publicly
 
+**বাংলা।** পাবলিক repo হিসেবে দেখানোর ঝুঁকিগুলো — আর প্রতিটা কীভাবে কমানো হয়েছে।
+
 | Risk | Likelihood | Impact | Mitigation in place |
 |---|:--:|:--:|---|
 | A reader mistakes synthetic text for real regulation | Low | **Severe** | Seven enforcement layers: file banner, load-time detection, DB column, API field, UI banner, system prompt, `/health` |
@@ -2877,13 +3036,17 @@ metric rest on whatever readers felt about an answer.
 
 ## 9.8 Every defect found during the build
 
+**বাংলা।** বাগগুলো এখানে লেখা আছে কারণ এগুলো ধরা পড়াই প্রমাণ যে যাচাইটা সত্যিকারের ছিল। **পঁচিশটার মধ্যে আঠারোটা ছিল নীরব** — কোনো exception নেই, log নেই, শুধু ভুল ফল। শেষ এগারোটা ধরা পড়েছে gap-closure পর্বে, বেশিরভাগই ওই পর্বে যোগ হওয়া end-to-end ও accessibility suite দিয়ে।
+
 Listed because finding them is the evidence that the verification was real.
-**Eighteen of the twenty-four were silent** — no exception, no log line,
+**Eighteen of the twenty-five were silent** — no exception, no log line,
 just a wrong result. The last eleven were found during the gap-closure phase,
 most of them by the end-to-end and accessibility suites that phase added,
 and are listed with the rest rather than quietly fixed.
 
 #### Found by writing tests
+
+**বাংলা।** টেস্ট লিখতে গিয়ে যেগুলো ধরা পড়েছে।
 
 | # | Bug | Why it mattered |
 |---|---|---|
@@ -2893,6 +3056,8 @@ and are listed with the rest rather than quietly fixed.
 | 4 | **`MIN_CHUNK_CHARS` discarded entire short documents.** A one-paragraph circular fell below the floor and vanished — unindexable and invisible to retrieval *and* to the validator. | A short document is not noise. → guard added at the dispatcher |
 
 #### Found by looking at the output
+
+**বাংলা।** আউটপুট চোখে দেখে যেগুলো ধরা পড়েছে।
 
 | # | Bug | Why it mattered |
 |---|---|---|
@@ -2904,6 +3069,8 @@ and are listed with the rest rather than quietly fixed.
 | 10 | **nginx silently dropped every security header.** `add_header` is inherited only if the current level declares none — and the cache locations each set `Cache-Control`, cancelling inheritance. | The app was served with **no CSP, no X-Frame-Options, no nosniff**. `curl -I` returned none of them. Nothing warns about this. → includable snippet in every location |
 
 #### Found by auditing my own claims
+
+**বাংলা।** নিজের দাবিগুলো নিজে যাচাই করতে গিয়ে যেগুলো ধরা পড়েছে।
 
 | # | Bug | Why it mattered |
 |---|---|---|
@@ -2926,8 +3093,9 @@ and are listed with the rest rather than quietly fixed.
 | 22 | **The brand colour failed WCAG AA, and six other accessibility defects shipped with it.** White text on teal-600 measured **3.74:1** and teal links on the light surface **3.57:1**, both under 4.5:1; antd's preset tag colours **3.37:1**; statistic and description labels **3.36:1**; the selected navigation item **2.58:1**; table placeholder text **1.83:1**; three unlabelled filter selects, three unlabelled switches, a non-focusable scrolling table and an in-text link distinguished by hue alone. | A compliance tool that a low-vision reviewer cannot read is not a compliance tool, and "WCAG 2.1 AA" was already claimed in the documentation. → brand primary moved to teal-700 (5.47:1 on white, 5.23:1 on the light surface), tertiary/disabled text and the navigation tokens darkened, a measured-pair `StatusTag` component replacing every preset tag, `aria-label` on every unlabelled control, `Radio.Group` in place of antd's `Segmented`, and a `useFocusableScrollRegions` hook for wide tables. All ten screens now audit clean. |
 | 23 | **The palette validator the code told you to run did not exist.** `chart-tokens.js` documented `node scripts/validate_palette.js …` and both the README and the guide quoted its output (tritan ΔE 6.3 / 17.0, deutan 19.6, normal 31.7); the script was never in the repository, so none of those figures could be reproduced. | The project's own rule is that every published figure has a command that regenerates it. → the validator is now implemented (dependency-free OKLab, six checks, non-zero exit), wired into `npm run verify`, `make check-palette` and CI, and every quoted ΔE replaced with what it actually measures — which also corrected the story: the rejected indigo candidate *passes*, it simply separates less (deutan ΔE 11.5 against 14.5). |
 | 24 | **The end-to-end CI job set a CORS variable that nothing reads.** `CORS_ORIGINS` instead of `CORS_ALLOW_ORIGINS`, so the browser's requests to the API would have been refused in every run of that job. | The same mistake cost an hour locally: fourteen specs failed at sign-in with no CORS error visible in the Playwright output, because a blocked preflight looks exactly like a server that is not there. → corrected, with both `localhost` and `127.0.0.1` listed, and `make check-env` extended coverage is the longer-term answer. |
+| 25 | **The end-to-end CI job served the page from one host name and the API from another**, `localhost:4173` against `127.0.0.1:8000`. The refresh token is an httpOnly `SameSite=Lax` cookie, so the browser treated every refresh as cross-site and dropped it: sign-in succeeded, and the first navigation afterwards landed back on the login screen. | Twelve of the fourteen specs then waited 180 seconds each for a control that was never going to render — a 26-minute job whose output said "timeout", not "your session was lost". Nothing in the API log showed a problem, because the request carrying the cookie was never sent. → one host name on both sides (`127.0.0.1`, which is also unambiguous where `localhost` resolves to `::1` first). Reproduced locally: 12 failures in 26 minutes before, **13 passed and 1 skipped in 19 s** after. |
 
-**এই তালিকাটাই প্রমাণ যে যাচাইটা আসল ছিল।** চব্বিশটার মধ্যে আঠারোটা bug কোনো
+**এই তালিকাটাই প্রমাণ যে যাচাইটা আসল ছিল।** পঁচিশটার মধ্যে আঠারোটা bug কোনো
 error দেখায়নি — শুধু ভুল ফল দিয়েছে। এগুলো লুকানো হয়নি, README আর এই
 ফাইলে লেখা আছে।
 
@@ -2955,6 +3123,8 @@ because nothing was measured to support it.
 | 10 | **Behaviour after a long uptime** | No soak test. Embedding and reranker models are loaded once per process; memory behaviour over days is unknown. |
 
 ## 9.10 Interview readiness — the hardest questions and the honest answers
+
+**বাংলা।** ইন্টারভিউয়ে যে প্রশ্নগুলো সবচেয়ে কঠিন — আর তার সৎ উত্তর।
 
 | Question | The honest answer |
 |---|---|
@@ -2990,6 +3160,8 @@ holds seven of its own.
 | Accessibility | WCAG 2.1 A/AA | Automated conformance: zero axe-core violations across ten screens, light and dark. Manual audit: **not done** ([§9.9](#99-what-could-not-be-verified)). |
 
 ## 9.12 Closing assessment
+
+**বাংলা।** যা অন্যভাবে করতাম, স্পষ্ট করেই: **corpus বানানোর আগে ভাবিনি সেটা আদৌ পার্থক্য ধরতে পারবে কিনা।** প্রথমে তিনটে নথি, saturation দেখার পরে পাঁচটা — তাতেও saturated। তৃতীয়বার, "কোন ব্যর্থতাটা সম্ভব করতে চাই?" — এই প্রশ্ন থেকে উল্টোদিকে ভেবে বানানো ১৮টা নথিই কেবল জায়গা রাখা বেঞ্চমার্ক দিয়েছে। একটা নথি লেখার আগে power হিসাব করলেই জানা যেত ০.০২ প্রভাব ধরতে কত প্রশ্ন লাগে — উত্তরটা (কয়েকশো) লেবেলিং-এর পরিশ্রম অন্যভাবে খরচ করাত।
 
 
 Things I would do differently, stated plainly.
@@ -3043,6 +3215,8 @@ scaling.
 ---
 ## 10.1 Complete inventory — what exists and what does not
 
+**বাংলা।** কী আছে আর কী নেই — পূর্ণ তালিকা, কোনো কিছু বাদ না দিয়ে।
+
 | Area | Numbers |
 |---|---|
 | Backend | 41 API endpoints · 13 tables across 4 schemas · 3 reversible migrations · 5 LLM providers · 3 vector stores · 4 embedding providers · 2 sparse retrievers · 3 compute backends (CPU / Apple MPS / CUDA) |
@@ -3055,6 +3229,8 @@ scaling.
 | Data | 18 synthetic watermarked documents → 388 chunks · 155 hand-labelled questions |
 
 #### Measured results
+
+**বাংলা।** মাপা ফল: ১৮ নথি → ৩৮৮ chunk · ১৫৫ প্রশ্ন (১৩১ উত্তরযোগ্য + ২৪ abstention) · hybrid + rerank · `qwen3:8b` লিখছে, `gemma3:12b` নম্বর দিচ্ছে · **$0**। উত্তরের মানের সংখ্যাগুলো নতুন corpus-এ আবার মাপা হচ্ছে; আগের সেটটা ৫১-প্রশ্নের corpus-এ মাপা বলে এখানে **আনা হয়নি** — অন্য ডেটাসেটে মাপা সংখ্যা এই ডেটাসেটের সংখ্যা নয়।
 
 18 docs → 388 chunks · 155 questions (131 answerable + 24 abstention) ·
 hybrid + rerank · `qwen3:8b` generating, `gemma3:12b` judging (a different
@@ -3111,6 +3287,8 @@ because the follow-up is where an unprepared answer falls over.
 
 ## 10.3 The questions designed to trip the author up
 
+**বাংলা।** যে প্রশ্নগুলো লেখককে ফাঁদে ফেলার জন্য — আর কেন প্রতিটার উত্তর আগেভাগে তৈরি।
+
 | The trap | The honest answer |
 |---|---|
 | *"So the whole project is one Postgres query and a prompt?"* | The retrieval is deliberately ordinary. The harness around it — intervals, significance, MDE, saturation, independent judge, configuration fingerprints — is the engineering, and it is what makes the ordinary part trustworthy. |
@@ -3119,10 +3297,12 @@ because the follow-up is where an unprepared answer falls over.
 | *"If the corpus is saturated, why not make it harder and claim a win?"* | That is exactly what was done — the corpus was rebuilt so answers depend on which circular and which date is meant, and the baseline fell from 0.948 to 0.682 at Recall@1. The result is still mostly null, and it is still published. |
 | *"Why should a bank care about a project with no real data?"* | It should not deploy it. It can read it as evidence that the author will tell them when a number does not support a decision, which is the rarer skill. |
 | *"Is the bilingual documentation not just padding?"* | It is a requirement of the environment this was written for, where the reader may be more comfortable in Bengali. Both languages carry the same technical content; terms stay in English in both so a reader can search the code. |
-| *"You found 24 bugs. Does that not suggest carelessness?"* | Eighteen of the twenty-four were silent — they passed tests, returned 200s, or looked right on screen. A list with no embarrassing entries means the author stopped looking, not that there was nothing to find. |
+| *"You found 25 bugs. Does that not suggest carelessness?"* | Eighteen of the twenty-five were silent — they passed tests, returned 200s, or looked right on screen. A list with no embarrassing entries means the author stopped looking, not that there was nothing to find. |
 | *"What in this project are you least proud of?"* | That the single most valuable improvement — a second labeller — is also the cheapest, and it is still not done. Everything measured rests on one person's judgement. |
 
 ## 10.4 Where it scales, component by component
+
+**বাংলা।** কোন অংশ কতদূর স্কেল করে — অংশ ধরে ধরে।
 
 | Component | Today (measured) | The first limit | The change that lifts it |
 |---|---|---|---|
@@ -3154,6 +3334,8 @@ because the follow-up is where an unprepared answer falls over.
 
 ## 10.6 How to read this repository
 
+**বাংলা।** এই repository কোন ক্রমে পড়লে সবচেয়ে কম সময়ে বোঝা যায়।
+
 | If you want … | Open this first | Then |
 |---|---|---|
 | The claim and the caveats | [`README.md`](README.md) | [§9.5](#95-the-gaps-numbered) |
@@ -3169,14 +3351,22 @@ because the follow-up is where an unprepared answer falls over.
 ---
 # PART IV — Using it
 
+**বাংলা।** এই পার্টে: ইন্টারভিউয়ে কী বলবেন, আর কিছু আটকে গেলে কী করবেন।
+
 ---
 # 11. What to say about this project in an interview
 
+**বাংলা।** ইন্টারভিউয়ে এই প্রজেক্ট নিয়ে কী বলবেন — ৩০ সেকেন্ডের বর্ণনা, সম্ভাব্য পরের প্রশ্ন, আর সততার নিয়ম।
+
 ### The 30-second pitch
+
+**বাংলা।** ৩০ সেকেন্ডের বর্ণনা: "একটা compliance RAG বানিয়েছি, কিন্তু আসলে দেখানোর মতো অংশটা হলো মূল্যায়ন harness। হাতে লেবেল করা golden set — ইচ্ছে করে কিছু অনুত্তরযোগ্য প্রশ্ন সহ, যাতে abstention মাপা যায় — আর Recall@k, MRR, nDCG নিজে লিখেছি যাতে প্রতিটা ব্যাখ্যা করতে পারি। তারপর ছয়টা retrieval কনফিগারেশনে ablation চালিয়ে দেখেছি এই corpus-এ hybrid (BM25 + dense) স্পষ্টভাবেই dense-only-কে হারায় — কারণ নিয়ন্ত্রক লেখায় সার্কুলার নম্বরের মতো হুবহু রেফারেন্স ভরা, আর embedding সেগুলোয় দুর্বল: 'Circular 26' আর 'Circular 24' প্রায় একই vector, অথচ আইনত সম্পর্কহীন।"
 
 > "I built a compliance RAG system, but the part I'd actually point you to is the evaluation harness. I hand-labelled a golden set of questions — including deliberately unanswerable ones to measure abstention — and implemented Recall@k, MRR and nDCG from scratch so I can explain each one. Then I ran an ablation across six retrieval configurations. That's how I found that hybrid BM25-plus-dense retrieval clearly beat dense-only on this corpus: regulatory text is full of exact references like circular numbers and section IDs, and embeddings handle those badly — 'Circular 26' and 'Circular 24' are nearly identical vectors but legally unrelated."
 
 ### Likely follow-ups
+
+**বাংলা।** এরপর যে প্রশ্নগুলো আসবে — আর কোথায় তার উত্তর আছে।
 
 | Question | Your answer |
 |----------|-------------|
@@ -3188,6 +3378,8 @@ because the follow-up is where an unprepared answer falls over.
 | *"Where would this break at scale?"* | "BM25 is rebuilt in memory on every ingest — fine for thousands of chunks, wrong for millions; that needs Elasticsearch or OpenSearch. Chroma would move to Qdrant or pgvector. And the golden set would need to grow with the corpus, which is the real maintenance cost nobody budgets for." |
 
 ### ⚠️ Honesty rules
+
+**বাংলা।** সততার নিয়ম: কোন কথাগুলো বলা যাবে, আর কোনগুলো কোনোভাবেই নয়।
 
 | ❌ Never say | ✅ Say instead |
 |-------------|---------------|
@@ -3297,6 +3489,8 @@ because the follow-up is where an unprepared answer falls over.
 ---
 ## A.1 Step 0: Setup
 
+**বাংলা।** ধাপ ০ — ফোল্ডার, virtualenv আর নির্ভরতা বসানো। (মনে রাখবেন: পুরো পরিশিষ্টটা পুরোনো *পরিকল্পনা*, আজকের repository-র বর্ণনা নয়।)
+
 ```bash
 mkdir -p compliance-rag-eval/backend/src
 cd compliance-rag-eval
@@ -3306,6 +3500,8 @@ python3 -m venv .venv && source .venv/bin/activate
 ```
 
 #### `pyproject.toml`
+
+**বাংলা।** `pyproject.toml` — প্যাকেজের নাম, নির্ভরতা, আর টুলের সেটিং এক জায়গায়।
 
 ```toml
 [project]
@@ -3426,7 +3622,11 @@ ls data/corpus/
 
 ## A.2 Step 1: Config & Models
 
+**বাংলা।** ধাপ ১ — সব সেটিং এক জায়গায় (`config.py`) আর অনুরোধ-উত্তরের আকার (`schemas.py`)।
+
 ### `src/config.py`
+
+**বাংলা।** `src/config.py` — একমাত্র module যা `os.environ` পড়ে; বাকি সবাই এখান থেকেই সেটিং নেয়।
 
 > Written in this guide as `src/compliance_rag/config.py`. The code now lives at `src/config.py`.
 
@@ -3480,6 +3680,8 @@ def get_settings() -> Settings:
 ```
 
 ### `src/rag/schemas.py`
+
+**বাংলা।** `src/rag/schemas.py` — API-তে কী ঢুকবে আর কী বেরোবে, Pydantic দিয়ে বাঁধা।
 
 > Written in this guide as `src/compliance_rag/models.py`. The code now lives at `src/rag/schemas.py`.
 
@@ -3624,7 +3826,11 @@ class EvalResult(BaseModel):
 
 ## A.3 Step 2: Document Loader & Chunking
 
+**বাংলা।** ধাপ ২ — নথি পড়া আর তাকে passage-আকারের টুকরোয় ভাগ করা।
+
 ### `src/rag/extraction.py`
+
+**বাংলা।** `src/rag/extraction.py` — PDF, DOCX ও টেক্সট থেকে লেখা বের করা।
 
 > Written in this guide as `src/compliance_rag/loader.py`. The code now lives at `src/rag/extraction.py`.
 
@@ -3929,7 +4135,11 @@ def chunk_corpus(
 
 ## A.4 Step 3: Embeddings (Local, Free)
 
+**বাংলা।** ধাপ ৩ — embedding, লোকাল ও ফ্রি মডেলে।
+
 ### `src/llm/embeddings.py`
+
+**বাংলা।** `src/llm/embeddings.py` — লেখা থেকে vector, সাথে ডিস্কে ক্যাশ যাতে দ্বিতীয়বার আর হিসাব করতে না হয়।
 
 > Written in this guide as `src/compliance_rag/embeddings.py`. The code now lives at `src/llm/embeddings.py`.
 
@@ -4046,7 +4256,11 @@ class Embedder:
 
 ## A.5 Step 4: Vector Store Abstraction
 
+**বাংলা।** ধাপ ৪ — vector store-কে একটা interface-এর পেছনে রাখা, যাতে pgvector/Chroma/মেমোরি বদলানো যায়।
+
 ### `src/providers/vector_store/`
+
+**বাংলা।** `src/providers/vector_store/` — তিনটে বাস্তবায়ন, একটাই চুক্তি।
 
 > Written in this guide as `src/compliance_rag/store.py`. The code now lives at `src/providers/vector_store/`.
 
@@ -4215,6 +4429,8 @@ def make_store(kind: str | None = None) -> VectorStore:
 ---
 
 ## A.6 Step 5: Hybrid Retrieval (BM25 + Dense + RRF)
+
+**বাংলা।** ধাপ ৫ — হাইব্রিড retrieval: BM25 (শব্দ) আর dense (অর্থ), RRF দিয়ে মেশানো।
 
 ### `src/rag/retrieval/`
 
@@ -4438,7 +4654,11 @@ class HybridRetriever:
 
 ## A.7 Step 6: Reranking
 
+**বাংলা।** ধাপ ৬ — rerank: ২০টা প্রার্থী থেকে সেরা ৫টা বাছা।
+
 ### `src/llm/rerank.py`
+
+**বাংলা।** `src/llm/rerank.py` — cross-encoder দিয়ে প্রশ্ন ও passage একসাথে পড়ে নম্বর দেওয়া। (আজকের repo-তে ফাইলটার নাম `reranker.py`।)
 
 > Written in this guide as `src/compliance_rag/rerank.py`. The code now lives at `src/llm/rerank.py`.
 
@@ -4520,7 +4740,11 @@ class NoOpReranker:
 
 ## A.8 Step 7: Generation with Citations
 
+**বাংলা।** ধাপ ৭ — citation সহ উত্তর তৈরি, আর প্রমাণ কম হলে না-বলা।
+
 ### `src/rag/generation/`
+
+**বাংলা।** `src/rag/generation/` — context সাজানো, citation পড়া ও যাচাই, আর উত্তরের বৈধতা পরীক্ষা।
 
 > Written in this guide as `src/compliance_rag/generate.py`. The code now lives at `src/rag/generation/`.
 
@@ -4706,6 +4930,8 @@ Answer using only the passages above, citing each claim with its marker."""
 
 ### `src/rag/service.py`
 
+**বাংলা।** `src/rag/service.py` — প্রশ্ন থেকে উত্তর পর্যন্ত পুরো সুরটা এখানেই বাঁধা।
+
 > Written in this guide as `src/compliance_rag/pipeline.py`. The code now lives at `src/rag/service.py`.
 
 ```python
@@ -4840,6 +5066,8 @@ class RAGPipeline:
 
 ### `src/harness/metrics.py`
 
+**বাংলা।** `src/harness/metrics.py` — Recall@k, Precision@k, MRR, nDCG — প্রতিটা হাতে লেখা, তাই প্রতিটা ব্যাখ্যা করা যায়।
+
 > Written in this guide as `src/compliance_rag/eval/metrics.py`. The code now lives at `src/harness/metrics.py`.
 
 ```python
@@ -4949,6 +5177,8 @@ def ids_of(retrieved: list[Retrieved]) -> list[str]:
 ```
 
 ### `src/harness/judge.py`
+
+**বাংলা।** `src/harness/judge.py` — স্বাধীন একটা মডেল দিয়ে উত্তরের বিশ্বস্ততা ও পূর্ণতা যাচাই।
 
 > Written in this guide as `src/compliance_rag/eval/faithfulness.py`. The code now lives at `src/harness/judge.py`.
 
@@ -5100,6 +5330,8 @@ def aggregate_answers(
 
 ### `src/harness/golden.py`
 
+**বাংলা।** `src/harness/golden.py` — golden প্রশ্নসেট পড়া, যাচাই করা আর টেবিলের সাথে মেলানো।
+
 > Written in this guide as `src/compliance_rag/eval/golden.py`. The code now lives at `src/harness/golden.py`.
 
 ```python
@@ -5174,6 +5406,8 @@ def validate_golden(questions: list[GoldenQuestion], known_chunk_ids: set[str]) 
 ```
 
 ### `src/harness/runner.py`
+
+**বাংলা।** `src/harness/runner.py` — পুরো মূল্যায়ন রান চালানো আর ফল জমা রাখা।
 
 > Written in this guide as `src/compliance_rag/eval/runner.py`. The code now lives at `src/harness/runner.py`.
 
@@ -5345,6 +5579,8 @@ def run_ablation(
 
 ### `data/golden/questions.jsonl`
 
+**বাংলা।** `data/golden/questions.jsonl` — লেবেল করা প্রশ্নের ফাইল; এটাই সত্যের উৎস।
+
 ```jsonl
 {"qid":"Q001","question":"What is the cash transaction reporting threshold?","relevant_chunk_ids":["a1b2c3d4e5f6:s0012"],"relevant_doc_ids":["a1b2c3d4e5f6"],"expected_answer_points":["10","lakh"],"is_answerable":true,"category":"threshold","notes":"Exact figure must appear"}
 {"qid":"Q002","question":"Define structuring in the context of AML.","relevant_chunk_ids":["a1b2c3d4e5f6:s0034","a1b2c3d4e5f6:s0035"],"relevant_doc_ids":["a1b2c3d4e5f6"],"expected_answer_points":["threshold","split","avoid"],"is_answerable":true,"category":"definition","notes":"Spans two sections"}
@@ -5386,6 +5622,8 @@ for c in make_store().all_chunks()[:50]:
 > **Interview gold:** "I hand-labelled 40 golden questions, including 8 deliberately unanswerable ones to measure abstention. That labelling took longer than building the retriever — and it's the only reason I can tell you what the system's recall actually is."
 
 ### `scripts/evaluate.py`
+
+**বাংলা।** `scripts/evaluate.py` — কমান্ড লাইন থেকে মূল্যায়ন চালানোর স্ক্রিপ্ট।
 
 ```python
 """Run the golden set and print a full evaluation report."""
@@ -5490,6 +5728,8 @@ if __name__ == "__main__":
 
 ## A.11 Step 10: Ablation Study
 
+**বাংলা।** ধাপ ১০ — ablation স্টাডি: কোন নকশার সিদ্ধান্ত সত্যিই কাজে লাগে তা মেপে দেখা।
+
 ### `scripts/ablation.py`
 
 **এই script-টাই আপনার README-এর সবচেয়ে শক্তিশালী table বানাবে।**
@@ -5588,7 +5828,11 @@ python scripts/ablation.py
 
 ## A.12 Step 11: FastAPI Service
 
+**বাংলা।** ধাপ ১১ — FastAPI সার্ভিস, অর্থাৎ বাইরের জগতের সাথে যোগাযোগের মুখ।
+
 ### `src/main.py + each domain's router.py`
+
+**বাংলা।** `src/main.py` আর প্রতিটি domain-এর `router.py` — একটাই অ্যাপ্লিকেশন, কিন্তু endpoint গুলো domain অনুযায়ী ভাগ করা।
 
 > Written in this guide as `src/compliance_rag/api.py`. The code now lives at `src/main.py + each domain's router.py`.
 
@@ -5726,6 +5970,8 @@ def evaluate(golden_path: str = "data/golden/questions.jsonl",
 
 ### `scripts/ingest.py` and `scripts/ask.py`
 
+**বাংলা।** `scripts/ingest.py` ও `scripts/ask.py` — নথি ঢোকানো আর টার্মিনাল থেকে প্রশ্ন করা।
+
 ```python
 # ── scripts/ingest.py ──
 """Ingest the corpus into the vector store."""
@@ -5833,7 +6079,11 @@ python scripts/ablation.py
 
 ## A.13 Step 12: Tests, Docker, CI, Deploy
 
+**বাংলা।** ধাপ ১২ — টেস্ট, Docker, CI আর ডিপ্লয়।
+
 ### `tests/test_metrics.py`
+
+**বাংলা।** `tests/test_metrics.py` — মেট্রিকের মান হাতে কষা সংখ্যার সাথে মেলানো হয়।
 
 ```python
 """Metric tests — hand-computed expected values.
@@ -5917,6 +6167,8 @@ class TestNDCG:
 ```
 
 ### `tests/test_chunking.py`
+
+**বাংলা।** `tests/test_chunking.py` — তিনটে chunking কৌশলের আচরণ পরীক্ষা।
 
 ```python
 """Chunking tests — the foundation every downstream metric rests on."""
@@ -6006,6 +6258,8 @@ class TestRecursiveChunking:
 ```
 
 ### `tests/test_retrieval.py`
+
+**বাংলা।** `tests/test_retrieval.py` — dense, lexical আর hybrid retrieval-এর পরীক্ষা।
 
 ```python
 """Retrieval tests using an in-memory store — fast, no network."""
@@ -6135,6 +6389,8 @@ class TestMMR:
 
 ### `Dockerfile`
 
+**বাংলা।** `Dockerfile` — API image; torch শুধু CPU-র সংস্করণ, নইলে image প্রায় ৫ GB হয়ে যেত।
+
 ```dockerfile
 FROM python:3.11-slim AS builder
 
@@ -6178,6 +6434,8 @@ CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
 ### `docker-compose.yml`
+
+**বাংলা।** `docker-compose.yml` — Postgres, Redis, API আর web এক কমান্ডে।
 
 ```yaml
 services:
@@ -6226,6 +6484,8 @@ volumes:
 ```
 
 ### `.github/workflows/ci.yml`
+
+**বাংলা।** `.github/workflows/ci.yml` — প্রতিটি push-এ যে job গুলো চলে।
 
 ```yaml
 name: CI
@@ -6347,6 +6607,8 @@ what was built is part of this assessment.
 ---
 
 # Where to go next in this repository
+
+**বাংলা।** এরপর কোথায় যাবেন — repository-র কোন ফাইল কী বলে।
 
 | Document | What it answers |
 |---|---|
