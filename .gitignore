@@ -1,0 +1,64 @@
+# ── Python ──
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ── Node ──
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+npm-debug.log*
+
+# ── Secrets: every service keeps its own .env, and none are committed ──
+# .env.example files ARE committed; they are the documented contract.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ── Model / vector / embedding artefacts (regenerable, large) ──
+.chroma/
+.cache/
+*.pkl
+models/
+
+# ── Corpus: real regulatory PDFs are NOT committed. Only the
+#    synthetic, watermarked sample corpus that ships with the repo is.
+data/corpus/*
+!data/corpus/README.md
+!data/corpus/synthetic-*.md
+
+# ── Generated evaluation artefacts ──
+data/reports/
+# Generated evaluation reports. The suites and their config are
+# tracked; their output is not — a report is evidence of one run,
+# not part of the project.
+evaluation/reports/*.json
+!evaluation/reports/.gitkeep
+data/eval_result.json
+data/ablation.json
+
+# ── OS / editor ──
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# The rules folders are inputs I was given, not project artefacts. The
+# frontend one names internal module paths, file sizes and auth token
+# names belonging to an employer codebase, so neither is published.
+react-frontend-skills/
+fastapi-backend-skills/
+ai-instruction

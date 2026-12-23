@@ -1,0 +1,140 @@
+/**
+ * Global stylesheet.
+ *
+ * Deliberately minimal. Ant Design handles components, Tailwind handles
+ * layout, and nothing here overrides an `.ant-*` class — those are
+ * internal and change between minor versions, whereas antd's token API
+ * is the supported contract and is configured in `branding.js`.
+ *
+ * এখানে কোনো `.ant-*` class override করা হয়নি — ওগুলো antd-র ভিতরের জিনিস,
+ * minor version-এ বদলে যায়। antd-র token API-ই সমর্থিত পথ।
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Fallbacks only. The real values are written onto :root at runtime by
+     shared/config/branding.js from the VITE_BRAND_* block, which is what
+     makes a rebrand a .env edit. */
+  --brand-primary: #0f766e;
+  --brand-primary-hover: #115e59;
+  --brand-accent: #6366f1;
+  --brand-radius: 12px;
+  --font-sans: "Space Grotesk";
+  --font-mono: "JetBrains Mono";
+
+  --metric-poor: #dc2626;
+  --metric-fair: #d97706;
+  --metric-good: #0f766e;
+  --metric-excellent: #15803d;
+
+  --color-dense: #6366f1;
+  --color-sparse: #d97706;
+  --color-both: #0f766e;
+  --color-abstain: #78716c;
+
+  --color-success: #15803d;
+  --color-warning: #d97706;
+  --color-error: #dc2626;
+  --color-info: #0284c7;
+
+  --text-ink: #0f172a;
+  --text-slate: #475569;
+  --bg-soft: #f8fafc;
+  --border-line: #e2e8f0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family:
+    var(--font-sans),
+    system-ui,
+    -apple-system,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Chunk and passage text keeps its source line breaks: regulatory text
+   uses them structurally, and collapsing them changes how a provision
+   reads. */
+.passage-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A visible focus ring on every interactive element. Keyboard
+   navigation is not optional in a tool someone uses all day. */
+:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* Respect a reduced-motion preference rather than overriding it. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* In-text links carry an underline, not colour alone.
+   WCAG 1.4.1: a link inside a paragraph must be distinguishable from the
+   surrounding text by something other than hue unless it clears 3:1
+   against it, which brand teal against slate body text does not.
+   Navigation, buttons and table actions are excluded: they are not
+   inside a block of text, so colour is not their only cue.
+
+   অনুচ্ছেদের ভিতরের link শুধু রঙে আলাদা করা যাবে না — underline দেওয়া হয়েছে। */
+p a:not(.ant-btn),
+li a:not(.ant-btn) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Status-tag pairs. Each background/foreground pair is MEASURED, not
+   picked: 8.3:1 success, 8.15:1 warning, 8.2:1 danger, 9.45:1 neutral in
+   light mode and 8.5:1 or better in dark. Ant Design's preset tag colours
+   reach only 3.37:1, and no seed it derives from exceeds ~4.4:1, so the
+   application states them here instead. See components/StatusTag.
+
+   প্রতিটা জোড়া মাপা — antd-এর preset tag রঙে 3.37:1, যা AA পাশ করে না। */
+:root {
+  --tag-success-bg: #dcfce7;
+  --tag-success-fg: #14532d;
+  --tag-success-border: #86efac;
+  --tag-warning-bg: #fef3c7;
+  --tag-warning-fg: #78350f;
+  --tag-warning-border: #fcd34d;
+  --tag-danger-bg: #fee2e2;
+  --tag-danger-fg: #7f1d1d;
+  --tag-danger-border: #fca5a5;
+  --tag-neutral-bg: #f1f5f9;
+  --tag-neutral-fg: #334155;
+  --tag-neutral-border: #cbd5e1;
+}
+
+[data-theme="dark"] {
+  --tag-success-bg: #064e3b;
+  --tag-success-fg: #d1fae5;
+  --tag-success-border: #047857;
+  --tag-warning-bg: #451a03;
+  --tag-warning-fg: #fde68a;
+  --tag-warning-border: #b45309;
+  --tag-danger-bg: #450a0a;
+  --tag-danger-fg: #fecaca;
+  --tag-danger-border: #b91c1c;
+  --tag-neutral-bg: #1f2937;
+  --tag-neutral-fg: #e2e8f0;
+  --tag-neutral-border: #475569;
+}

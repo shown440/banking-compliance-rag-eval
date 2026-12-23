@@ -1,0 +1,177 @@
+{
+  "run_id": "4281178ec5534572",
+  "config_name": "cli",
+  "mode": "full",
+  "n_questions": 155,
+  "n_answerable": 131,
+  "n_unanswerable": 24,
+  "retrieval": {
+    "recall_at_1": 0.7087,
+    "recall_at_3": 0.8728,
+    "recall_at_5": 0.93,
+    "recall_at_10": 0.93,
+    "precision_at_5": 0.1924,
+    "mrr": 0.8062,
+    "ndcg_at_5": 0.8346,
+    "ndcg_at_10": 0.8346,
+    "hit_rate": 0.9389,
+    "intervals": {
+      "recall_at_1": {
+        "mean": 0.7087,
+        "lower": 0.6336,
+        "upper": 0.785,
+        "level": 0.95,
+        "n": 131,
+        "half_width": 0.0757
+      },
+      "recall_at_3": {
+        "mean": 0.8728,
+        "lower": 0.8181,
+        "upper": 0.9237,
+        "level": 0.95,
+        "n": 131,
+        "half_width": 0.0528
+      },
+      "recall_at_5": {
+        "mean": 0.93,
+        "lower": 0.8855,
+        "upper": 0.9695,
+        "level": 0.95,
+        "n": 131,
+        "half_width": 0.042
+      },
+      "recall_at_10": {
+        "mean": 0.93,
+        "lower": 0.8855,
+        "upper": 0.9695,
+        "level": 0.95,
+        "n": 131,
+        "half_width": 0.042
+      },
+      "precision_at_5": {
+        "mean": 0.1924,
+        "lower": 0.1817,
+        "upper": 0.2015,
+        "level": 0.95,
+        "n": 131,
+        "half_width": 0.0099
+      },
+      "mrr": {
+        "mean": 0.8062,
+        "lower": 0.7505,
+        "upper": 0.8595,
+        "level": 0.95,
+        "n": 131,
+        "half_width": 0.0545
+      },
+      "ndcg_at_5": {
+        "mean": 0.8346,
+        "lower": 0.7828,
+        "upper": 0.8828,
+        "level": 0.95,
+        "n": 131,
+        "half_width": 0.05
+      },
+      "ndcg_at_10": {
+        "mean": 0.8346,
+        "lower": 0.7828,
+        "upper": 0.8828,
+        "level": 0.95,
+        "n": 131,
+        "half_width": 0.05
+      },
+      "hit_rate": {
+        "mean": 0.9389,
+        "lower": 0.8931,
+        "upper": 0.9771,
+        "level": 0.95,
+        "n": 131,
+        "half_width": 0.042
+      }
+    }
+  },
+  "answers": {
+    "faithfulness": 0.9827,
+    "answer_coverage": 0.8282,
+    "citation_accuracy": 0.5856,
+    "citation_presence": 0.8855,
+    "correct_abstention_rate": 0.75,
+    "over_abstention_rate": 0.1145,
+    "unsupported_amount_rate": 0.0,
+    "judge": "ollama:gemma3:12b",
+    "judge_is_independent": true,
+    "intervals": {
+      "faithfulness": {
+        "mean": 0.9827,
+        "lower": 0.9695,
+        "upper": 0.994,
+        "level": 0.95,
+        "n": 155,
+        "half_width": 0.0122
+      },
+      "answer_coverage": {
+        "mean": 0.8282,
+        "lower": 0.7595,
+        "upper": 0.8855,
+        "level": 0.95,
+        "n": 131,
+        "half_width": 0.063
+      },
+      "citation_accuracy": {
+        "mean": 0.5856,
+        "lower": 0.5293,
+        "upper": 0.6437,
+        "level": 0.95,
+        "n": 116,
+        "half_width": 0.0572
+      }
+    }
+  },
+  "mean_latency_ms": 25590.8,
+  "p95_latency_ms": 55092.6,
+  "cost": {
+    "llm_calls": 517,
+    "prompt_tokens_estimated": 410816,
+    "completion_tokens_estimated": 125420,
+    "estimated_usd": 0.0,
+    "is_zero_cost": true,
+    "provider": "ollama:gemma3:12b + ollama:qwen3:8b"
+  },
+  "config": {
+    "chunking_strategy": "section",
+    "chunk_size": 800,
+    "chunk_overlap": 120,
+    "section_max_chars": 1600,
+    "use_hybrid": true,
+    "sparse_retriever": "bm25",
+    "rrf_k": 60,
+    "use_rerank": true,
+    "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "use_mmr": false,
+    "mmr_lambda": null,
+    "retrieval_top_k": 20,
+    "final_top_k": 5,
+    "embedding_provider": "local",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embedding_dim": 384,
+    "vector_store": "pgvector",
+    "min_context_score": 0.25,
+    "generator": "ollama:qwen3:8b"
+  },
+  "config_fingerprint": "94ae1342a2ff9a4c",
+  "corpus_chunks": 388,
+  "golden_validation": {
+    "total_questions": 155,
+    "answerable": 131,
+    "unanswerable": 24,
+    "unanswerable_ratio": 0.1548,
+    "questions_with_missing_chunks": 0,
+    "missing_chunk_refs": 0,
+    "issues": [],
+    "warnings": [],
+    "is_valid": true
+  },
+  "warnings": [],
+  "duration_seconds": 8717.91,
+  "run_at": "2026-12-23T15:18:33.878548Z"
+}

@@ -1,0 +1,260 @@
+# ═══════════════════════════════════════════════════════════════════
+#  ClauseLens — local and demo orchestration.
+#
+#  Credential DRY: the `postgres` service and the `api` service both read
+#  backend/.env via `env_file`, so POSTGRES_PASSWORD is written in exactly
+#  one file. Only the HOSTNAMES differ between laptop and network, and
+#  those are the only values overridden under `environment:`.
+#
+#  Profiles:
+#    (default)  api + web + postgres + redis
+#    llm        also runs Ollama in a container. Skip it if Ollama is
+#               installed natively — a native install is faster and can
+#               use the GPU, and the api service reaches it via
+#               host.docker.internal.
+#    tools      one-shot maintenance containers (migrate, ingest, eval)
+#
+#  ব্যবহার:  make dev   |   make up   |   docker compose --profile llm up -d
+# ═══════════════════════════════════════════════════════════════════
+
+name: ${COMPOSE_PROJECT_NAME:-clauselens}
+
+# ── Shared fragments: defined once, referenced by every service that
+#    needs them. This is the DRY rule applied to compose itself.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-api-base: &api-base
+  build:
+    context: ./backend
+    dockerfile: Dockerfile
+    target: runtime
+  image: clauselens-api:${IMAGE_TAG:-local}
+  env_file:
+    - ./backend/.env
+  environment:
+    # Inside the compose network the database and cache are reachable by
+    # service name, not on localhost. These three lines are the ONLY
+    # configuration difference between a laptop run and a compose run.
+    POSTGRES_HOST: postgres
+    POSTGRES_PORT: "5432"
+    REDIS_HOST: redis
+    # Paths inside the image.
+    CORPUS_DIR: /app/data/corpus
+    GOLDEN_PATH: /app/data/golden/questions.jsonl
+    REPORTS_DIR: /app/data/reports
+    EMBEDDING_CACHE_DIR: /app/.cache/embeddings
+    CHROMA_PATH: /app/.chroma
+    # Reach a natively installed Ollama on the host. Overridden to
+    # http://ollama:11434 by the `llm` profile service below.
+    OLLAMA_HOST: ${OLLAMA_HOST_OVERRIDE:-http://host.docker.internal:11434}
+  volumes:
+    - ./data:/app/data
+    - embedding_cache:/app/.cache
+  extra_hosts:
+    # Linux hosts do not resolve host.docker.internal by default.
+    - "host.docker.internal:host-gateway"
+  logging: *default-logging
+
+services:
+  # ── PostgreSQL 16 with pgvector ─────────────────────────────────
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      # The official image reads these exact names, which is why the
+      # credential lives in backend/.env and is not duplicated here.
+      POSTGRES_DB: ${POSTGRES_DB:-clauselens}
+      POSTGRES_USER: ${POSTGRES_USER:-clauselens_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_in_local_env}
+      # Deterministic collation, so ORDER BY is identical on every machine
+      # and in CI. Locale drift is a real source of "works on my laptop".
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --lc-collate=C --lc-ctype=C"
+    ports:
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Scripts here run once, on an empty data directory.
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Depends on the real database and user, not just "is the port open".
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-clauselens_app} -d ${POSTGRES_DB:-clauselens}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    logging: *default-logging
+
+  # ── Redis: answer cache, rate limiting ──────────────────────────
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "no"
+      # The cache is reconstructible, so memory is capped and the least
+      # recently used keys are evicted rather than the server failing a
+      # write. A cache that can refuse writes is worse than no cache.
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - allkeys-lru
+    ports:
+      - "${REDIS_HOST_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    logging: *default-logging
+
+  # ── Schema migration: runs to completion, then exits ────────────
+  migrate:
+    <<: *api-base
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ── Bootstrap: demo accounts + an indexed corpus, then exits ────
+  #
+  # This is what makes `docker compose up` sufficient on its own. Without
+  # it the stack starts healthy and completely empty: logging in fails,
+  # every question abstains, and the first impression of the project is a
+  # blank screen that is working exactly as designed.
+  #
+  # এটাই `docker compose up`-কে একাই যথেষ্ট করে। না থাকলে stack চালু হতো
+  # ঠিকই, কিন্তু সম্পূর্ণ খালি — login কাজ করত না, প্রতিটা প্রশ্নে abstain
+  # হতো, আর প্রথম ছাপটা হতো একটা ফাঁকা পর্দা।
+  #
+  # Every step is idempotent, because a container restart re-runs it:
+  # `users seed` skips accounts that exist, and ingestion is keyed by
+  # content hash, so an unchanged corpus re-uses its cached embeddings
+  # instead of recomputing them.
+  bootstrap:
+    <<: *api-base
+    restart: "no"
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        echo "→ demo accounts"
+        clauselens users seed
+        echo "→ ingesting the corpus"
+        clauselens ingest
+        echo "→ validating the golden labels against the live index"
+        clauselens golden validate
+        echo "✓ bootstrap complete — the stack is usable"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  # ── API ─────────────────────────────────────────────────────────
+  api:
+    <<: *api-base
+    restart: unless-stopped
+    command:
+      - uvicorn
+      - src.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --proxy-headers
+    ports:
+      - "${API_HOST_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      bootstrap:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/api/v1/health', timeout=5).status==200 else 1)"]
+      interval: 15s
+      timeout: 10s
+      # Generous: the first start loads the embedding model and the
+      # cross-encoder from disk, which takes tens of seconds on CPU.
+      start_period: 180s
+      retries: 5
+
+  # ── Web (nginx serving the built SPA) ───────────────────────────
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Vite inlines VITE_* at BUILD time, so the API URL and the whole
+        # branding block are build arguments, not runtime environment.
+        # Rebranding therefore means a rebuild — which is why the values
+        # live in frontend/.env and are passed through here.
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+    image: clauselens-web:${IMAGE_TAG:-local}
+    restart: unless-stopped
+    ports:
+      - "${WEB_HOST_PORT:-5173}:80"
+    depends_on:
+      api:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    logging: *default-logging
+
+  # ── Ollama, only with `--profile llm` ───────────────────────────
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["llm"]
+    restart: unless-stopped
+    ports:
+      - "${OLLAMA_HOST_PORT:-11434}:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    logging: *default-logging
+
+  # Pulls the configured models, then exits. Separate from the server so
+  # a multi-gigabyte download does not block the healthcheck.
+  ollama-pull:
+    image: ollama/ollama:latest
+    profiles: ["llm"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        echo "Pulling generator model: ${OLLAMA_MODEL:-llama3.1:8b}"
+        ollama pull "${OLLAMA_MODEL:-llama3.1:8b}"
+        echo "Pulling judge model: ${JUDGE_MODEL:-qwen2.5:14b}"
+        ollama pull "${JUDGE_MODEL:-qwen2.5:14b}" || \
+          echo "Judge model pull failed — evaluation will fall back to the generator."
+    restart: "no"
+
+volumes:
+  postgres_data:
+  embedding_cache:
+  ollama_models:

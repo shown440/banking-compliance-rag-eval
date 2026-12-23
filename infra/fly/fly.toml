@@ -1,0 +1,116 @@
+# ═══════════════════════════════════════════════════════════════════
+#  Fly.io deployment for the ClauseLens API.
+#
+#  Copy to the repository root as fly.toml, or deploy with
+#  `fly deploy -c infra/fly/fly.toml`.
+#
+#  Two constraints drive almost every value here:
+#    • the embedding model and the cross-encoder together need more than
+#      512 MB once torch's runtime is counted;
+#    • they load from disk on start, which takes tens of seconds — so the
+#      health grace period is generous, or Fly restarts a container that
+#      was working.
+#
+#  দুইটা বাধ্যবাধকতা: (১) দুই মডেল মিলে 512MB-তে আঁটে না, (২) start-এ
+#  মডেল লোড হতে সময় লাগে, তাই health check-এ যথেষ্ট সময় দিতে হয় —
+#  নইলে Fly চালু হওয়া container-কেই বন্ধ করে দেয়।
+# ═══════════════════════════════════════════════════════════════════
+
+app = "clauselens"
+primary_region = "sin"          # Singapore — closest to Bangladesh
+kill_signal = "SIGINT"
+kill_timeout = 30               # time to finish an in-flight LLM call
+
+[build]
+  dockerfile = "backend/Dockerfile"
+
+[env]
+  APP_ENV = "production"
+  LOG_FORMAT = "json"
+
+  # MUST be false in production. The settings validator refuses to boot
+  # otherwise, so this is enforced, not advisory.
+  ENABLE_API_DOCS = "false"
+  COOKIE_SECURE = "true"
+  COOKIE_SAMESITE = "lax"
+
+  # Gemini rather than a local model: an 8B model does not fit a 1 GB VM
+  # alongside the embedder and the reranker. GEMINI_API_KEY is a secret,
+  # set with `fly secrets set`, never here.
+  LLM_PROVIDER = "gemini"
+  LLM_TIER = "free"
+  # The judge is a different model family, so faithfulness is not
+  # self-graded. See docs/adr/0005.
+  JUDGE_PROVIDER = "gemini"
+  JUDGE_MODEL = "gemini-2.0-flash"
+
+  # Embeddings stay local: they are cheap, they are cached, and a cloud
+  # embedding call on every query would add latency and cost for no gain.
+  EMBEDDING_PROVIDER = "local"
+
+  VECTOR_STORE = "pgvector"
+  CHUNKING_STRATEGY = "section"
+  USE_HYBRID = "true"
+  SPARSE_RETRIEVER = "postgres_fts"   # no in-process index to rebuild
+
+  # Reranking costs ~70 ms per query and ~90 MB resident. Enabled here;
+  # set false on a 512 MB VM and say so in the README — the ablation
+  # reports what it is worth, so disabling it is a measurable choice.
+  USE_RERANK = "true"
+
+  # Paths on the mounted volume.
+  CORPUS_DIR = "/data/corpus"
+  GOLDEN_PATH = "/data/golden/questions.jsonl"
+  REPORTS_DIR = "/data/reports"
+  EMBEDDING_CACHE_DIR = "/data/.cache/embeddings"
+
+  # The public demo serves the synthetic corpus, so the banner stays on.
+  SYNTHETIC_CORPUS_BANNER = "true"
+
+  # A paid provider is reachable from here, so the guard is tight.
+  COST_GUARD_ENABLED = "true"
+  MAX_SPEND_USD_PER_RUN = "0.50"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  # Scales to zero when idle: a portfolio demo is idle almost always, and
+  # a cold start is an acceptable price for $0 at rest.
+  min_machines_running = 0
+  processes = ["app"]
+
+  [http_service.concurrency]
+    type = "requests"
+    # Low limits on purpose. Generation holds a worker thread for seconds
+    # (see docs/adr/0004), so admitting many concurrent requests would
+    # queue them behind the threadpool rather than serve them.
+    soft_limit = 8
+    hard_limit = 16
+
+[[http_service.checks]]
+  interval = "30s"
+  timeout = "10s"
+  # 120 s: two models load from disk on a cold start. A tighter window
+  # restarts a healthy container, which then cold-starts again.
+  grace_period = "120s"
+  method = "GET"
+  path = "/api/v1/health"
+
+[[mounts]]
+  source = "clauselens_data"
+  destination = "/data"
+  # Holds the corpus, the golden set and the embedding cache. Without the
+  # cache surviving a restart, every deploy re-embeds the whole corpus.
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1024mb"      # 512 MB is not enough for both models
+  cpus = 1
+
+[deploy]
+  # Migrations run before the new version takes traffic, so the schema is
+  # never behind the code that expects it.
+  release_command = "alembic upgrade head"
+  strategy = "rolling"

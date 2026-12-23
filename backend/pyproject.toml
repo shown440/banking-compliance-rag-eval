@@ -1,0 +1,166 @@
+# ═══════════════════════════════════════════════════════════════════
+#  ClauseLens backend — packaging, linting and test configuration.
+#
+#  Dependency policy:
+#    • The BASE install must work with no model download and no network,
+#      so `pip install -e ".[dev]" && pytest` is fast in CI.
+#    • Anything large (torch, sentence-transformers) sits in the [local]
+#      extra. The code imports it lazily and raises an actionable error
+#      if a provider that needs it was selected without it installed.
+#    • Cloud SDKs sit in [cloud]. The repository runs at $0 without them.
+# ═══════════════════════════════════════════════════════════════════
+[project]
+name = "clauselens-compliance-rag"
+version = "1.0.0"
+description = "Banking compliance RAG with a measurable evaluation harness"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = { text = "MIT" }
+authors = [{ name = "MD Shifullah" }]
+keywords = ["rag", "retrieval", "evaluation", "compliance", "pgvector", "hybrid-search"]
+
+dependencies = [
+    # ── Web layer ──
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "python-multipart>=0.0.12",
+
+    # ── Contracts & configuration ──
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    # EmailStr validation — a typo'd address must fail at the boundary,
+    # not when the first notification bounces.
+    "email-validator>=2.2",
+
+    # ── Persistence: Postgres is the single system of record ──
+    "sqlalchemy>=2.0.36",
+    "psycopg[binary]>=3.2",
+    "pgvector>=0.3.6",
+    "alembic>=1.14",
+
+    # ── Security ──
+    "argon2-cffi>=23.1",
+    "pyjwt>=2.10",
+
+    # ── Cache / rate limiting (optional at runtime, see REDIS_ENABLED) ──
+    "redis>=5.2",
+
+    # ── Retrieval & documents ──
+    "rank-bm25>=0.2.2",
+    "pypdf>=5.1",
+    "numpy>=1.26",
+
+    # ── HTTP client used by every LLM provider adapter ──
+    "httpx>=0.28",
+
+    # ── CLI presentation ──
+    "rich>=13.9",
+    "typer>=0.15",
+]
+
+[project.optional-dependencies]
+# Local models: embeddings + cross-encoder reranking, free and offline.
+local = ["sentence-transformers>=3.3", "torch>=2.5"]
+# Cloud LLM / embedding providers. Not required for a $0 run.
+cloud = ["google-genai>=0.3", "openai>=1.57", "anthropic>=0.40"]
+# Alternative vector store, kept wired so the swap is demonstrable.
+chroma = ["chromadb>=0.5.23"]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "types-requests",
+]
+
+[project.scripts]
+# One CLI entry point, subcommands for every operation.
+clauselens = "src.cli:main"
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+# ── Ruff: lint + format, one tool instead of three ──
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = [".", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle
+    "F",   # pyflakes
+    "I",   # import sorting
+    "N",   # pep8 naming
+    "UP",  # pyupgrade
+    "B",   # bugbear
+    "SIM", # simplify
+    "C4",  # comprehensions
+    "RUF", # ruff-specific
+]
+ignore = [
+    "B008",  # FastAPI's Depends() in defaults is the documented idiom
+    "N818",  # our error classes end in Error without the Error suffix rule
+    # ── Ambiguous-unicode rules, switched off deliberately ──
+    # These exist to catch homoglyph attacks, where a Cyrillic "а" is
+    # smuggled into an IDENTIFIER to impersonate a Latin "a". That threat
+    # is real and these rules are the right default for most projects.
+    #
+    # They are off here because this codebase contains, on purpose:
+    #   • Bengali documentation throughout — every module explains its
+    #     reasoning in Bengali as well as English;
+    #   • mathematical notation in docstrings that describe the maths:
+    #     α for the significance level, λ for the MMR trade-off, − and ×
+    #     in the formulae, – in numeric ranges;
+    #   • a non-breaking space inside the monetary regex, which is there
+    #     precisely because documents use NBSP as a digit separator.
+    #
+    # None of these appear in an identifier, so the homoglyph risk the
+    # rules guard against does not arise. Replacing α with "a" would make
+    # the statistics documentation worse, not safer.
+    "RUF001",  # ambiguous character in a string
+    "RUF002",  # ambiguous character in a docstring
+    "RUF003",  # ambiguous character in a comment
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests may use assert and long descriptive names.
+"tests/**" = ["S101"]
+# Alembic revisions are generated and intentionally terse.
+"alembic/versions/**" = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+# ── mypy: typed where it buys safety, not dogmatically everywhere ──
+[tool.mypy]
+python_version = "3.11"
+packages = ["src"]
+ignore_missing_imports = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+no_implicit_optional = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v --strict-markers --cov=src --cov-report=term-missing"
+markers = [
+    "integration: needs a live Postgres (skipped unless DATABASE_URL resolves)",
+    "llm: needs a reachable LLM provider (skipped in CI)",
+    "slow: downloads or runs a local model",
+]
+# Set explicitly to silence a pytest-asyncio deprecation warning. No async
+# tests exist here — the application is deliberately synchronous (see
+# docs/adr/0004) — but the plugin ships with FastAPI's test extras and
+# warns when the scope is left to a default it intends to change.
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    "error::DeprecationWarning:src.*",
+]

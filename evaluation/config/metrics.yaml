@@ -1,0 +1,32 @@
+# Which metrics each suite runs.
+#
+# The keys must exist in src/evaluation/registry.py — `make eval-config-check`
+# verifies that, so a typo here fails loudly instead of silently dropping a
+# metric from a report.
+#
+# এখানকার প্রতিটা key registry-তে থাকতেই হবে; না থাকলে গেট আটকে দেয় —
+# তাই বানান ভুল হলে metric চুপচাপ বাদ পড়ে না।
+
+# The free suite. No API key, no GPU, no paid provider — this is the set a
+# reviewer can regenerate on a laptop in seconds, and the set the README
+# leads with for exactly that reason.
+retrieval:
+  - recall_at_k
+  - precision_at_k
+  - mrr
+  - ndcg_at_k
+  - hit_rate
+
+# Answer checks that still need no model: exact set comparisons and
+# Decimal arithmetic.
+answer_deterministic:
+  - citation_accuracy
+  - unsupported_amount_rate
+  - correct_abstention_rate
+  - over_abstention_rate
+
+# Judged metrics. These cost inference, so they run behind the cost guard
+# and only when explicitly asked for.
+answer_judged:
+  - faithfulness
+  - coverage

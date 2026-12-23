@@ -1,0 +1,35 @@
+# Pass/fail cut-offs for the regression runner.
+#
+# A threshold is a claim about what "good enough" means, so each one says
+# why it sits where it does. A number without a reason is a number nobody
+# can argue with — and therefore nobody can trust.
+#
+# প্রতিটা সীমার পাশে কারণ লেখা — কারণ ছাড়া সংখ্যা নিয়ে তর্ক করা যায় না,
+# আর তর্ক করা না গেলে বিশ্বাসও করা যায় না।
+
+recall_at_k: 0.90
+# Recall is the ceiling on everything downstream: a passage that was never
+# retrieved cannot be cited, however good the model is.
+
+mrr: 0.80
+# Rewards putting the right passage FIRST. A system can have high recall
+# and still bury the answer at rank 9, where a reader stops looking.
+
+citation_accuracy: 0.85
+# Exact set membership. Below this, a meaningful share of answers point at
+# passages that were never retrieved — a fabricated citation, which is
+# worse than no citation because it looks verifiable.
+
+unsupported_amount_rate: 0.0
+# Zero, and not negotiable. A monetary figure absent from the evidence is
+# the one error that converts directly into a wrong compliance decision.
+
+correct_abstention_rate: 0.90
+over_abstention_rate: 0.10
+# These two are a pair and must be read together. A system that abstains
+# on everything scores 1.000 on the first and fails the second; reporting
+# only one of them would make that failure invisible.
+
+faithfulness: 0.90
+# Judged by an independent model. Treat a faithfulness figure produced by
+# the generator grading itself as unreported, not as high.

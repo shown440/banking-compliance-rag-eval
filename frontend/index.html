@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <!--
+      The title, theme colour and favicon are all rewritten at runtime from
+      VITE_BRAND_* values by src/shared/config/branding.js. The values below
+      are a fallback for the brief moment before that script runs, and for a
+      crawler that does not execute JavaScript.
+    -->
+    <title>ClauseLens — Banking Compliance RAG</title>
+    <meta
+      name="description"
+      content="Hybrid-retrieval compliance RAG with a measurable evaluation harness: Recall@k, MRR, nDCG, faithfulness and citation accuracy on a hand-labelled golden set."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      ClauseLens is a single-page application and needs JavaScript enabled.
+    </noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
