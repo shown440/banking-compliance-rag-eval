@@ -428,6 +428,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+
+      - name: Install the backend package
+        # check_env_docs.py imports Settings rather than parsing config.py,
+        # so that a renamed field cannot pass a regex and fail at runtime.
+        # That import needs the package and pydantic — base dependencies
+        # only, no dev tools and no torch.
+        run: pip install -e backend
 
       - name: Every documented variable exists in the settings model
         # The .env.example files are the published contract. A variable

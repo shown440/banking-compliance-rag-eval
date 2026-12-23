@@ -104,7 +104,7 @@ class Settings(BaseSettings):
     author_name: str = "MD Shifullah"
     author_github_url: str = "https://github.com/shown440"
     author_linkedin_url: str = "https://www.linkedin.com/in/shown440/"
-    repo_url: str = "https://github.com/shown440/compliance-rag-eval"
+    repo_url: str = "https://github.com/shown440/banking-compliance-rag-eval"
     support_email: str = "noreply@example.com"
 
     # ── 2. Jurisdiction / regulatory context ─────────────────────────

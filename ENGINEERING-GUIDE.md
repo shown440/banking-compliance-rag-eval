@@ -2,7 +2,7 @@
 
 ## এক ফাইলে পুরো সিস্টেম (বাংলা + English)
 
-**Repo:** `compliance-rag-eval` · **Product:** ClauseLens
+**Repo:** [`shown440/banking-compliance-rag-eval`](https://github.com/shown440/banking-compliance-rag-eval) · **Product:** ClauseLens
 **Author:** MD Shifullah (Shaif) — [GitHub](https://github.com/shown440) · [LinkedIn](https://www.linkedin.com/in/shown440/)
 **Scope:** Retrieval-augmented generation over banking compliance documents, with an evaluation harness that is a product feature rather than a script
 **Document state:** every number below was re-measured on 2026-12-23 with the command printed beside it
@@ -417,7 +417,7 @@ Question ──▶│            HYBRID RETRIEVAL                      │
 > সবকিছু `src/rag/`-এর ভেতরে।
 
 ```
-compliance-rag-eval/
+banking-compliance-rag-eval/
 ├── backend/
 │   ├── src/                 THE application package. One, not nested.
 │   │   ├── config.py        the only module that reads os.environ
@@ -6333,7 +6333,7 @@ what was built is part of this assessment.
 
 | The draft README | The repository | Why |
 |---|---|---|
-| a CI badge pointing at `…USERNAME…` | Real badges pointing at `shown440/compliance-rag-eval` | Placeholders filled |
+| a CI badge pointing at `…USERNAME…` | Real badges pointing at `shown440/banking-compliance-rag-eval` | Placeholders filled |
 | Ablation table of `_ _ _` | **Eight configurations with measured values, p-values, Cohen's *d* and a minimum detectable effect** | The numbers arrived |
 | "Add your deploy URL" | Deployment documented local → Docker → Fly.io, with the pre-deployment checklist the settings validator **enforces** | [docs/deployment.md](docs/deployment.md) |
 | ChromaDB for vectors | **Postgres 16 + pgvector**, with all three adapters behind one Protocol | [ADR 0001](docs/adr/0001-postgres-pgvector-as-system-of-record.md) |

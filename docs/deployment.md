@@ -24,8 +24,8 @@ each step prevents.
 ## 1. Local development — লোকাল সেটআপ
 
 ```bash
-git clone https://github.com/shown440/compliance-rag-eval.git
-cd compliance-rag-eval
+git clone https://github.com/shown440/banking-compliance-rag-eval.git
+cd banking-compliance-rag-eval
 
 make up               # build → postgres → migrate → seed → ingest → validate → api → web
 ```

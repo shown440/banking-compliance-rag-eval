@@ -4,7 +4,7 @@
 |------|------|
 | [postgres/init/](postgres/init/) | Runs once on an empty Postgres volume: creates the `vector`, `pg_trgm` and `pgcrypto` extensions and the four schemas. |
 | [fly/fly.toml](fly/fly.toml) | Fly.io deployment, with the memory and health-grace constraints explained in place. |
-| [nginx/](nginx/) | See [`frontend/nginx.conf`](../frontend/nginx.conf) — it ships inside the web image. |
+| [`../frontend/nginx.conf`](../frontend/nginx.conf) | The web server configuration. It lives beside the app it serves and is copied into the web image at build time, so there is nothing to keep in step here. |
 
 ## Why the extensions are created here and not in a migration
 

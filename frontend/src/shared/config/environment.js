@@ -149,7 +149,7 @@ export const env = Object.freeze({
     ),
     repoUrl: read(
       "VITE_REPO_URL",
-      "https://github.com/shown440/compliance-rag-eval"
+      "https://github.com/shown440/banking-compliance-rag-eval"
     ),
   }),
 

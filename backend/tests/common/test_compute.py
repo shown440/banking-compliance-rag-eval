@@ -43,6 +43,34 @@ def _settings(**overrides) -> Settings:
     return Settings(**{**base, **overrides})
 
 
+def _torch_installed() -> bool:
+    """True when PyTorch can be imported at all.
+
+    CI installs only the base and dev dependencies — torch and
+    sentence-transformers live in the `[local]` extra, because a CUDA
+    wheel is a gigabyte that a lint-and-unit-test job never executes.
+    Device resolution has a third, documented outcome in that
+    environment: it returns None and warns. The tests below separate the
+    two situations rather than assuming a machine that happens to have
+    torch.
+
+    CI-তে torch ইনস্টল করা হয় না। তখন device resolution None ফেরত দেয়
+    আর warning দেয় — নিচে সেই আচরণটাও আলাদা করে পরীক্ষা করা হয়েছে।
+    """
+    try:
+        import torch  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
+#: Skips a test whose assertion only has meaning when torch is importable.
+requires_torch = pytest.mark.skipif(
+    not _torch_installed(),
+    reason="PyTorch is not installed; device resolution returns None by design",
+)
+
+
 def _cuda_available() -> bool:
     try:
         import torch
@@ -115,10 +143,12 @@ def test_auto_defers_to_the_library() -> None:
     assert _settings(torch_device="auto").resolve_torch_device() is None
 
 
+@requires_torch
 def test_cpu_resolves_to_cpu() -> None:
     assert _settings(torch_device="cpu").resolve_torch_device() == "cpu"
 
 
+@requires_torch
 def test_cuda_on_a_host_without_cuda_falls_back_loudly(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
@@ -129,6 +159,7 @@ def test_cuda_on_a_host_without_cuda_falls_back_loudly(
     assert "cuda" in caplog.text.lower()
 
 
+@requires_torch
 def test_mps_on_a_host_without_mps_falls_back_loudly(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
@@ -145,6 +176,7 @@ def test_mps_resolves_to_mps_where_available() -> None:
     assert _settings(torch_device="mps").resolve_torch_device() == "mps"
 
 
+@requires_torch
 def test_out_of_range_cuda_index_does_not_crash(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
@@ -158,6 +190,29 @@ def test_out_of_range_cuda_index_does_not_crash(
         resolved = _settings(torch_device="cuda:99").resolve_torch_device()
     assert resolved is not None
     assert resolved == "cpu" or resolved.startswith("cuda:")
+
+
+def test_without_torch_the_device_setting_is_ignored_and_said_so(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """With no torch installed, resolution returns None and warns.
+
+    This is the CI environment, and it is a third outcome distinct from
+    "asked for CPU" and "asked for a GPU that is missing". Returning None
+    means "pass no device argument"; the warning names the setting that
+    was ignored and how to make it effective, because a silently ignored
+    accelerator setting is exactly the failure this module exists to
+    prevent.
+
+    torch ইনস্টল না থাকলে setting-টা উপেক্ষা করা হয় — কিন্তু চুপচাপ নয়,
+    warning-এ সেটিংয়ের নাম আর সমাধান দুটোই বলা থাকে।
+    """
+    if _torch_installed():
+        pytest.skip("this host has PyTorch, so there is nothing to ignore")
+    with caplog.at_level("WARNING"):
+        assert _settings(torch_device="cpu").resolve_torch_device() is None
+    assert "TORCH_DEVICE" in caplog.text
+    assert "not installed" in caplog.text
 
 
 # ── Rerank batch size: one override, one default ─────────────────────

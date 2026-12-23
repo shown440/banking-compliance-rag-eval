@@ -6,7 +6,7 @@
 
 *Every answer cites its source, or says it does not know.*
 
-[![CI](https://github.com/shown440/compliance-rag-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/shown440/compliance-rag-eval/actions/workflows/ci.yml)
+[![CI](https://github.com/shown440/banking-compliance-rag-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/shown440/banking-compliance-rag-eval/actions/workflows/ci.yml)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
 [![React 18](https://img.shields.io/badge/react-18.3-61dafb.svg)](https://react.dev)
 [![Postgres + pgvector](https://img.shields.io/badge/postgres-16%20%2B%20pgvector-336791.svg)](https://github.com/pgvector/pgvector)
@@ -241,8 +241,8 @@ each method uniquely found.
 ## Quick start
 
 ```bash
-git clone https://github.com/shown440/compliance-rag-eval.git
-cd compliance-rag-eval
+git clone https://github.com/shown440/banking-compliance-rag-eval.git
+cd banking-compliance-rag-eval
 
 make install      # venv + backend[local,dev] + npm install
 make env          # copies the three .env.example files
