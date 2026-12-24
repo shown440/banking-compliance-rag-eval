@@ -24,6 +24,10 @@ dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.32",
     "python-multipart>=0.0.12",
+    # Metrics exposition. Pure Python, no extension module, ~40 KB: the
+    # cost of carrying it is far below the cost of hand-rolling a text
+    # format that every scraper already understands.
+    "prometheus-client>=0.21",
 
     # ── Contracts & configuration ──
     "pydantic>=2.9",
@@ -65,6 +69,14 @@ local = ["sentence-transformers>=3.3", "torch>=2.5"]
 cloud = ["google-genai>=0.3", "openai>=1.57", "anthropic>=0.40"]
 # Alternative vector store, kept wired so the swap is demonstrable.
 chroma = ["chromadb>=0.5.23"]
+# Distributed tracing. Optional because the SDK and its exporter pull in
+# protobuf and grpc machinery that an operator who only wants metrics
+# should not have to install, and because tracing is off by default.
+otel = [
+    "opentelemetry-sdk>=1.29",
+    "opentelemetry-exporter-otlp-proto-http>=1.29",
+    "opentelemetry-instrumentation-fastapi>=0.50b0",
+]
 dev = [
     "pytest>=8.3",
     "pytest-cov>=6.0",

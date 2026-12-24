@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "ClauseLens — banking compliance RAG with a measurable evaluation harness",
+  "description": "ClauseLens \u2014 banking compliance RAG with a measurable evaluation harness",
   "author": "MD Shifullah",
   "license": "MIT",
   "engines": {
@@ -23,17 +23,18 @@
     "verify": "npm run format:check && npm run lint && npm run validate:palette && npm run test:run && npm run build",
     "validate:palette": "node scripts/validate_palette.js \"#0D9488,#9333EA,#D97706\" --mode light && node scripts/validate_palette.js \"#0D9488,#9333EA,#D97706\" --mode dark --surface \"#0f172a\"",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "screenshots": "node scripts/capture_screenshots.js"
   },
   "dependencies": {
     "@ant-design/icons": "5.5.1",
     "@tanstack/react-query": "5.59.16",
     "antd": "5.21.6",
-    "axios": "1.7.7",
+    "axios": "1.23.0",
     "dayjs": "1.11.13",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "react-router-dom": "6.28.0",
+    "react-router-dom": "6.30.6",
     "recharts": "2.13.3"
   },
   "devDependencies": {
@@ -45,7 +46,7 @@
     "@testing-library/react": "16.0.1",
     "@testing-library/user-event": "14.5.2",
     "@vitejs/plugin-react": "4.3.3",
-    "@vitest/coverage-v8": "2.1.4",
+    "@vitest/coverage-v8": "2.1.9",
     "autoprefixer": "10.4.20",
     "eslint": "9.14.0",
     "eslint-plugin-react": "7.37.2",
@@ -54,10 +55,10 @@
     "globals": "15.12.0",
     "jsdom": "25.0.1",
     "msw": "2.6.0",
-    "postcss": "8.4.47",
+    "postcss": "8.5.35",
     "prettier": "3.3.3",
     "tailwindcss": "3.4.14",
-    "vite": "5.4.10",
-    "vitest": "2.1.4"
+    "vite": "5.4.21",
+    "vitest": "2.1.9"
   }
 }

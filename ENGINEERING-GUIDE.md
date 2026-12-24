@@ -59,9 +59,9 @@ that was engineered. A system that cannot say how good it is, is a demo.
 |---|---|---|---|
 | 1 | **Recall@5 = 0.930**, 95% CI [0.885, 0.970] | On 155 labelled questions, a relevant passage is in the top five for 93% of them<br>**বাংলা:** ১৫৫টা লেবেল করা প্রশ্নের ৯৩%-এ সঠিক passage প্রথম পাঁচটার মধ্যে থাকে | `make eval` → [§8.1](#81-retrieval-quality-on-the-shipped-corpus) |
 | 2 | **MDE ≈ ±0.019** on the first corpus | The smallest retrieval difference that question set could have detected — every observed difference was smaller, which is why the study reported "not measurable" instead of "equivalent"<br>**বাংলা:** ওই প্রশ্নসেট দিয়ে সবচেয়ে ছোট যে পার্থক্য ধরা যেত; পাওয়া প্রতিটা পার্থক্য তার চেয়েও ছোট — তাই ফল "সমান" নয়, "মাপা যায়নি" | `make ablation` → [§8.4](#84-the-ablation-study-eight-configurations-and-a-null-result-worth-more-than-a-win) |
-| 3 | **572 automated tests**, all passing | 431 backend unit · 43 API integration · 84 frontend unit · 14 Playwright end-to-end<br>**বাংলা:** ৫৭২টা স্বয়ংক্রিয় টেস্ট, সবগুলো পাস | `make test-all` → [§9.3](#93-verification-evidence--every-number-and-the-command-behind-it) |
+| 3 | **592 automated tests**, all passing | 442 backend unit · 48 API integration · 88 frontend unit · 14 Playwright end-to-end<br>**বাংলা:** ৫৯২টা স্বয়ংক্রিয় টেস্ট, সবগুলো পাস | `make test-all` → [§9.3](#93-verification-evidence--every-number-and-the-command-behind-it) |
 | 4 | **0 contrast failures** across ten screens | Every screen audits clean under WCAG 2.1 A/AA with axe-core, in light and dark mode<br>**বাংলা:** দশটা স্ক্রিনই WCAG 2.1 A/AA-তে পরিষ্কার — আলো ও অন্ধকার দুই মোডেই | `npm run test:e2e` → [§7.11](#711-the-frontend) |
-| 5 | **192/192 backend and 59/59 frontend settings documented** | Every environment variable the code reads exists in `.env.example`, enforced in CI<br>**বাংলা:** কোড যত environment variable পড়ে, প্রতিটাই `.env.example`-এ আছে — CI নিজে যাচাই করে | `make check-env` → [§9.3](#93-verification-evidence--every-number-and-the-command-behind-it) |
+| 5 | **199/199 backend and 59/59 frontend settings documented** | Every environment variable the code reads exists in `.env.example`, enforced in CI<br>**বাংলা:** কোড যত environment variable পড়ে, প্রতিটাই `.env.example`-এ আছে — CI নিজে যাচাই করে | `make check-env` → [§9.3](#93-verification-evidence--every-number-and-the-command-behind-it) |
 
 **Cost of all of the above: $0.** Generation, embedding, reranking and
 judging all run locally on Ollama; the cloud providers are optional and
@@ -177,6 +177,8 @@ describe the repository as it is.
 | 7.11.3 | [Rebranding is one edit](#7113-rebranding-is-one-edit) | ব্র্যান্ড বদলাতে একটাই এডিট |
 | 7.12 | [Rate limiting that survives a second replica](#712-rate-limiting-that-survives-a-second-replica) | একাধিক replica-তেও টেকে এমন rate limit |
 | 7.13 | [Five capabilities added after the original plan](#713-five-capabilities-added-after-the-original-plan) | মূল পরিকল্পনার পরে যোগ হওয়া পাঁচটি ক্ষমতা |
+| 7.14 | [Observability — metrics, traces and a dashboard](#714-observability--metrics-traces-and-a-dashboard) | পর্যবেক্ষণ — metric, trace আর একটা dashboard |
+| 7.15 | [Supply-chain and static security scanning](#715-supply-chain-and-static-security-scanning) | নির্ভরতা ও কোডের নিরাপত্তা স্ক্যান |
 | | **[PART III — The evidence](#part-iii--the-evidence)** | **প্রমাণ ও মূল্যায়ন** |
 | 8 | [Benchmarks — the measurements and how to re-run them](#8-benchmarks--the-measurements-and-how-to-re-run-them) | বেঞ্চমার্ক — কী মাপা, কীভাবে আবার চালাবেন |
 | 8.1 | [Retrieval quality on the shipped corpus](#81-retrieval-quality-on-the-shipped-corpus) | এই corpus-এ retrieval-এর মান |
@@ -192,6 +194,7 @@ describe the repository as it is.
 | 8.4.b | [The same study after the corpus was rebuilt](#the-same-study-after-the-corpus-was-rebuilt) | corpus নতুন করে বানানোর পরে একই স্টাডি |
 | 8.4.c | [How to read an ablation table](#how-to-read-an-ablation-table--আপনার-নিজের-ফলাফল-কীভাবে-পড়বেন) | আপনার নিজের ফলাফল কীভাবে পড়বেন |
 | 8.5 | [Build, test and quality gates — re-run on 2026-12-23](#85-build-test-and-quality-gates--re-run-on-2026-12-23) | বিল্ড, টেস্ট ও মান যাচাই — ২০২৬-১২-২৩ তারিখে আবার চালানো |
+| 8.6 | [Concurrency — what happens when people ask at the same time](#86-concurrency--what-happens-when-people-ask-at-the-same-time) | একসাথে অনেকজন প্রশ্ন করলে কী হয় |
 | 9 | [Honest assessment](#9-honest-assessment) | সৎ মূল্যায়ন |
 | 9.1 | [The verdict in one page](#91-the-verdict-in-one-page) | এক পাতায় রায় |
 | 9.2 | [What was asked, and what was delivered](#92-what-was-asked-and-what-was-delivered) | যা চাওয়া হয়েছিল, যা দেওয়া হলো |
@@ -278,14 +281,16 @@ describe the repository as it is.
 | **axe-core** | — | The accessibility engine that audits each rendered screen for WCAG violations<br>**বাংলা:** যে ইঞ্জিন প্রতিটা স্ক্রিন পরীক্ষা করে WCAG লঙ্ঘন ধরে |
 | **BM25** | Best Matching 25 | A lexical ranking function: scores a passage by how often the query's exact words appear in it, adjusted for passage length. Finds "Circular 26 of 2019" when embeddings cannot.<br>**বাংলা:** শব্দ-ভিত্তিক ক্রম: প্রশ্নের হুবহু শব্দ passage-এ কতবার আছে তা দিয়ে নম্বর। "Circular 26 of 2019" embedding খুঁজে না পেলেও এটা পায়। |
 | **CDD** | Customer Due Diligence | A corpus topic<br>**বাংলা:** গ্রাহক যাচাই — corpus-এর একটা বিষয় |
-| **CI** | Continuous Integration | GitHub Actions: six jobs that must pass before a change is considered good<br>**বাংলা:** GitHub Actions-এর ছয়টা job; সব পাস না হলে পরিবর্তন গ্রহণযোগ্য নয় |
+| **CI** | Continuous Integration | GitHub Actions: seven jobs that must pass before a change is considered good<br>**বাংলা:** GitHub Actions-এর ছয়টা job; সব পাস না হলে পরিবর্তন গ্রহণযোগ্য নয় |
 | **CI (statistics)** | Confidence Interval | The range a metric would fall in if the question set were resampled — always printed beside the metric<br>**বাংলা:** প্রশ্নসেট আবার নিলে সংখ্যাটা যে সীমার মধ্যে পড়ত — সবসময় সংখ্যার পাশেই ছাপা হয় |
 | **Cohen's *d*** | — | Effect size: how large a difference is, in units of its own variability<br>**বাংলা:** প্রভাবের আকার: পার্থক্যটা নিজের ওঠানামার তুলনায় কত বড় |
 | **Cross-encoder** | — | A model that reads the query and one passage **together** and scores the pair. Slow but accurate; used to rerank 20 candidates down to 5.<br>**বাংলা:** প্রশ্ন আর একটা passage **একসাথে** পড়ে জোড়াটাকে নম্বর দেয়। ধীর কিন্তু নিখুঁত; ২০টা থেকে ৫টা বাছতে ব্যবহার হয়। |
 | **CVD** | Colour Vision Deficiency | Deuteranopia / protanopia / tritanopia — the chart palette is validated against simulations of all three<br>**বাংলা:** বর্ণান্ধতার তিন রকম — চার্টের রং তিনটার সিমুলেশনেই যাচাই করা |
+| **CVE** | Common Vulnerabilities and Exposures | The public identifier for one known vulnerability, e.g. `CVE-2025-27152`; the scanners in [§7.15](#715-supply-chain-and-static-security-scanning) report these<br>**বাংলা:** একটা জানা নিরাপত্তা-দুর্বলতার সরকারি নম্বর; §৭.১৫-এর scanner এই নম্বরগুলোই জানায় |
 | **ΔE** | Delta E | Perceptual distance between two colours in OKLab space; the palette requires ≥15 for normal vision, ≥8 under CVD simulation<br>**বাংলা:** OKLab-এ দুই রঙের দূরত্ব; স্বাভাবিক দৃষ্টিতে ≥১৫, CVD সিমুলেশনে ≥৮ লাগে |
 | **Dense retrieval** | — | Retrieval by embedding similarity — meaning, not words<br>**বাংলা:** embedding-এর মিল দিয়ে খোঁজা — অর্থ ধরে, শব্দ ধরে নয় |
 | **ERD** | Entity Relationship Diagram | The database picture in [§4.5](#45-the-database--the-live-schema)<br>**বাংলা:** ডেটাবেসের ছবি |
+| **Grafana** | — | The dashboard server that draws the Prometheus series; provisioned read-only in [§7.14](#714-observability--metrics-traces-and-a-dashboard)<br>**বাংলা:** Prometheus-এর সংখ্যাগুলো যে সার্ভার গ্রাফ আকারে দেখায় |
 | **HNSW** | Hierarchical Navigable Small World | The approximate-nearest-neighbour index type used on the embedding column<br>**বাংলা:** embedding কলামের উপর বসানো আনুমানিক নিকটতম-প্রতিবেশী index |
 | **HyDE** | Hypothetical Document Embeddings | Ask the model to draft a hypothetical answer, then retrieve using that draft's embedding — implemented, not yet measured<br>**বাংলা:** মডেলকে দিয়ে একটা কাল্পনিক উত্তর লিখিয়ে, সেই লেখার embedding দিয়ে খোঁজা — বানানো আছে, মাপা হয়নি |
 | **JWT** | JSON Web Token | The signed access token; 15-minute lifetime, paired with a rotating refresh cookie<br>**বাংলা:** সই করা access token; ১৫ মিনিট আয়ু, সাথে ঘুরে-বদলানো refresh কুকি |
@@ -298,13 +303,18 @@ describe the repository as it is.
 | **nDCG** | Normalised Discounted Cumulative Gain | Ranking quality with position discounting: relevant passages lower down count for less<br>**বাংলা:** ক্রম-মান, নিচের দিকের সঠিক passage কম গোনা হয় |
 | **OKLab / OKLCH** | — | Perceptually uniform colour spaces; the chart palette is specified and validated in them<br>**বাংলা:** চোখের কাছে সমান-ধাপের রঙের স্থান; চার্টের রং এখানেই নির্ধারিত ও যাচাই করা |
 | **OpenAPI** | — | The machine-readable API description FastAPI serves at `/docs`<br>**বাংলা:** FastAPI `/docs`-এ যে মেশিন-পাঠযোগ্য API বর্ণনা দেয় |
+| **OpenTelemetry (OTel) / OTLP** | OpenTelemetry Protocol | The vendor-neutral tracing standard and its wire protocol; tracing is off by default and ships spans to an OTLP endpoint when enabled<br>**বাংলা:** trace পাঠানোর নিরপেক্ষ মান ও তার প্রোটোকল; default-এ বন্ধ, চালু করলে OTLP endpoint-এ span যায় |
 | **ORM** | Object-Relational Mapper | SQLAlchemy — Python classes mapped to tables<br>**বাংলা:** SQLAlchemy — Python ক্লাস থেকে টেবিলের মিল |
+| **p50 / p95** | 50th / 95th percentile | The middle and the near-worst request: p95 means 95 of 100 requests were at least this fast. Averages hide tails; percentiles do not<br>**বাংলা:** মাঝের আর প্রায়-সবচেয়ে-খারাপ অনুরোধ; গড় লুকিয়ে ফেলে, percentile লুকায় না |
 | **PEP** | Politically Exposed Person | A corpus topic<br>**বাংলা:** রাজনৈতিকভাবে প্রভাবশালী ব্যক্তি — corpus-এর একটা বিষয় |
 | **pgvector** | — | The Postgres extension that adds a `vector` column type and vector indexes<br>**বাংলা:** Postgres-এর এক্সটেনশন, যা `vector` কলাম ও vector index যোগ করে |
+| **Prometheus** | — | The time-series database that scrapes `/metrics` and stores each counter and histogram over time<br>**বাংলা:** `/metrics` থেকে সংখ্যা তুলে সময় ধরে জমা রাখে যে ডেটাবেস |
 | **RAG** | Retrieval-Augmented Generation | Retrieve passages, then answer **only** from them, citing which ones<br>**বাংলা:** passage এনে, **শুধু সেগুলো থেকেই** উত্তর দেওয়া, আর কোনটা থেকে দিলো তা বলা |
 | **Recall@k** | — | Fraction of questions with at least one relevant passage in the top *k*<br>**বাংলা:** কত ভাগ প্রশ্নের অন্তত একটা সঠিক passage প্রথম *k*-এর মধ্যে আছে |
 | **RRF** | Reciprocal Rank Fusion | Combines two ranked lists by summing 1/(k + rank), k=60. No score calibration needed, which is why it is used instead of weighted score blending.<br>**বাংলা:** দুটো ক্রমতালিকা মেলায় 1/(k + rank) যোগ করে, k=60। score ক্যালিব্রেট করতে হয় না — তাই ওজন-মেশানোর বদলে এটাই ব্যবহার করা হয়েছে। |
+| **SAST / SCA** | Static Application Security Testing / Software Composition Analysis | Scanning your own source for risky patterns (bandit) versus scanning your dependencies for known CVEs (pip-audit, `npm audit`, Trivy)<br>**বাংলা:** নিজের কোড স্ক্যান বনাম নির্ভরতার জানা দুর্বলতা স্ক্যান |
 | **SSE** | Server-Sent Events | The one-way streaming format used to send answer stages to the browser as they happen<br>**বাংলা:** একমুখী streaming — উত্তরের ধাপগুলো যখন ঘটছে তখনই ব্রাউজারে পাঠানো হয় |
+| **SSRF** | Server-Side Request Forgery | A flaw letting an attacker make the server fetch a URL of their choosing; the `axios` advisory fixed in [§7.15](#715-supply-chain-and-static-security-scanning) was one<br>**বাংলা:** আক্রমণকারী সার্ভারকে দিয়ে নিজের পছন্দের URL আনিয়ে নিতে পারে এমন ত্রুটি |
 | **STR** | Suspicious Transaction Report | A corpus topic<br>**বাংলা:** সন্দেহজনক লেনদেন প্রতিবেদন — corpus-এর একটা বিষয় |
 | **tsvector / GIN** | — | Postgres' full-text representation and the index type over it; this is how BM25-style lexical search is served from the same row as the embedding<br>**বাংলা:** Postgres-এর পূর্ণ-পাঠ রূপ আর তার index; embedding যে সারিতে, BM25-ধাঁচের শব্দ-খোঁজও সেই সারি থেকেই আসে |
 | **WCAG** | Web Content Accessibility Guidelines | Version 2.1, levels A and AA — the accessibility bar every screen is audited against<br>**বাংলা:** ওয়েব অভিগম্যতার মান, সংস্করণ ২.১, স্তর A ও AA — প্রতিটা স্ক্রিন এর বিপরীতে পরীক্ষা করা |
@@ -492,10 +502,10 @@ banking-compliance-rag-eval/
 │   └── code-navigation · architecture · llm-providers · deployment
 ├── infra/                   postgres/init · fly/fly.toml
 ├── scripts/                 check_env_docs.py (runs in CI)
-├── .github/workflows/       ci.yml — 6 jobs
+├── .github/workflows/       ci.yml — 7 jobs
 ├── docker-compose.yml       postgres · redis · migrate · bootstrap · api
 │                            web · ollama (profile)
-└── Makefile                 63 targets
+└── Makefile                 69 targets
 ```
 
 ### The one-way dependency rule
@@ -597,7 +607,7 @@ harness — যেটা একক সংখ্যা নয়, confidence inte
 | **What is unusual about it** | The evaluation harness is a first-class feature with its own API, screens and database tables — not a script in a folder |
 | **What it refuses to do** | Answer without a citation, answer from a passage that scored below the relevance floor, or report a metric without the interval around it |
 | **What it costs to run** | $0 — Ollama locally for generation, embedding, reranking and judging |
-| **How big it is** | 41 HTTP endpoints · 13 tables in 4 schemas · 388 chunks from 18 documents · 155 labelled questions · 572 automated tests |
+| **How big it is** | 42 HTTP endpoints · 13 tables in 4 schemas · 388 chunks from 18 documents · 155 labelled questions · 572 automated tests |
 | **What it has never seen** | A real regulatory document, a second labeller, or production traffic |
 
 ## 4.2 Why the central decision went the way it did
@@ -941,19 +951,24 @@ including every calculation, is [`docs/code-navigation.md`](docs/code-navigation
 | HTTP endpoints | **41** | `python -c "from src.main import app; print(sum(len(v) for v in app.openapi()['paths'].values()))"` |
 | Tables | **13** across 4 schemas | `\dt *.*` |
 | Audit events written so far | **448** | `select count(*) from rag_audit.audit_events` |
-| Backend unit tests | **431 passed, 1 skipped in 17.49 s** | `pytest tests --ignore=tests/integration --ignore=tests/e2e -q` |
+| Backend unit tests | **442 passed, 2 skipped in 15.82 s** | `pytest tests --ignore=tests/integration --ignore=tests/e2e -q` |
 | With API integration tests | **474 passed, 1 skipped in 24.56 s**, 70% coverage | `pytest tests --ignore=tests/e2e -q` |
-| Frontend unit tests | **84 passed** in 9 files | `npx vitest --run` |
+| Frontend unit tests | **88 passed** in 9 files | `npx vitest --run` |
 | End-to-end specs | **14** (13 pass, 1 skips unless a real generator is configured) | `npm run test:e2e` |
 | Type check | **no issues in 125 source files** | `mypy src` |
 | Lint | **all checks passed**, 163 files already formatted | `ruff check src tests` · `ruff format --check` |
 | Container image | **2.44 GB** (609 MB compressed), CPU-only torch | `docker image ls clauselens-api` |
 | Retrieval latency, sequential | mean **232.2 ms**, p95 **314.1 ms** | `make eval`, then read `data/reports/eval-retrieval.json` |
 
-**Not measured:** latency **under concurrency**. The figure above is
-sequential and excludes generation. No load test has ever been run against
-this system, and no number is quoted in place of one
-([§9.9](#99-what-could-not-be-verified)).
+**Measured separately:** the figure above is sequential and excludes
+generation. Latency **under concurrency** is measured in
+[§8.6](#86-concurrency--what-happens-when-people-ask-at-the-same-time)
+(1 / 10 / 25 concurrent callers, retrieval only); throughput saturates at
+about 17 requests per second.
+
+**বাংলা।** উপরের সংখ্যাটা একজন ব্যবহারকারীর, এবং generation বাদ দিয়ে। একসাথে
+অনেকজন প্রশ্ন করলে কী হয় সেটা আলাদা করে [§8.6](#86-concurrency--what-happens-when-people-ask-at-the-same-time)-এ
+মাপা আছে — throughput প্রায় ১৭ req/s-এ থেমে যায়।
 
 ## 4.8 What a novice should take away
 
@@ -970,7 +985,7 @@ this system, and no number is quoted in place of one
 
 ## 4.9 Run it yourself
 
-**বাংলা।** `make up` Postgres ও Redis তোলে, migration চালায়, ডেমো ইউজার বানায়, corpus ঢোকায়, আর দুটো সার্ভিসই চালু করে। উত্তর পেতে একটা generator লাগে: `make ollama-up && make ollama-pull` ডিফল্ট মডেল নামায়, অথবা `LLM_PROVIDER=echo` দিলে কোনো মডেল ছাড়াই সিস্টেম ঘুরে দেখা যায়। `make help` ৬৩টা target দেখায়। কিছু আটকে গেলে [§12](#12-troubleshooting) দেখুন — ওখানে যেসব সমস্যা সত্যিই ঘটেছে সেগুলোই লেখা।
+**বাংলা।** `make up` Postgres ও Redis তোলে, migration চালায়, ডেমো ইউজার বানায়, corpus ঢোকায়, আর দুটো সার্ভিসই চালু করে। উত্তর পেতে একটা generator লাগে: `make ollama-up && make ollama-pull` ডিফল্ট মডেল নামায়, অথবা `LLM_PROVIDER=echo` দিলে কোনো মডেল ছাড়াই সিস্টেম ঘুরে দেখা যায়। `make help` ৬৯টা target দেখায়। কিছু আটকে গেলে [§12](#12-troubleshooting) দেখুন — ওখানে যেসব সমস্যা সত্যিই ঘটেছে সেগুলোই লেখা।
 
 ```bash
 cp backend/.env.example backend/.env        # 1. settings (defaults work)
@@ -986,7 +1001,7 @@ also need a generator: `make ollama-up && make ollama-pull` pulls the
 default models, or set `LLM_PROVIDER=echo` to explore the system with a
 stub that never calls a model.
 
-`make help` lists all 63 targets; `clauselens --help` lists every CLI
+`make help` lists all 69 targets; `clauselens --help` lists every CLI
 command. When something fails, [§12](#12-troubleshooting) is the list of
 failures that have actually happened.
 
@@ -1217,11 +1232,11 @@ membership against the golden labels — are the ones to argue from.
 
 ## 5.7 The configuration cannot drift from the documentation
 
-**বাংলা।** কোডে কোনো setting আছে অথচ `.env.example`-এ নেই (বা উল্টোটা) হলে `make check-env` ব্যর্থ হয়। আজ মাপা: **১৯২/১৯২ backend setting, ৫৯/৫৯ frontend variable।** যা ধরে না: কোনো setting-এর *বর্ণনা* ভুল হলে — এটা থাকা যাচাই করে, সত্যতা নয়।
+**বাংলা।** কোডে কোনো setting আছে অথচ `.env.example`-এ নেই (বা উল্টোটা) হলে `make check-env` ব্যর্থ হয়। আজ মাপা: **১৯৯/১৯৯ backend setting, ৫৯/৫৯ frontend variable।** যা ধরে না: কোনো setting-এর *বর্ণনা* ভুল হলে — এটা থাকা যাচাই করে, সত্যতা নয়।
 
 **What it refuses.** `make check-env` fails when a setting exists in code
 without a documented counterpart in `.env.example`, or the reverse.
-Measured today: **192/192 backend settings, 59/59 frontend variables.**
+Measured today: **199/199 backend settings, 59/59 frontend variables.**
 
 **Where:** [`scripts/check_env_docs.py`](scripts/check_env_docs.py), run in
 CI.
@@ -2178,6 +2193,156 @@ the feedback loop in [§7.7](#77-the-answer-feedback-loop), streamed answers in
 এই পাঁচটা ক্ষমতা পরে যোগ হয়েছে। প্রতিটার কোডের চেয়ে সিদ্ধান্তটাই জরুরি —
 তাই সেটাই লেখা হলো।
 
+## 7.14 Observability — metrics, traces and a dashboard
+
+**বাংলা।** সিস্টেম চলছে কি না সেটা `/health` বলে; **কেমন** চলছে তা বলে না।
+এই ফিচার Prometheus-এর জন্য counter আর histogram প্রকাশ করে (`/api/v1/metrics`),
+ঐচ্ছিকভাবে OpenTelemetry trace পাঠায়, আর একটা Grafana ড্যাশবোর্ড সাথে দেয় —
+আটটা panel, প্রতিটা এমন একটা প্রশ্নের উত্তর যা মানুষ সত্যিই জিজ্ঞেস করে।
+সবচেয়ে জরুরি কথাটা: metric-এ **প্রশ্নের লেখা, ব্যবহারকারীর পরিচয় বা নথির id
+কিছুই যায় না** — ওগুলোর জায়গা audit trail, যা আলাদা অনুমতিতে সুরক্ষিত।
+
+**What problem it exists for.** `/health` answers "is it up". Nobody had a
+way to answer "how is it behaving": what the request rate is, where the
+time goes inside the pipeline, how often the system declines to answer,
+or whether the monetary guardrail has ever fired in a live deployment.
+Those are the first four questions anyone operating this would ask, and
+until now the only way to answer them was to read logs.
+
+**The decisions, and what each cost.**
+
+| Decision | Why | What it costs |
+|---|---|---|
+| A **private** Prometheus registry, not the default one | The default registry is process-global and collects whatever any dependency decides to export. A private one keeps this application's series under this application's control, and lets tests build a clean registry instead of unregistering globals. | One more object to pass around; `prometheus_client`'s convenience decorators are not used. |
+| The **route template** is the only path-shaped label | Every distinct label combination is a time series held for the process's life. A raw path means one permanent series per URL a caller invents — an unbounded memory leak driven by a scanner. | The middleware has to reconstruct the mounted prefix, because the route object carries its path relative to its own router. |
+| **No question text, user id or document id** in any series | Metrics are scraped by whoever can reach the endpoint and retained far longer than logs. A counter labelled by question would be an unaudited copy of what every officer asked. | Metrics cannot answer "who asked what" — deliberately. The audit trail can, under access control. |
+| Status codes reduced to their **class** (`2xx`, `4xx`, `5xx`) | Alerts fire on "the 5xx rate", never on "the 503 rate specifically". | A specific code has to be found in the logs. |
+| Tracing is **optional and off**, behind the `otel` extra | The SDK and OTLP exporter pull in protobuf and a transport stack that an operator running locally on Ollama gains nothing from. | Turning tracing on is two steps, not one: install the extra, then set the flag. |
+| Tracing **degrades instead of failing** | Enabled without the SDK installed logs a warning once and continues. A missing trace is an inconvenience; a 500 on every question because instrumentation is misconfigured is an outage. | A silent-ish failure mode, mitigated by `/health` reporting `tracing_active`, which is the *fact* rather than the setting. |
+| `/metrics` returns **404** when disabled, not 403 | A 403 confirms the endpoint exists and is merely closed. When an operator turns it off, it behaves as though it were never mounted. | Slightly surprising to a reader who expects 403. |
+| Production **refuses to boot** with metrics on and no token | Request rate, error rate and abstention rate are operational intelligence about a compliance system. None of it is customer data; all of it is worth a password. | One more required variable in a production deployment. |
+
+**How it works.** The timing already measured by `RequestContextMiddleware`
+for the `X-Response-Time-Ms` header is recorded a second time as a
+histogram observation — in the same place, so the header and the metric
+can never disagree. Inside the pipeline, `observe_stage` brackets
+retrieve, rerank and generate; it records on the way out even when the
+stage raised, because a stage that fails slowly is the sample worth
+having. `ask()` counts the settled outcome, and it does so in the service
+rather than the route, because the API, the CLI and the harness all reach
+answers through that one function.
+
+**What is measured**
+
+| Series | Type | Labels | Answers |
+|---|---|---|---|
+| `clauselens_http_requests_total` | counter | method, route, status class | Throughput and error rate |
+| `clauselens_http_request_duration_seconds` | histogram | method, route | Latency distribution, p50 through p99 |
+| `clauselens_rag_stage_duration_seconds` | histogram | stage | Where the time goes: retrieve, rerank, generate |
+| `clauselens_ask_outcomes_total` | counter | outcome | Abstention rate — a quality signal, not an error rate |
+| `clauselens_guardrail_suppressions_total` | counter | guardrail | Whether the monetary guardrail has ever fired |
+| `clauselens_build_info` | gauge | version, env, providers | Which configuration produced the graph above |
+
+Histogram buckets run to 120 seconds rather than stopping at the library
+default of 10, because a generated answer on a local 8B model takes
+seconds to tens of seconds and every one of them would otherwise land in
+a single overflow bucket.
+
+**Run it**
+
+```bash
+make up                  # the stack
+make observability-up    # Prometheus + Grafana, profile "observability"
+# Grafana    http://localhost:3000  (anonymous viewer, dashboard provisioned)
+# Prometheus http://localhost:9090
+```
+
+Both are behind a compose **profile**, so `make up` is unchanged: the
+default stack is what a reviewer runs to see the product, and two more
+containers are not part of that. Grafana runs with anonymous viewer
+access and the login form disabled — the alternative on a local demo
+stack is a default admin password in a committed file, which is exactly
+what this project refuses to do everywhere else.
+
+**Verified end to end on 2026-12-23**: the API image was rebuilt, two
+requests were made to `/api/v1/branding`, and Prometheus returned
+`clauselens_http_requests_total{route="/api/v1/branding"} = 2` with the
+dashboard and data source already provisioned in Grafana.
+
+**Where the code lives.**
+[`backend/src/common/metrics.py`](backend/src/common/metrics.py) ·
+[`backend/src/common/tracing.py`](backend/src/common/tracing.py) ·
+the recording hook in [`backend/src/middleware.py`](backend/src/middleware.py) ·
+the endpoint in [`backend/src/meta/router.py`](backend/src/meta/router.py) ·
+[`infra/observability/`](infra/observability/) ·
+tests in [`backend/tests/common/test_observability.py`](backend/tests/common/test_observability.py)
+
+**What it does not do.** No alerting rules, no log aggregation, no
+exemplars linking a slow request to its trace, and no metric for
+retrieval *quality* — quality is measured by the harness against labelled
+questions, and a production-traffic proxy for it would be a guess with a
+number attached.
+
+---
+
+## 7.15 Supply-chain and static security scanning
+
+**বাংলা।** একটা compliance টুলের নিজের নির্ভরতাতেই যদি জানা দুর্বলতা থাকে,
+তবে বাকি দাবিগুলোর দাম কমে যায়। CI-তে চারটে scanner চলে — pip-audit,
+bandit, npm audit আর Trivy — আর **চারটেই build আটকায়**। যা ইচ্ছে করে ঠিক
+করা হয়নি, তার প্রতিটার কারণ [`SECURITY.md`](SECURITY.md)-তে লেখা আছে।
+এই কাজ করতে গিয়েই দুটো আসল দুর্বলতা ধরা পড়েছে ও সারানো হয়েছে।
+
+**What problem it exists for.** A tool about regulatory compliance that
+ships known-vulnerable dependencies is making a claim it has not checked
+on itself. The scanning also produces the artefact that matters more than
+the scan: a written reason for every finding that is *not* fixed.
+
+**The decisions, and what each cost.**
+
+| Decision | Why | What it costs |
+|---|---|---|
+| All four scanners **block** the build | A scanner that only warns is a scanner nobody reads — the finding scrolls past in a green build and the exception is never written down. | A new upstream advisory can turn CI red without any change to this repository. |
+| Accepted findings live in [`SECURITY.md`](SECURITY.md), not in an ignore file | An ignore list records *what* was silenced; prose records *why*, which is the part a reviewer needs. | It has to be kept current by hand. |
+| `pip-audit` runs against the **installed environment**, not a lockfile | A lockfile can disagree with what pip actually resolved, and it is the resolved tree that ships. | The audit result depends on the resolver, so it can change without a commit. |
+| `bandit` at medium severity **and** medium confidence | Low-confidence findings on a codebase this size are mostly `assert` in tests. A scanner that cries wolf gets muted, which is the failure mode worth avoiding. | A genuine low-confidence finding would be missed. |
+| Trivy with `ignore-unfixed` | An advisory with no published fix cannot be acted on in a CI job; it is tracked in prose instead of failing every build until someone upstream ships a release. | Unfixed advisories need the file to be read, not the build to be watched. |
+
+**Two real vulnerabilities, found and fixed by doing this.** Both were
+shipping before the scanners existed:
+
+- **`axios` SSRF and credential leakage via an absolute URL** — the HTTP
+  client every frontend request goes through. Fixed: 1.7.7 → 1.23.0.
+- **`react-router` XSS via an open redirect** — fixed: 6.28.0 → 6.30.6.
+
+`postcss` (XSS in its stringifier) was patched in the same pass. After
+the upgrades, 88 frontend tests, the linter and the production build all
+still pass.
+
+**Three findings deliberately not fixed**, each with its reasoning in
+[`SECURITY.md`](SECURITY.md): the optional `chroma` extra has advisories
+with no published fix and is not installed by default or in CI; four
+build-and-test-tooling advisories need major upgrades (vite 5 → 8,
+vitest 2 → 4, jsdom 25 → 29) and none of that tooling ships in the
+bundle; and a later React Router advisory whose only fix is v7 is not
+reachable here, because **every navigation target in the application is a
+literal from one constants table** — verifiable in one grep, which the
+file prints.
+
+**Run it**
+
+```bash
+make audit-deps     # all of it
+make audit-python   # pip-audit + bandit
+make audit-node     # npm audit
+```
+
+**What it does not do.** No penetration test, no DAST against a running
+instance, no software bill of materials, no signed releases, and no
+license compliance check.
+
+---
+
 # PART III — The evidence
 
 **যা দাবি করা হয়েছে, তার প্রমাণ** — প্রতিটা সংখ্যার পাশে সেটা বের করার
@@ -2227,8 +2392,8 @@ it, which is the point: these numbers are reproduced, not stored.
 **Latency, retrieval only:** mean **232.2 ms**, p95 **314.1 ms** per
 question — embedding, both searches, fusion and reranking, measured
 sequentially on this machine. It excludes generation, and it says nothing
-about behaviour under concurrent load, which has never been tested
-([§9.9](#99-what-could-not-be-verified)).
+about behaviour under concurrent load, which is measured separately in
+[§8.6](#86-concurrency--what-happens-when-people-ask-at-the-same-time).
 
 The answer-quality table is being re-measured on this corpus at
 `JUDGE_SAMPLES=3`; the figures from the earlier 51-question corpus are not
@@ -2513,15 +2678,15 @@ is the exact output, not a summary of it.
 
 | Gate | Command | Result |
 |---|---|---|
-| Backend unit tests | `cd backend && ../.venv/bin/python -m pytest tests --ignore=tests/integration --ignore=tests/e2e -q` | `431 passed, 1 skipped in 17.49s` · coverage **56%** |
+| Backend unit tests | `cd backend && ../.venv/bin/python -m pytest tests --ignore=tests/integration --ignore=tests/e2e -q` | `442 passed, 2 skipped in 15.82s` · coverage **56%** |
 | Backend unit + API integration | `cd backend && ../.venv/bin/python -m pytest tests --ignore=tests/e2e -q` | `474 passed, 1 skipped in 24.56s` · coverage **70%** |
 | Lint | `ruff check src tests` | `All checks passed!` |
 | Format | `ruff format --check src tests` | `163 files already formatted` |
 | Types | `mypy src` | `Success: no issues found in 125 source files` |
-| Frontend unit tests | `cd frontend && npx vitest --run` | `Test Files 9 passed (9)` · `Tests 84 passed (84)` |
+| Frontend unit tests | `cd frontend && npx vitest --run` | `Test Files 10 passed (10)` · `Tests 88 passed (84)` |
 | Frontend lint | `cd frontend && npm run lint` | clean at `--max-warnings 0` |
 | Chart palette | `node scripts/validate_palette.js "#0D9488,#9333EA,#D97706" --mode light` | `All 6 checks pass (light mode, surface #ffffff)` · worst normal-vision pair ΔE **24.3** · contrast **3.74 / 5.38 / 3.19** |
-| Settings documentation | `make check-env` | `192 documented variables, 192 settings fields` · `59 documented variables, 59 read by environment.js` |
+| Settings documentation | `make check-env` | `199 documented variables, 199 settings fields` · `59 documented variables, 59 read by environment.js` |
 | Metric registry | `make eval-config-check` | `metrics.yaml and thresholds.yaml agree with the registry (11 metrics)` |
 | Documentation links | `python3 scripts/check_doc_links.py` | every relative link resolves |
 | Everything above, in one command | `make verify` | `✓ All checks passed.` |
@@ -2532,10 +2697,23 @@ end-to-end spec** is the abstention scenario, which cannot run against the
 `echo` stub because a stub cannot abstain — it runs and passes against a
 real generator (`ollama:qwen3:8b`).
 
-**Continuous integration:** six jobs — `backend`, `integration`,
-`frontend`, `e2e`, `docker`, `docs` — in
+**Continuous integration:** seven jobs — `backend` (a 3.12/3.13 matrix),
+`integration`, `frontend`, `e2e`, `docker`, `security` and `docs` — in
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml). Count verified
 with `python -c "import yaml; print(list(yaml.safe_load(open('.github/workflows/ci.yml'))['jobs']))"`.
+
+**The image jobs carry no build cache, on purpose.** `cache-from: type=gha`
+fails the whole job when the Actions cache backend answers with an error,
+and `ignore-error` covers only the export half — never the import. The
+cache saved a few minutes on images that are rebuilt a handful of times a
+week; failing the job that exists to prove the images compile is the worse
+trade. Both build from scratch locally in the same shape CI uses:
+`docker buildx build ./backend` → `clauselens-api:ci` **2.47 GB**, and
+`docker buildx build ./frontend` → `clauselens-web:ci` **101 MB**.
+
+**বাংলা।** image build-এ cache ইচ্ছে করেই রাখা হয়নি — cache backend একটা
+error দিলেই পুরো job ফেল করত, অথচ cache শুধু সময় বাঁচানোর জিনিস। image
+আসলেই build হয় কি না, সেটা প্রমাণ করাই এই job-এর কাজ।
 
 **Coverage, honestly.** 56% on unit tests alone and 70% with integration
 tests is not a high number, and it is reported rather than framed. The
@@ -2543,6 +2721,78 @@ uncovered lines are concentrated in route handlers (exercised by the
 integration suite) and provider adapters that need a live model. Coverage
 is not a quality gate in this project; the metric gates and the guardrail
 thresholds are.
+
+## 8.6 Concurrency — what happens when people ask at the same time
+
+**বাংলা।** এই ডকুমেন্টের বাকি সব latency একটার পর একটা প্রশ্ন দিয়ে মাপা —
+তাতে pipeline-এর গতি জানা যায়, কিন্তু একসঙ্গে অনেকজন জিজ্ঞেস করলে কী হয়
+তা জানা যায় না। এটা ছিল [§9.9](#99-what-could-not-be-verified)-এ স্বীকার
+করা একটা ফাঁক; এখন মাপা হয়েছে। ফল: **throughput প্রায় ১৭ req/s-এ থেমে
+যায়**, আর তার পরে বাড়তি প্রতিটা caller শুধু latency বাড়ায়। কারণটাও স্পষ্ট —
+handler গুলো synchronous ([ADR 0004](docs/adr/0004-synchronous-sqlalchemy.md)),
+আর embedder ও reranker একই process-এ CPU খরচ করে।
+
+Every other latency figure in this document was measured **sequentially**.
+That measures the pipeline and says nothing about what simultaneous
+callers do to each other, which [§9.9](#99-what-could-not-be-verified)
+stated openly as unmeasured. It is measured now.
+
+**Measured on 2026-12-23**, retrieval only (no generation, so no model
+latency is mixed in), against a warm process on an Apple M-series laptop:
+18 documents, 388 chunks, `all-MiniLM-L6-v2` embedding, cross-encoder
+reranking on, 100 requests per run, eight distinct questions cycled so
+the answer cache cannot serve the measurement.
+
+| Concurrent callers | p50 | p95 | slowest | Throughput | Failures |
+|---|---|---|---|---|---|
+| 1 | **78.2 ms** | 200.4 ms | 2,927.2 ms | 8.6 req/s | 0 of 100 |
+| 10 | **563.1 ms** | 768.8 ms | 808.7 ms | 17.4 req/s | 0 of 100 |
+| 25 | **1,290.8 ms** | 2,365.7 ms | 2,465.6 ms | 16.2 req/s | 0 of 100 |
+
+**What the numbers say, including the parts that are awkward.**
+
+1. **Throughput saturates at about 17 requests per second** and does not
+   improve from 10 callers to 25. Past that point every additional caller
+   buys latency, not capacity — p50 rises from 563 ms to 1.29 s for the
+   same work completed per second. This is the honest ceiling of one
+   process on one machine.
+2. **The cause is known and was chosen deliberately.** Handlers are
+   synchronous ([ADR 0004](docs/adr/0004-synchronous-sqlalchemy.md)) and
+   run in a bounded thread pool, while the embedder and the cross-encoder
+   are CPU-bound in-process. Concurrency is therefore limited by cores,
+   not by I/O. The fix is horizontal: more replicas behind the load
+   balancer, which is why the rate limiter was moved into Redis
+   ([§7.12](#712-rate-limiting-that-survives-a-second-replica)).
+3. **The slowest single sample at one caller — 2.9 seconds — is the first
+   request**, and it is slower than anything seen at 25 concurrent. That
+   is the model warming on first use, not a tail under load. It is
+   reported rather than trimmed, because trimming the first sample is how
+   a cold start disappears from a benchmark.
+4. **Nothing failed.** 300 requests, zero errors, zero timeouts. The
+   system degrades by getting slower, which is the correct failure mode
+   for this workload; it does not drop requests or return partial
+   results.
+
+**Reproduce it**
+
+```bash
+make up
+make loadtest                            # 10 concurrent, 100 requests, retrieval
+make loadtest C=25 N=100                 # the third row above
+make loadtest E=ask C=4 N=20             # with generation, on a local model
+```
+
+The run writes `data/reports/loadtest.json` with every field above. That
+directory is not committed, so the command regenerates it.
+
+**What this does NOT measure**, stated beside the result rather than left
+for a reader to find out: a cold start (beyond the one visible sample),
+an empty cache, concurrent ingestion writing while queries read, any
+network between client and server, and generation under load with a
+cloud provider's own rate limits. The script is a loopback test against a
+warm process, and it says so in its own output.
+
+---
 
 # 9. Honest assessment
 
@@ -2567,14 +2817,14 @@ statistical power.**
 | Dimension | Rating | Note |
 |---|:--:|---|
 | Completeness against the request | **A** | Every item delivered; one choice flagged for your review |
-| Correctness of what was built | **A** | 572 tests; every bug found during the build is listed in §5 |
+| Correctness of what was built | **A** | 592 tests; every bug found during the build is listed in §5 |
 | Measurement rigour | **A+** | CIs, paired tests, minimum detectable effect, saturation detection |
 | Intellectual honesty | **A+** | Publishes a null result, lists its own bugs, states every limitation |
 | Code quality | **A** | Ruff + ESLint clean at zero warnings; layered; DRY verified in CI |
 | Documentation | **A** | 7 ADRs + 5 guides, bilingual, every claim with a command |
 | Security | **A−** | Strong throughout; one nginx header bug found and fixed late |
-| Test coverage breadth | **A−** | 70% backend (unit + integration); 84 frontend tests; 14 E2E and accessibility specs with a CI job |
-| Production readiness | **B+** | Redis-backed rate limiting; still no job queue and no tracing |
+| Test coverage breadth | **A−** | 70% backend (unit + integration); 88 frontend tests; 14 E2E and accessibility specs with a CI job |
+| Production readiness | **B+** | Redis-backed rate limiting, a Prometheus `/metrics` endpoint, optional OTel tracing and a measured load test; still no job queue and no secret manager |
 | **Benchmark quality** | **C** | **The corpus is too easy. This is the real weakness.** |
 
 **সারসংক্ষেপ:** প্রজেক্টটা সম্পূর্ণ, পরীক্ষিত আর সৎ। সবচেয়ে বড় শক্তি হলো
@@ -2594,7 +2844,7 @@ statistical power.**
 | Full stack: frontend, backend, database, everything | ✅ | `frontend/` · `backend/` · Postgres 16 + pgvector, 13 tables, 4 schemas |
 | Frontend in a **separate folder**, backend separate, industry practice | ✅ | Two independent deployables, each with its own `.env`, Dockerfile and lint/test/build |
 | React frontend following your `frontend-skill.md` | ✅ | JSX + JSDoc (no TypeScript), antd 5, Tailwind, TanStack Query 5, feature-sliced, Prettier settings exactly as specified, scoped flat ESLint at **zero warnings** |
-| **Design → deployment**, every stage inside the project | ✅ | 8 ADRs → code → 572 tests → Docker → 6-job CI → [`docs/deployment.md`](docs/deployment.md) → `infra/fly/fly.toml` |
+| **Design → deployment**, every stage inside the project | ✅ | 8 ADRs → code → 592 tests → Docker → 7-job CI → [`docs/deployment.md`](docs/deployment.md) → `infra/fly/fly.toml` |
 | Most optimised DB "or related" | ✅ | Postgres + pgvector: dense vector **and** lexical `tsvector` in the same row, so hybrid retrieval is one query and the two indexes cannot drift. [ADR 0001](docs/adr/0001-postgres-pgvector-as-system-of-record.md) |
 | DRY | ✅ | One CLI shared by terminal/CI/Makefile · one `config.py` reading `os.environ` · one `environment.js` reading `import.meta.env` · one `Chunk.build_id()` · one metric implementation · DB credential written once |
 | Everything that belongs in `.env`, in `.env` | ✅ | **187 backend + 58 frontend** variables, **verified in CI** by [`scripts/check_env_docs.py`](scripts/check_env_docs.py) (187/187, 58/58) |
@@ -2628,7 +2878,7 @@ Nothing here has to be taken on trust.
 
 ```bash
 make up              # clone → a running, ingested, validated stack
-make test-all          # 572 tests
+make test-all          # 592 tests
 make verify            # format + lint + test + env-consistency + build
 make check-env         # 187/187 backend, 58/58 frontend
 make golden            # labels resolve against the live index
@@ -2643,7 +2893,7 @@ docker build ./backend && docker build ./frontend
 
 | Claim | Verified how | Result |
 |---|---|---|
-| 572 tests pass | `make test-all` | ✅ 431 + 43 + 84 + 14 |
+| 592 tests pass | `make test-all` | ✅ 442 + 48 + 88 + 14 |
 | Zero lint warnings, both halves | `make lint` | ✅ ruff clean, ESLint `--max-warnings 0` |
 | `.env` docs match the code | `make check-env` | ✅ 187/187, 58/58 |
 | Golden labels resolve | `make golden` | ✅ 0 missing of 155 |
@@ -2712,17 +2962,17 @@ that proves each one is given, so nothing here has to be taken on trust.
 
 #### Quality
 
-**বাংলা।** মান — **৫৭২টা টেস্ট পাস** (৪৩১ backend unit, ৪৩ API integration, ৮৪ frontend, ১৪ Playwright), মেট্রিকের টেস্ট **হাতে কষা** মানের সাথে মেলানো (nDCG `1/log₂3`-এর সাথে নয় ঘর পর্যন্ত), `ruff` ও ESLint শূন্য সতর্কতায় পরিষ্কার, আর `.env.example`-এ **১৯২/১৯২ ও ৫৯/৫৯** মিল।
+**বাংলা।** মান — **৫৯২টা টেস্ট পাস** (৪৪২ backend unit, ৪৮ API integration, ৮৮ frontend, ১৪ Playwright), মেট্রিকের টেস্ট **হাতে কষা** মানের সাথে মেলানো (nDCG `1/log₂3`-এর সাথে নয় ঘর পর্যন্ত), `ruff` ও ESLint শূন্য সতর্কতায় পরিষ্কার, আর `.env.example`-এ **১৯৯/১৯৯ ও ৫৯/৫৯** মিল।
 
-- [x] **572 tests passing** — 431 backend unit (no DB, no model, no
-      network, ~8 s), 43 API integration, 84 frontend → `make test-all`,
+- [x] **592 tests passing** — 442 backend unit (no DB, no model, no
+      network, ~8 s), 48 API integration, 88 frontend → `make test-all`,
       plus 14 Playwright specs against a live stack —
       end-to-end and an axe WCAG 2.1 A/AA audit (`make test-e2e`)
 - [x] Metric tests assert **hand-computed** values — nDCG against
       `1/log₂3` to nine significant figures
 - [x] `ruff check` and `ruff format --check` clean; ESLint at
       **zero warnings** → `make lint`
-- [x] `.env.example` consistency verified: **192/192 backend and 59/59
+- [x] `.env.example` consistency verified: **199/199 backend and 59/59
       frontend** → `make check-env`
 - [x] `mypy src` clean over 125 files, **blocking** in CI and in
       `make verify` → `make typecheck`
@@ -2731,13 +2981,13 @@ that proves each one is given, so nothing here has to be taken on trust.
 
 #### Ship
 
-**বাংলা।** চালানো — `docker compose up`-এ পুরো stack ওঠে, দুটো image-ই বিল্ড ও রান হয় (web ৯৯ MB, API ২.৪৪ GB — **শুধু CPU-র torch** দিয়ে, নইলে প্রায় ৫ GB হতো), **CI-তে ৬টা job**, আর ডিপ্লয় নথিভুক্ত: লোকাল → Docker → Fly.io।
+**বাংলা।** চালানো — `docker compose up`-এ পুরো stack ওঠে, দুটো image-ই বিল্ড ও রান হয় (web ৯৯ MB, API ২.৪৪ GB — **শুধু CPU-র torch** দিয়ে, নইলে প্রায় ৫ GB হতো), **CI-তে ৭টা job**, আর ডিপ্লয় নথিভুক্ত: লোকাল → Docker → Fly.io।
 
 - [x] `docker compose up` runs the whole stack → `make serve`
 - [x] Both images build and run — web 99 MB, API 2.44 GB with **CPU-only
       torch** (`torch.version.cuda is None`, verified in the container)
       rather than the ~5 GB a default `pip install torch` would produce
-- [x] **CI: 6 jobs** — `backend` (matrix), `integration`
+- [x] **CI: 7 jobs** — `backend` (matrix), `integration`
       (Postgres + pgvector), `frontend`, `e2e` (Playwright against a live
       stack), `docker` (both images build), and `docs` (link and
       configuration consistency)
@@ -2765,10 +3015,10 @@ that proves each one is given, so nothing here has to be taken on trust.
 
 ```bash
 make up                       # from nothing to a running, ingested stack
-make test-all && make verify    # 572 tests, all gates
+make test-all && make verify    # 592 tests, all gates
 make eval-full                  # the answer-quality table in §3
 make ablation                   # 10 configurations, p-values and MDE
-make check-env                  # 192/192 backend, 59/59 frontend
+make check-env                  # 199/199 backend, 59/59 frontend
 make test-e2e                   # 14 Playwright specs against the live stack
 make audit                      # the hash chain
 docker build ./backend && docker build ./frontend
@@ -2793,12 +3043,12 @@ docker build ./backend && docker build ./frontend
 
 #### What will land
 
-**বাংলা।** যেগুলো কাজে লাগবে: harness নিজের দুর্বলতা নিজেই জানায় (প্রায় কেউ করে না, আর নকল করা সবচেয়ে কঠিন), পঁচিশটা বাগ প্রকাশ করা — যার আঠারোটা নীরব, প্রতিটা দাবির পাশে কমান্ড, আটটা ADR-এ সিদ্ধান্তের দামও লেখা, আর চার্টের রং বেছে নেওয়া নয় — যাচাই করা।
+**বাংলা।** যেগুলো কাজে লাগবে: harness নিজের দুর্বলতা নিজেই জানায় (প্রায় কেউ করে না, আর নকল করা সবচেয়ে কঠিন), ছাব্বিশটা বাগ প্রকাশ করা — যার আঠারোটা নীরব, প্রতিটা দাবির পাশে কমান্ড, আটটা ADR-এ সিদ্ধান্তের দামও লেখা, আর চার্টের রং বেছে নেওয়া নয় — যাচাই করা।
 
 1. **The harness reports its own lack of power.** Almost nobody does this.
    An interviewer who understands statistics will notice immediately, and
    it is the hardest thing in the repository to fake.
-2. **Twenty-five bugs listed, eighteen of them silent.** Publishing your own bugs
+2. **Twenty-six bugs listed, eighteen of them silent.** Publishing your own bugs
    signals that the verification was real.
 3. **Every claim has a command.** "Run `make up`" is a different
    proposition from "trust the table".
@@ -2823,12 +3073,23 @@ docker build ./backend && docker build ./frontend
 
 #### What is missing versus a senior production codebase
 
-**বাংলা।** একটা সিনিয়র production codebase-এর তুলনায় যা নেই: distributed rate limiting-এর বাইরের অংশ, job queue, tracing, load testing, secret manager। প্রতিটার পাশে কত সময় লাগবে তা লেখা — আর নিজে কী বানাননি তা ঠিকঠাক জানাটাই সিনিয়র লক্ষণ।
+**বাংলা।** এই তালিকাটা পরে ছোট হয়েছে। E2E test, distributed rate limiting,
+metrics, tracing আর load test — এই পাঁচটা এখন আছে ([§7.14](#714-observability--metrics-traces-and-a-dashboard),
+[§8.6](#86-concurrency--what-happens-when-people-ask-at-the-same-time))। যা
+এখনো নেই: job queue আর secret manager। নিজে কী বানাননি তা ঠিকঠাক জানাটাই
+সিনিয়র লক্ষণ।
 
-No E2E tests, no distributed rate limiting, no job queue, no tracing, no
-load testing, no secret manager. Each is listed in §6 with an effort
-estimate — which is itself the signal: knowing precisely what you have
-not built is a senior trait.
+What is still missing: a **job queue** (generation holds a worker thread,
+[ADR 0004](docs/adr/0004-synchronous-sqlalchemy.md)) and a **secret
+manager** (secrets come from the environment). What was on this list and is
+now built: end-to-end tests (14 Playwright specs in CI), Redis-backed
+distributed rate limiting, a Prometheus `/metrics` endpoint and optional
+OpenTelemetry tracing ([§7.14](#714-observability--metrics-traces-and-a-dashboard)),
+and a load test with measured numbers
+([§8.6](#86-concurrency--what-happens-when-people-ask-at-the-same-time)).
+Each remaining item is listed in §9.5 with an effort estimate — which is
+itself the signal: knowing precisely what you have not built is a senior
+trait.
 
 ---
 
@@ -2896,7 +3157,7 @@ label fails.
 
 | # | Gap | Impact | Effort |
 |---|---|---|---|
-| ~~G2~~ | ~~**No frontend component tests.** Only pure utils (39 tests).~~ — **closed 2026-12-23**: 84 frontend tests across 8 files (`QueryState`, `PassageCard`, `RoleGuard`, `AnswerFeedback`, the Ask screen, the stream reducer, and the two utils files). | Done. The asymmetry with the backend is narrowed, not erased: the Retrieval Lab, Evaluation and Ablation screens still have no component tests. | — |
+| ~~G2~~ | ~~**No frontend component tests.** Only pure utils (39 tests).~~ — **closed 2026-12-23**: 88 frontend tests across 8 files (`QueryState`, `PassageCard`, `RoleGuard`, `AnswerFeedback`, the Ask screen, the stream reducer, and the two utils files). | Done. The asymmetry with the backend is narrowed, not erased: the Retrieval Lab, Evaluation and Ablation screens still have no component tests. | — |
 | ~~G3~~ | ~~**No end-to-end tests.**~~ — **closed 2026-12-23**: 14 Playwright specs over login, a cited answer, the streamed event contract, a justified abstention, the synthetic banner, role-gated navigation, the feedback loop, a keyboard-only path through the Ask form, and an axe WCAG 2.1 A/AA audit of five screens. A CI job assembles the real stack (Postgres service, the API from source, the built frontend) and runs them. | **Observed passing locally: 13 passed, 1 skipped, 19.4 s** against the `echo` generator, and the skipped one — the abstention spec, which `echo` cannot satisfy because it cannot judge whether the passages answer the question — **passes against `ollama:qwen3:8b` (22.3 s)**. So all 14 have been seen to pass. Writing these specs found five defects — the answer-cache 500, the Ask screen crash, the CORS variable name, the login rate limit against a suite that signs in fifteen times, and a `/login` visit that renders the form for one frame before redirecting. | — |
 | ~~G4~~ | ~~**Backend coverage 67%**, concentrated in the adapters.~~ — **closed 2026-12-23**: 70% over the unit and integration suites together (56% from the unit suite alone, which excludes the routers). The adapters that were the point of the gap: Ollama 21% → 89%, cloud providers 27% → 63%, answer cache 36% → 69%. | Done for the adapters. `src/auth/service.py` and the corpus router are still covered only through integration tests. | — |
 | ~~G5~~ | ~~**Rate limiting is per process.** N replicas ⇒ N× the limit.~~ — **closed 2026-12-22**: a Redis sliding window (sorted set + a Lua script for atomicity), degrading to the in-process window on any Redis error. `/health` reports which backend is live. | Done. 19 tests, including two limiters sharing one store and counting together — the assertion the gap was about. | — |
@@ -2913,8 +3174,9 @@ label fails.
 | ~~G9~~ | ~~No rate-limit tests~~ — **closed 2026-12-22**: 13 limiter tests plus 6 over HTTP (status, envelope, `Retry-After`, health exempt, OPTIONS exempt, disabled means disabled) | closed |
 | ~~G10~~ | ~~mypy is advisory, not enforced~~ — **closed 2026-12-22**: 32 errors fixed and `continue-on-error` removed. `mypy src` is a blocking CI step and a `make verify` gate, clean over 125 files | closed |
 | ~~G11~~ | ~~No accessibility audit executed~~ — **closed 2026-12-23**: `@axe-core/playwright` runs WCAG 2.1 A/AA over the login page and four signed-in screens, plus a keyboard-only path through the Ask form, which is the one interaction an analyst repeats all day. It found seven real defects (bug 22), all fixed; all ten screens now audit clean | closed |
-| G12 | No load or performance test | Latency is measured single-threaded only |
-| G13 | No OpenTelemetry | Structured logs with correlation ids cover this scale |
+| ~~G12~~ | ~~No load or performance test~~ — **closed 2026-12-23**: [`scripts/loadtest.py`](scripts/loadtest.py) (`make loadtest`) drives 100 concurrent retrieval requests through the real HTTP path and reports p50, p95, slowest and throughput. Measured at 1 / 10 / 25 concurrent callers in [§8.6](#86-concurrency--what-happens-when-people-ask-at-the-same-time); throughput saturates at ~17 req/s. Generation is excluded on purpose — one local Ollama process would dominate every number. | Done |
+| ~~G13~~ | ~~No OpenTelemetry~~ — **closed 2026-12-23**: a Prometheus `/metrics` endpoint (4 metric families, bounded label sets) plus OpenTelemetry tracing behind an optional `otel` extra, off by default, and a provisioned Grafana dashboard ([§7.14](#714-observability--metrics-traces-and-a-dashboard)). 16 tests cover cardinality, label hygiene and the production token requirement. | Done |
+| **G22** | **Four frontend dev dependencies need major upgrades** to clear the remaining `npm audit` advisories (vite 8, vitest 4, jsdom 29, react-router 7). | Accepted and documented with the reason each is low risk in [SECURITY.md](SECURITY.md); the React Router advisory is shown unreachable because every navigation target comes from the `PATHS` constant table. |
 | G14 | No secret-manager integration | Secrets come from the environment |
 | G15 | API image is 2.44 GB | Honest floor given CPU torch (~900 MB) + 2 baked models |
 | G16 | antd bundle is 1.1 MB raw / 350 kB gzipped | Vendor chunk, cached across deploys; could be trimmed with per-component imports |
@@ -2949,8 +3211,8 @@ Ranked by **value per hour**, not by difficulty.
 |---|---|---|
 | 1 | **Finish the `JUDGE_SAMPLES=3` re-measurement and publish the answer-quality table** | The retrieval numbers are current; the answer-quality row is deliberately blank until that run lands. A blank row is honest, but a filled one is the point. |
 | 2 | **Push to GitHub and confirm CI is green** | The README shows a CI badge. A red or missing badge undoes the impression every other hour of work created. |
-| 3 | **Run the Playwright suite against a live stack, then watch the CI job go green (G3)** | The specs and the job are written. Until both have been observed passing, they are code, not evidence. |
-| 4 | **Deploy it somewhere and put the URL in the README** | "Live demo" converts a reader into a user. `infra/fly/fly.toml` is ready. |
+| ~~3~~ | ~~**Run the Playwright suite against a live stack, then watch the CI job go green (G3)**~~ — **done 2026-12-23**: 13 passed, 1 skipped in 19.0 s against a live stack in the exact CI shape, after a real cookie-host bug was found and fixed (defect 25). | Done |
+| 4 | **Deploy it somewhere and put the URL in the README** — *deliberately not done*. `infra/fly/fly.toml` is ready, but a public deployment would expose a generator endpoint with no quota of its own. The substitute is the [screenshot gallery](README.md#screenshots): eleven screens in light and dark, captured from the running application by `npm run screenshots`, so a reader sees the system without a server being paid for or abused. | Replaced by the screenshot gallery; see the note |
 
 #### Then, in order — 1–2 weeks
 
@@ -2960,7 +3222,7 @@ Ranked by **value per hour**, not by difficulty.
 |---|---|---|
 | ~~5~~ | ~~**Expand the corpus and the golden set** (G1)~~ — **done 2026-12-22**: 18 documents, 388 chunks, 155 questions. The baseline fell from Recall@1 0.948 to 0.682 and one comparison now clears significance. | Done. The remaining power gap is tracked as G21. |
 | ~~6~~ | ~~Redis-backed rate limiting (G5)~~ — **done 2026-12-22** | Done. Correct behaviour behind more than one replica. |
-| ~~7~~ | ~~Playwright E2E (G3)~~ — **specs written 2026-12-23**, not yet in CI | Partly done. The CI job is item 3 above. |
+| ~~7~~ | ~~Playwright E2E (G3)~~ — **done 2026-12-23**: 14 specs and a CI job, both observed passing | Done. |
 | ~~8~~ | ~~Coverage on the cloud providers, cache and ingest service (G4)~~ — **done 2026-12-23** | Done. Ollama 89%, cloud 63%, cache 69%. |
 | ~~9~~ | ~~Answer feedback → golden-question seeding (G17)~~ — **done 2026-12-23** | Done, with a manual review gate. The dataset can now grow from use without any metric resting on unreviewed opinion. |
 | ~~10~~ | ~~Streaming answers over SSE (G18)~~ — **done 2026-12-23** | Done. Silence became visible progress, without showing an unvalidated figure. |
@@ -2997,7 +3259,11 @@ CI · Redis-backed rate limiting (G5) · frontend component tests (G2) ·
 coverage on the provider adapters and the answer cache (G4) · corpus upload
 (G19) · query rewriting and HyDE as ablation rows (G20) · the answer
 feedback loop with a review gate (G17) · streamed answers over SSE (G18) ·
-Playwright specs awaiting a CI job (G3).
+the Playwright suite and its CI job, both observed green (G3) · a
+screenshot gallery captured from the running application · a Prometheus
+`/metrics` endpoint, optional OpenTelemetry tracing and a provisioned
+Grafana dashboard (G13) · a measured load test (G12) · a four-scanner
+supply-chain and static security CI job with [SECURITY.md](SECURITY.md).
 
 **This month, 1–2 weeks:** take the golden set to roughly 400 answerable
 questions (G21), so the ablation can resolve the +0.02 effects that
@@ -3036,10 +3302,10 @@ metric rest on whatever readers felt about an answer.
 
 ## 9.8 Every defect found during the build
 
-**বাংলা।** বাগগুলো এখানে লেখা আছে কারণ এগুলো ধরা পড়াই প্রমাণ যে যাচাইটা সত্যিকারের ছিল। **পঁচিশটার মধ্যে আঠারোটা ছিল নীরব** — কোনো exception নেই, log নেই, শুধু ভুল ফল। শেষ এগারোটা ধরা পড়েছে gap-closure পর্বে, বেশিরভাগই ওই পর্বে যোগ হওয়া end-to-end ও accessibility suite দিয়ে।
+**বাংলা।** বাগগুলো এখানে লেখা আছে কারণ এগুলো ধরা পড়াই প্রমাণ যে যাচাইটা সত্যিকারের ছিল। **ছাব্বিশটার মধ্যে আঠারোটা ছিল নীরব** — কোনো exception নেই, log নেই, শুধু ভুল ফল। শেষ এগারোটা ধরা পড়েছে gap-closure পর্বে, বেশিরভাগই ওই পর্বে যোগ হওয়া end-to-end ও accessibility suite দিয়ে।
 
 Listed because finding them is the evidence that the verification was real.
-**Eighteen of the twenty-five were silent** — no exception, no log line,
+**Eighteen of the twenty-six were silent** — no exception, no log line,
 just a wrong result. The last eleven were found during the gap-closure phase,
 most of them by the end-to-end and accessibility suites that phase added,
 and are listed with the rest rather than quietly fixed.
@@ -3094,8 +3360,9 @@ and are listed with the rest rather than quietly fixed.
 | 23 | **The palette validator the code told you to run did not exist.** `chart-tokens.js` documented `node scripts/validate_palette.js …` and both the README and the guide quoted its output (tritan ΔE 6.3 / 17.0, deutan 19.6, normal 31.7); the script was never in the repository, so none of those figures could be reproduced. | The project's own rule is that every published figure has a command that regenerates it. → the validator is now implemented (dependency-free OKLab, six checks, non-zero exit), wired into `npm run verify`, `make check-palette` and CI, and every quoted ΔE replaced with what it actually measures — which also corrected the story: the rejected indigo candidate *passes*, it simply separates less (deutan ΔE 11.5 against 14.5). |
 | 24 | **The end-to-end CI job set a CORS variable that nothing reads.** `CORS_ORIGINS` instead of `CORS_ALLOW_ORIGINS`, so the browser's requests to the API would have been refused in every run of that job. | The same mistake cost an hour locally: fourteen specs failed at sign-in with no CORS error visible in the Playwright output, because a blocked preflight looks exactly like a server that is not there. → corrected, with both `localhost` and `127.0.0.1` listed, and `make check-env` extended coverage is the longer-term answer. |
 | 25 | **The end-to-end CI job served the page from one host name and the API from another**, `localhost:4173` against `127.0.0.1:8000`. The refresh token is an httpOnly `SameSite=Lax` cookie, so the browser treated every refresh as cross-site and dropped it: sign-in succeeded, and the first navigation afterwards landed back on the login screen. | Twelve of the fourteen specs then waited 180 seconds each for a control that was never going to render — a 26-minute job whose output said "timeout", not "your session was lost". Nothing in the API log showed a problem, because the request carrying the cookie was never sent. → one host name on both sides (`127.0.0.1`, which is also unambiguous where `localhost` resolves to `::1` first). Reproduced locally: 12 failures in 26 minutes before, **13 passed and 1 skipped in 19 s** after. |
+| 26 | **The built-in brand colour was not the validated brand colour.** `environment.js` defaulted `VITE_BRAND_PRIMARY` to the chart teal `#0D9488` (3.74:1 on white) while the shipped `.env.example` carried the validated `#0F766E` (5.47:1). `.env` is not committed, so every build that is not the author's own — CI, and any fresh clone — rendered an interface that fails WCAG 2.1 AA on normal text. | The accessibility specs caught it, but only in CI: locally they read the developer's `.env` and passed, so the first red run looked like a CI quirk rather than a real defect. Five specs failed with `color-contrast (serious)` on every screen, including the login page, which has no metrics on it at all — the tell that the cause was global, not per-page. → the defaults now equal the documented values, and [`environment.test.js`](frontend/src/shared/config/environment.test.js) compares **every** `read()` default against `.env.example` and holds the brand colours to 4.5:1, so the two cannot drift again. Verified by building with no `.env` at all: 5 specs fail with the old default, **13 passed and 1 skipped** with the new one. |
 
-**এই তালিকাটাই প্রমাণ যে যাচাইটা আসল ছিল।** পঁচিশটার মধ্যে আঠারোটা bug কোনো
+**এই তালিকাটাই প্রমাণ যে যাচাইটা আসল ছিল।** ছাব্বিশটার মধ্যে আঠারোটা bug কোনো
 error দেখায়নি — শুধু ভুল ফল দিয়েছে। এগুলো লুকানো হয়নি, README আর এই
 ফাইলে লেখা আছে।
 
@@ -3114,7 +3381,7 @@ because nothing was measured to support it.
 | 1 | **Behaviour on real regulatory documents** | The corpus is synthetic by design ([ADR 0007](docs/adr/0007-synthetic-corpus.md)). Verifying would need licensed documents, re-labelling, and acceptance that the published numbers can no longer be reproduced by a reader. |
 | 2 | **Answer quality on the current corpus** | The judged run has not finished ([§8.2](#82-answer-quality--not-measured-on-this-corpus-yet)). One command away, but not done, so no figure is stated. |
 | 3 | **The two query-rewriting ablation rows** (term expansion, HyDE) | Implemented and unit-tested; the ablation study has not been re-run since they were added. |
-| 4 | **Latency under concurrency** | Sequential retrieval latency *is* measured (mean 232.2 ms, p95 314.1 ms, `make eval`), and generation latency is recorded per evaluation run. Neither says anything about parallel requests, and no load test has ever been run. |
+| 4 | **End-to-end latency under concurrency, including generation** | Retrieval under 1 / 10 / 25 concurrent callers *is* measured ([§8.6](#86-concurrency--what-happens-when-people-ask-at-the-same-time), `make loadtest`), and sequential retrieval latency is measured by `make eval`. What is still unmeasured is the **full `/ask` path under load** — generation was excluded so the numbers would not be dominated by one local Ollama process — and anything above 25 concurrent callers or more than one API instance. |
 | 5 | **Label quality** | One labeller, no second opinion, therefore no inter-annotator agreement. Every metric in this document inherits that. |
 | 6 | **Judge agreement with human judgement** | The judge is independent of the generator, but nobody has checked a sample of its verdicts against a person's. |
 | 7 | **Assistive-technology usability** | axe-core reports zero WCAG violations across ten screens; no screen reader, keyboard-only or manual audit was performed. Automated passes are a floor, not a verdict. |
@@ -3152,7 +3419,7 @@ holds seven of its own.
 | **Backend structure rules** (`fastapi-backend-skills/`) | supplied | **Followed with five recorded deviations**, each documented in [ADR 0008](docs/adr/0008-canonical-backend-structure.md) rather than taken silently — the largest being domain-oriented packages instead of technical layers, and `def` handlers instead of `async def` ([ADR 0004](docs/adr/0004-synchronous-sqlalchemy.md)). |
 | Async execution | [`docs/standards/ASYNC_EXECUTION.md`](docs/standards/ASYNC_EXECUTION.md) | Followed; the deviation is the ADR above. |
 | Pydantic conventions | [`docs/standards/PYDANTIC_STANDARDS.md`](docs/standards/PYDANTIC_STANDARDS.md) | Followed — requests `extra="forbid"`, responses `extra="ignore"`, domain models with computed fields stripped before caching. |
-| API conventions | [`docs/standards/API_CONVENTIONS.md`](docs/standards/API_CONVENTIONS.md) | Followed — one mount point, `Require*` dependencies, OpenAPI summaries on all 41 endpoints. |
+| API conventions | [`docs/standards/API_CONVENTIONS.md`](docs/standards/API_CONVENTIONS.md) | Followed — one mount point, `Require*` dependencies, OpenAPI summaries on all 42 endpoints. |
 | Guardrails | [`docs/standards/GUARDRAILS.md`](docs/standards/GUARDRAILS.md) | Followed — every LLM surface has input and output checkpoints. |
 | AI evaluation | [`docs/standards/AI_EVALUATION.md`](docs/standards/AI_EVALUATION.md) | Followed — deterministic metrics first, judged second, every metric registered and cross-checked by `make eval-config-check`. |
 | API security | [`docs/standards/API_SECURITY.md`](docs/standards/API_SECURITY.md) | Followed — Argon2id, rotating refresh tokens, lockout, rate limits, security headers, upload validation, with tests under `backend/tests/security/`. |
@@ -3219,13 +3486,13 @@ scaling.
 
 | Area | Numbers |
 |---|---|
-| Backend | 41 API endpoints · 13 tables across 4 schemas · 3 reversible migrations · 5 LLM providers · 3 vector stores · 4 embedding providers · 2 sparse retrievers · 3 compute backends (CPU / Apple MPS / CUDA) |
+| Backend | 42 API endpoints · 13 tables across 4 schemas · 3 reversible migrations · 5 LLM providers · 3 vector stores · 4 embedding providers · 2 sparse retrievers · 3 compute backends (CPU / Apple MPS / CUDA) |
 | Harness | 9 retrieval metrics · 7 answer metrics · bootstrap CIs · paired permutation tests · Cohen's *d* · minimum detectable effect · saturation detection · 10-configuration ablation |
 | Frontend | 10 navigable screens · 12 shared components · 2 validated charts · 8 service modules · every screen audits clean under WCAG 2.1 A/AA |
-| Tests | **572** — 431 backend unit (no DB/model/network, ~8 s) · 43 API integration · 84 frontend · 14 Playwright specs across 3 files — end-to-end and an axe accessibility audit — run against a live stack |
-| Config | 192 backend + 59 frontend variables in 21 sections, CI-verified consistent |
+| Tests | **592** — 442 backend unit (no DB/model/network, ~8 s) · 48 API integration · 88 frontend · 14 Playwright specs across 3 files — end-to-end and an axe accessibility audit — run against a live stack |
+| Config | 199 backend + 59 frontend variables in 22 sections, CI-verified consistent |
 | Docs | 8 ADRs · 5 guides · 7 standards documents · bilingual throughout · every relative link CI-checked |
-| Ops | 63 Makefile targets · 1 CLI with 15 commands (12 + 3 groups) · 6 CI jobs · 2 Docker images · `make up` brings the whole stack up by itself |
+| Ops | 69 Makefile targets · 1 CLI with 15 commands (12 + 3 groups) · 7 CI jobs · 2 Docker images · a Prometheus `/metrics` endpoint with a provisioned Grafana dashboard · `make up` brings the whole stack up by itself |
 | Data | 18 synthetic watermarked documents → 388 chunks · 155 hand-labelled questions |
 
 #### Measured results
@@ -3297,7 +3564,7 @@ because the follow-up is where an unprepared answer falls over.
 | *"If the corpus is saturated, why not make it harder and claim a win?"* | That is exactly what was done — the corpus was rebuilt so answers depend on which circular and which date is meant, and the baseline fell from 0.948 to 0.682 at Recall@1. The result is still mostly null, and it is still published. |
 | *"Why should a bank care about a project with no real data?"* | It should not deploy it. It can read it as evidence that the author will tell them when a number does not support a decision, which is the rarer skill. |
 | *"Is the bilingual documentation not just padding?"* | It is a requirement of the environment this was written for, where the reader may be more comfortable in Bengali. Both languages carry the same technical content; terms stay in English in both so a reader can search the code. |
-| *"You found 25 bugs. Does that not suggest carelessness?"* | Eighteen of the twenty-five were silent — they passed tests, returned 200s, or looked right on screen. A list with no embarrassing entries means the author stopped looking, not that there was nothing to find. |
+| *"You found 26 bugs. Does that not suggest carelessness?"* | Eighteen of the twenty-six were silent — they passed tests, returned 200s, or looked right on screen. A list with no embarrassing entries means the author stopped looking, not that there was nothing to find. |
 | *"What in this project are you least proud of?"* | That the single most valuable improvement — a second labeller — is also the cheapest, and it is still not done. Everything measured rests on one person's judgement. |
 
 ## 10.4 Where it scales, component by component
@@ -3445,7 +3712,7 @@ because the follow-up is where an unprepared answer falls over.
 > | # | The guide said | What was built | Why | ADR |
 > |---|---|---|---|---|
 > | 1 | ChromaDB for vectors | **Postgres 16 + pgvector** as the single system of record, with all three adapters (pgvector · memory · chroma) behind one Protocol | A multi-user audited financial app needs one transaction boundary, one backup, and an index replicas can share. A `.chroma` directory on one container's disk gives none of those. | [0001](docs/adr/0001-postgres-pgvector-as-system-of-record.md) |
-> | 2 | A FastAPI service only | **Full stack** — React 18 + Ant Design frontend in its own directory, 41 API endpoints, a 63-target Makefile, one CLI | The Retrieval Lab screen is the clearest demonstration in the project, and it cannot exist in a terminal. | — |
+> | 2 | A FastAPI service only | **Full stack** — React 18 + Ant Design frontend in its own directory, 41 API endpoints, a 69-target Makefile, one CLI | The Retrieval Lab screen is the clearest demonstration in the project, and it cannot exist in a terminal. | — |
 > | 3 | `src/compliance_rag/` flat | **`backend/` and `frontend/`** as separate deployables, with the backend a **domain-oriented** `src/` package (`auth/ rag/ harness/ audit/ …`) over shared `llm/ guardrails/ providers/ common/` layers | A flat module list stops scaling at about fifteen files. Technical layers scaled but scattered each feature across six directories; grouping by domain keeps a feature's code in one place, and the dependency rule (a domain may import the shared layers, never a sibling's internals) keeps the graph acyclic. | [0008](docs/adr/0008-canonical-backend-structure.md) |
 > | 4 | 4 LLM providers via `LLM_PROVIDER` | **5 providers** (+ an offline `echo` stub), free/paid **tier** resolution, an independent **judge**, optional fallback, and a **cost guard** | "Switch provider with one variable" needs the tier, the key validation and the spend ceiling to be real, or it is a slogan. | [0005](docs/adr/0005-separate-judge-model.md) |
 > | 5 | One model for generation and judging | **A separate judge model** (`qwen2.5:14b` judging `llama3.1:8b`), with `judge_is_independent` surfaced everywhere the score appears | A model grading its own output prefers its own phrasing. This is LLM-as-judge's biggest credibility problem and the guide did not address it. | [0005](docs/adr/0005-separate-judge-model.md) |
@@ -3480,7 +3747,7 @@ because the follow-up is where an unprepared answer falls over.
 > | *(no equivalent)* | `clauselens audit verify` — the hash chain |
 > | *(no equivalent)* | `clauselens health` — every dependency |
 >
-> `make help` lists all 63 targets; `clauselens --help` lists every command.
+> `make help` lists all 69 targets; `clauselens --help` lists every command.
 >
 > **গাইডের নিচের অংশে এখনো আলাদা আলাদা script দেখানো আছে। আসল প্রজেক্টে
 > সেগুলো একটা CLI-তে একত্রিত হয়েছে** — তাই terminal, CI আর API তিনটেই একই
@@ -3585,7 +3852,7 @@ drift.
 
 **Verified in CI.** [`scripts/check_env_docs.py`](scripts/check_env_docs.py)
 asserts that every documented variable exists in the settings model and
-every settings field is documented — currently **192/192 and 59/59**. A
+every settings field is documented — currently **199/199 and 59/59**. A
 variable documented but not implemented is silently ignored; one
 implemented but not documented is invisible to whoever deploys this.
 Neither produces a stack trace, which is why it is checked.
@@ -6597,7 +6864,7 @@ what was built is part of this assessment.
 | Ablation table of `_ _ _` | **Eight configurations with measured values, p-values, Cohen's *d* and a minimum detectable effect** | The numbers arrived |
 | "Add your deploy URL" | Deployment documented local → Docker → Fly.io, with the pre-deployment checklist the settings validator **enforces** | [docs/deployment.md](docs/deployment.md) |
 | ChromaDB for vectors | **Postgres 16 + pgvector**, with all three adapters behind one Protocol | [ADR 0001](docs/adr/0001-postgres-pgvector-as-system-of-record.md) |
-| A FastAPI service | **Full stack** — React 18 + Ant Design, 41 endpoints, 63-target Makefile, one CLI | The Retrieval Lab cannot exist in a terminal |
+| A FastAPI service | **Full stack** — React 18 + Ant Design, 42 endpoints, 69-target Makefile, one CLI | The Retrieval Lab cannot exist in a terminal |
 | Point-estimate metrics | **Bootstrap CIs, paired permutation tests, minimum detectable effect, saturation check** | [ADR 0006](docs/adr/0006-statistical-significance-in-the-harness.md) |
 | One model judging its own output | **A separate judge model**, with `judge_is_independent` surfaced everywhere the score appears | [ADR 0005](docs/adr/0005-separate-judge-model.md) |
 | "Corpus consists of publicly published regulatory documents" | **18 synthetic watermarked documents** that ship with the repo, plus tooling for real ones | [ADR 0007](docs/adr/0007-synthetic-corpus.md) — published metrics must be reproducible by anyone cloning it |

@@ -312,6 +312,44 @@ eval-offline: ## Run the free deterministic suite over captured samples (SAMPLES
 check-palette: ## Re-run the six chart-palette checks (OKLab, no dependencies)
 	cd frontend && npm run validate:palette
 
+.PHONY: audit-python
+audit-python: ## Known CVEs in the installed Python packages, plus bandit
+	$(PY) -m pip install -q pip-audit bandit
+	$(PY) -m pip_audit --progress-spinner off
+	cd backend && ../$(PY) -m bandit -r src -ll -ii
+
+.PHONY: audit-node
+audit-node: ## Known CVEs in the frontend dependency tree
+	cd frontend && npm audit --audit-level=high
+
+.PHONY: audit-deps
+audit-deps: audit-python audit-node ## Every dependency and static security scan CI runs
+	@echo ""
+	@echo "✓ Scans complete. Accepted findings and their reasons: SECURITY.md"
+
+.PHONY: observability-up
+observability-up: ## Prometheus + Grafana against the running stack
+	$(COMPOSE) --profile observability up -d prometheus grafana
+	@echo ""
+	@echo "  Grafana    http://localhost:3000  (anonymous viewer, dashboard provisioned)"
+	@echo "  Prometheus http://localhost:9090"
+	@echo ""
+
+.PHONY: observability-down
+observability-down: ## Stop Prometheus and Grafana, keeping their data
+	$(COMPOSE) --profile observability stop prometheus grafana
+
+.PHONY: loadtest
+loadtest: ## Concurrency measurement (needs `make up`). C=<concurrent> N=<requests> E=ask|retrieve
+	$(PY) scripts/loadtest.py \
+		--endpoint $(or $(E),retrieve) \
+		--concurrency $(or $(C),10) \
+		--requests $(or $(N),100)
+
+.PHONY: screenshots
+screenshots: ## Recapture every screen into docs/screenshots/ (needs `make up`)
+	cd frontend && npm run screenshots
+
 .PHONY: verify
 verify: format-check lint typecheck test check-env check-docs eval-config-check check-palette build-web ## Everything CI runs
 	@echo ""

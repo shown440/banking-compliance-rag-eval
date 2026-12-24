@@ -34,6 +34,12 @@ class HealthResponse(_Response):
     #: the configured value times the replica count. Published because
     #: that difference is invisible from the outside and matters.
     rate_limit_backend: str
+    #: Whether /metrics is being served, and whether spans are actually
+    #: being exported — not merely whether the setting is true. A probe
+    #: that reports intent rather than fact is a probe that lies the one
+    #: time it matters.
+    metrics_enabled: bool
+    tracing_active: bool
     chunks_indexed: int
     documents_indexed: int
     vector_store: str

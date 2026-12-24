@@ -93,8 +93,8 @@ export const env = Object.freeze({
     logoGlyph: read("VITE_BRAND_LOGO_GLYPH", "CL"),
     orgName: read("VITE_ORG_NAME", "Demo Financial Institution"),
     orgShortName: read("VITE_ORG_SHORT_NAME", "DFI"),
-    primary: read("VITE_BRAND_PRIMARY", "#0D9488"),
-    primaryHover: read("VITE_BRAND_PRIMARY_HOVER", "#14B8A6"),
+    primary: read("VITE_BRAND_PRIMARY", "#0F766E"),
+    primaryHover: read("VITE_BRAND_PRIMARY_HOVER", "#115E59"),
     accent: read("VITE_BRAND_ACCENT", "#6366F1"),
     radiusPx: readNumber("VITE_BRAND_RADIUS_PX", 12),
     fontSans: read("VITE_BRAND_FONT_SANS", "Space Grotesk"),
@@ -106,7 +106,7 @@ export const env = Object.freeze({
   metric: Object.freeze({
     poor: read("VITE_METRIC_POOR_COLOR", "#DC2626"),
     fair: read("VITE_METRIC_FAIR_COLOR", "#D97706"),
-    good: read("VITE_METRIC_GOOD_COLOR", "#0D9488"),
+    good: read("VITE_METRIC_GOOD_COLOR", "#0F766E"),
     excellent: read("VITE_METRIC_EXCELLENT_COLOR", "#15803D"),
     fairMin: readNumber("VITE_METRIC_FAIR_MIN", 0.5),
     goodMin: readNumber("VITE_METRIC_GOOD_MIN", 0.7),
@@ -117,7 +117,7 @@ export const env = Object.freeze({
   found: Object.freeze({
     dense: read("VITE_COLOR_DENSE", "#6366F1"),
     sparse: read("VITE_COLOR_SPARSE", "#D97706"),
-    both: read("VITE_COLOR_BOTH", "#0D9488"),
+    both: read("VITE_COLOR_BOTH", "#0F766E"),
     abstain: read("VITE_COLOR_ABSTAIN", "#78716C"),
   }),
 

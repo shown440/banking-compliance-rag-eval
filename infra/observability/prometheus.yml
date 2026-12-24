@@ -1,0 +1,21 @@
+# Prometheus for the local observability profile.
+#
+# One target: the API. There is no node exporter and no cAdvisor here —
+# this profile exists to show the application's own series, and adding
+# host metrics would bury eight meaningful panels under four hundred
+# generic ones.
+#
+# একটাই target — API। host metric যোগ করলে নিজের আটটা দরকারি panel
+# চারশো সাধারণ metric-এর নিচে চাপা পড়ে যেত।
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: clauselens-api
+    metrics_path: /api/v1/metrics
+    static_configs:
+      - targets: ["api:8000"]
+        labels:
+          service: clauselens-api

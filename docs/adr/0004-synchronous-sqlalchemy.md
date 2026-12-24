@@ -71,6 +71,18 @@ were, the correct fix is not to rewrite the data layer but to move
 generation onto a job queue, which is the right architecture at that scale
 regardless of async.
 
+**Measured, not asserted.** `make loadtest` drives the real HTTP retrieval
+path at 1, 10 and 25 concurrent callers. Throughput saturates at about
+**17 requests per second**: p50 rises from 78 ms at one caller to 563 ms at
+ten and 1,291 ms at twenty-five, with no gain in capacity past ten. That is
+the threadpool and the CPU-bound reranker behaving exactly as this decision
+predicted. The table is in
+[ENGINEERING-GUIDE.md §8.6](../../ENGINEERING-GUIDE.md#86-concurrency--what-happens-when-people-ask-at-the-same-time).
+
+**পরিমাপ করা হয়েছে।** `make loadtest` দিয়ে ১, ১০ আর ২৫ জন একসাথে প্রশ্ন করলে
+কী হয় মাপা আছে — throughput প্রায় ১৭ req/s-এ থেমে যায়, অর্থাৎ এই সিদ্ধান্ত
+যা বলেছিল ঠিক তাই।
+
 **Revisit when** sustained concurrency exceeds the threadpool, or
 generation moves to a queue. Neither condition holds now, and both are
 observable rather than speculative.

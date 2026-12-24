@@ -24,6 +24,7 @@ from src import __version__
 from src.api.v1.router import api_router
 from src.common.branding import api_description
 from src.common.logging import configure_logging, get_logger
+from src.common.tracing import configure_tracing
 from src.config import get_settings
 from src.database import check_database, dispose_engine
 from src.exceptions import register_error_handlers
@@ -52,6 +53,11 @@ async def lifespan(app: FastAPI):
     """
     settings = get_settings()
     configure_logging()
+    # Installed before the first request is served, and only when the
+    # operator asked for it. Returns whether it actually happened, which
+    # is what /health reports — "enabled" in a setting and "exporting
+    # spans" are not the same claim.
+    configure_tracing(app, settings)
 
     log.info(
         "Starting %s v%s — env=%s, store=%s, generator=%s, judge=%s%s",

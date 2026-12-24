@@ -22,6 +22,15 @@ from pathlib import Path
 
 from src.common.hashing import cache_key
 from src.common.logging import get_logger
+from src.common.metrics import (
+    OUTCOME_ABSTAINED,
+    OUTCOME_ANSWERED,
+    STAGE_GENERATE,
+    STAGE_RERANK,
+    STAGE_RETRIEVE,
+    ask_outcomes,
+    observe_stage,
+)
 from src.config import Settings, get_settings
 from src.exceptions import EmptyIndexError
 from src.llm.client import LLMClient
@@ -214,10 +223,12 @@ class RAGPipeline:
         if self.store.count() == 0:
             raise EmptyIndexError
         rewritten = self.rewrite(question)
-        candidates = self.retriever.retrieve(
-            rewritten.text, self.retrieval_top_k, use_mmr=self.use_mmr
-        )
-        return self.reranker.rerank(question, candidates, k or self.final_top_k)
+        with observe_stage(STAGE_RETRIEVE):
+            candidates = self.retriever.retrieve(
+                rewritten.text, self.retrieval_top_k, use_mmr=self.use_mmr
+            )
+        with observe_stage(STAGE_RERANK):
+            return self.reranker.rerank(question, candidates, k or self.final_top_k)
 
     def retrieve_raw(self, question: str, k: int | None = None) -> list[Retrieved]:
         """Fused candidates without reranking.
@@ -246,9 +257,21 @@ class RAGPipeline:
         retrieved = self.retrieve(question)
         retrieval_ms = (time.perf_counter() - started) * 1000
 
-        answer = self.generator.generate(question, retrieved)
+        with observe_stage(STAGE_GENERATE):
+            answer = self.generator.generate(question, retrieved)
         answer.retrieval_ms = round(retrieval_ms, 2)
         answer.total_ms = round((time.perf_counter() - started) * 1000, 2)
+
+        # Counted here rather than in the route, because `ask` is reached
+        # from the API, the CLI and the evaluation harness, and an
+        # abstention rate that only counted HTTP traffic would describe a
+        # different population than the one the harness reports.
+        #
+        # route-এ নয়, এখানেই গোনা হয় — কারণ API, CLI আর harness তিনটেই এই
+        # পথেই আসে।
+        ask_outcomes.labels(
+            outcome=OUTCOME_ABSTAINED if answer.abstained else OUTCOME_ANSWERED
+        ).inc()
         return answer
 
     def compare_retrievers(self, question: str, k: int | None = None) -> dict:

@@ -19,6 +19,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
+from src.common import metrics
 from src.common.logging import actor_var, get_logger, request_id_var
 from src.common.rate_limit import get_rate_limiter
 from src.config import get_settings
@@ -41,8 +42,10 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
         actor_token = actor_var.set("-")
 
         started = time.perf_counter()
+        status_code = 500
         try:
             response = await call_next(request)
+            status_code = response.status_code
         finally:
             duration_ms = (time.perf_counter() - started) * 1000
             # Health checks run every fifteen seconds; logging them at
@@ -54,12 +57,66 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
                     request.url.path,
                     duration_ms,
                 )
+            # The same timing, recorded once more as a metric. It is
+            # measured here rather than in a second middleware because a
+            # separate timing middleware would measure a different
+            # interval — whatever sits between the two — and the two
+            # numbers would then disagree for no visible reason.
+            #
+            # একই সময় metric হিসেবেও রাখা হয়; আলাদা middleware বসালে দুটো
+            # সংখ্যা আলাদা হয়ে যেত, কারণ মাপার সীমা এক হতো না।
+            self._record(request, status_code, duration_ms / 1000)
             request_id_var.reset(token)
             actor_var.reset(actor_token)
 
         response.headers["X-Request-ID"] = correlation_id
         response.headers["X-Response-Time-Ms"] = f"{duration_ms:.0f}"
         return response
+
+    @staticmethod
+    def _record(request: Request, status_code: int, duration_s: float) -> None:
+        """Record one request against the HTTP series.
+
+        The label is the matched **route template**, never the raw path:
+        `/corpus/documents/{doc_id}` is one series for every document,
+        while the raw path would create a new, permanently retained time
+        series per document id — and per 404 a scanner invents.
+
+        A request that matched no route is labelled ``unmatched`` for the
+        same reason. The route is read from the request scope, which
+        Starlette populates during routing, so it is available here only
+        because this middleware wraps the router rather than preceding
+        it.
+        """
+        settings = get_settings()
+        if not settings.metrics_enabled:
+            return
+
+        route = request.scope.get("route")
+        template = getattr(route, "path", None) or "unmatched"
+        # Routers are mounted under a prefix, and the route object carries
+        # its path relative to the router it was declared on — `/health`,
+        # not `/api/v1/health`. The label has to be the path a reader sees
+        # in a dashboard and writes in METRICS_EXCLUDE_PATHS, so the
+        # prefix is restored here rather than requiring every operator to
+        # know which half of the path the framework keeps.
+        #
+        # route.path হয় router-সাপেক্ষ (`/health`), পুরো পথ নয় — তাই prefix
+        # এখানে জুড়ে দেওয়া হয়, যাতে dashboard আর .env একই নাম দেখে।
+        if template != "unmatched" and not template.startswith(settings.api_v1_prefix):
+            template = f"{settings.api_v1_prefix}{template}"
+        if template in settings.metrics_excluded_paths:
+            return
+
+        metrics.http_requests_total.labels(
+            method=request.method,
+            route=template,
+            status=metrics.status_class(status_code),
+        ).inc()
+        metrics.http_request_duration_seconds.labels(
+            method=request.method,
+            route=template,
+        ).observe(duration_s)
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):

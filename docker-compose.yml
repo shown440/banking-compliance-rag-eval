@@ -254,7 +254,62 @@ services:
           echo "Judge model pull failed — evaluation will fall back to the generator."
     restart: "no"
 
+  # ── Metrics and dashboards, only with `--profile observability` ──
+  #
+  # Off by default on purpose. The default stack is what a reviewer runs
+  # to see the product; two more containers and 300 MB of images are not
+  # part of that, and a profile makes the choice explicit rather than
+  # hiding it behind a commented-out block.
+  #
+  # ডিফল্টে বন্ধ: সাধারণভাবে চালালে শুধু পণ্যটাই ওঠে। মেট্রিক দেখতে চাইলে
+  # আলাদা profile দিয়ে চালু করতে হয়।
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    profiles: ["observability"]
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${PROMETHEUS_HOST_PORT:-9090}:9090"
+    volumes:
+      - ./infra/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      # Fifteen days, not the default fifteen gigabytes: this is a demo
+      # stack on a laptop, and an unbounded series directory is a bad
+      # surprise to leave on someone's disk.
+      - --storage.tsdb.retention.time=15d
+    logging: *default-logging
+
+  grafana:
+    image: grafana/grafana:11.5.1
+    profiles: ["observability"]
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    ports:
+      - "${GRAFANA_HOST_PORT:-3000}:3000"
+    environment:
+      # Anonymous viewer access, because the alternative on a local demo
+      # stack is a default admin password in a committed file — which is
+      # exactly the thing this project refuses to do elsewhere.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./infra/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    logging: *default-logging
+
 volumes:
   postgres_data:
   embedding_cache:
   ollama_models:
+  prometheus_data:
+  grafana_data:

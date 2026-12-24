@@ -362,6 +362,35 @@ class Settings(BaseSettings):
     llm_main_gpu: int = 0
     llm_cpu_threads: int | None = None
 
+    # ── 22. Observability ────────────────────────────────────────────
+    #: Prometheus exposition at GET /api/v1/metrics. On by default: the
+    #: series below carry no question text, no user identity and no
+    #: document content, only counts and durations, so there is nothing
+    #: in them a compliance officer would object to publishing.
+    #:
+    #: Prometheus metric শুধু গণনা আর সময় — কোনো প্রশ্নের লেখা, ব্যবহারকারীর
+    #: পরিচয় বা নথির অংশ এতে যায় না।
+    metrics_enabled: bool = True
+    #: When set, /metrics requires `Authorization: Bearer <token>`.
+    #: Empty means the endpoint is open to anyone who can reach the API,
+    #: which is correct behind a private network and wrong on the public
+    #: internet — the production validator below refuses the empty value
+    #: when metrics are enabled in production.
+    metrics_token: str = ""
+    #: Route templates excluded from the HTTP series. Health is polled
+    #: every fifteen seconds by Docker and would dominate the counters.
+    metrics_exclude_paths: str = "/api/v1/health,/api/v1/metrics"
+
+    #: OpenTelemetry tracing. Off by default and behind the optional
+    #: `otel` extra, so the base install stays small and an operator who
+    #: wants traces opts in deliberately.
+    tracing_enabled: bool = False
+    otel_service_name: str = "clauselens-api"
+    otel_exporter_otlp_endpoint: str = "http://localhost:4318/v1/traces"
+    #: 1.0 traces everything. Sampling matters only under load; at this
+    #: scale the honest default is to keep every span.
+    otel_sample_ratio: float = 1.0
+
     # ══ Validators ═══════════════════════════════════════════════════
 
     @field_validator("cors_allow_origins")
@@ -447,6 +476,15 @@ class Settings(BaseSettings):
             problems.append("COOKIE_SECURE must be true behind HTTPS")
         if "ChangeMe" in self.demo_admin_password:
             problems.append("DEMO_* passwords must be removed or changed in production")
+        if self.metrics_enabled and not self.metrics_token:
+            # An open /metrics endpoint tells an unauthenticated caller the
+            # request rate, the error rate and the abstention rate of a
+            # production compliance system. None of it is customer data,
+            # all of it is operational intelligence.
+            problems.append(
+                "METRICS_TOKEN must be set when METRICS_ENABLED is true in "
+                "production, or set METRICS_ENABLED=false"
+            )
         if problems:
             raise ValueError("Refusing to start in production:\n  - " + "\n  - ".join(problems))
         return self
@@ -490,6 +528,15 @@ class Settings(BaseSettings):
     @cached_property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_allow_origins.split(",") if o.strip()]
+
+    @cached_property
+    def metrics_excluded_paths(self) -> frozenset[str]:
+        """Route templates kept out of the HTTP series.
+
+        A set, not a list: this is consulted on every single request, and
+        membership in a frozenset is constant time.
+        """
+        return frozenset(p.strip() for p in self.metrics_exclude_paths.split(",") if p.strip())
 
     @cached_property
     def supported_extension_set(self) -> set[str]:

@@ -559,3 +559,66 @@ class TestFeedbackLoop:
         response = client.post("/api/v1/feedback/999999999/dismiss", headers=auth(admin_token))
         assert response.status_code == 404
         assert response.json()["code"] == "not_found"
+
+
+@requires_database
+class TestMetricsEndpoint:
+    """The exposition endpoint, and the two ways it may refuse.
+
+    Integration rather than unit, because what is being asserted is that
+    a *real request through the real middleware* lands in the counters.
+    A unit test calling the handler would assert that a function the test
+    itself called incremented something — which proves nothing about
+    whether the middleware is wired to the application.
+
+    middleware সত্যিই যুক্ত আছে কি না, সেটা unit test দিয়ে প্রমাণ হয় না —
+    তাই এটা integration টেস্ট।
+    """
+
+    def test_the_exposition_is_served_in_the_prometheus_text_format(self, client):
+        response = client.get("/api/v1/metrics")
+
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("text/plain")
+        assert "clauselens_http_requests_total" in response.text
+
+    def test_a_served_request_appears_in_the_counters(self, client):
+        # /branding is public, cheap and not on the exclusion list.
+        client.get("/api/v1/branding")
+
+        body = client.get("/api/v1/metrics").text
+
+        assert 'route="/api/v1/branding"' in body
+        assert 'status="2xx"' in body
+
+    def test_health_is_excluded_so_polling_cannot_dominate_the_series(self, client):
+        client.get("/api/v1/health")
+
+        body = client.get("/api/v1/metrics").text
+
+        assert 'route="/api/v1/health"' not in body
+        assert 'route="/api/v1/metrics"' not in body
+
+    def test_an_unmatched_path_does_not_create_a_series_per_url(self, client):
+        """A scanner must not be able to grow the series count at will."""
+        for path in ("/api/v1/no-such-thing", "/api/v1/also-missing"):
+            client.get(path)
+
+        body = client.get("/api/v1/metrics").text
+
+        assert 'route="unmatched"' in body
+        assert "no-such-thing" not in body
+        assert "also-missing" not in body
+
+    def test_no_question_text_or_identity_reaches_the_exposition(self, client, viewer_token):
+        """The boundary that makes metrics safe to scrape."""
+        client.post(
+            "/api/v1/ask",
+            json={"question": "What is the cash transaction reporting threshold?"},
+            headers={"Authorization": f"Bearer {viewer_token}"},
+        )
+
+        body = client.get("/api/v1/metrics").text
+
+        assert "cash transaction" not in body
+        assert "@example.com" not in body

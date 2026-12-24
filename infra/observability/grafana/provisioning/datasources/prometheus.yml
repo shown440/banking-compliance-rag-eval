@@ -1,0 +1,12 @@
+# Provisioned so the stack is useful the moment it starts. A dashboard
+# that asks the reader to add a data source first is a dashboard most
+# readers never see.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false

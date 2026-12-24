@@ -37,6 +37,7 @@ from collections.abc import Generator
 
 from src.common.hashing import cache_key
 from src.common.logging import get_logger
+from src.common.metrics import guardrail_suppressions
 from src.config import Settings, get_settings
 from src.constants import INSUFFICIENT_CONTEXT_SENTINEL
 from src.exceptions import LLMError
@@ -197,6 +198,11 @@ class AnswerGenerator:
 
         unsupported = unsupported_amounts(raw, included)
         if unsupported:
+            # One counter per firing, not per amount: the operational
+            # question is "how often does the generator produce a figure
+            # the passages do not support", and an answer with three bad
+            # figures is one such event, not three.
+            guardrail_suppressions.labels(guardrail="monetary_figures").inc()
             log.warning(
                 "Answer contains %d monetary figure(s) absent from its context: %s",
                 len(unsupported),

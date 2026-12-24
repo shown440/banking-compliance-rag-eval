@@ -15,16 +15,19 @@ from __future__ import annotations
 import contextlib
 from typing import Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Header, Response, status
 
 from src import __version__
 from src.audit.service import AuditService
 from src.auth.dependencies import CurrentUser
+from src.common import metrics
 from src.common.branding import branding_payload
 from src.common.dependencies import DbDep, SettingsDep
 from src.common.rate_limit import get_rate_limiter
 from src.common.security.audit_schemas import AuditAction
+from src.common.tracing import tracing_active
 from src.database import check_database
+from src.exceptions import AuthenticationError, NotFoundError
 from src.harness.golden import load_golden
 from src.llm.cache import get_answer_cache
 from src.llm.dependencies import registry
@@ -82,6 +85,8 @@ def health(db: DbDep, settings: SettingsDep) -> HealthResponse:
         database_reachable=database_ok,
         redis_reachable=cache_reachable,
         rate_limit_backend=rate_limit_backend,
+        metrics_enabled=settings.metrics_enabled,
+        tracing_active=tracing_active(),
         chunks_indexed=chunks,
         documents_indexed=documents,
         vector_store=settings.vector_store,
@@ -178,4 +183,67 @@ def config(
             "gate_enabled": settings.eval_gate_enabled,
         },
         fingerprint=pipeline.config_fingerprint(),
+    )
+
+
+@router.get(
+    "/metrics",
+    summary="Prometheus exposition",
+    response_class=Response,
+    responses={
+        200: {"content": {metrics.METRICS_CONTENT_TYPE: {}}},
+        401: {"description": "A metrics token is configured and was not supplied"},
+        404: {"description": "Metrics are disabled"},
+    },
+)
+def prometheus_metrics(
+    settings: SettingsDep,
+    authorization: str = Header(default=""),
+) -> Response:
+    """Counters and histograms for a scraper.
+
+    **Why this route carries no `response_model`.** Prometheus consumes a
+    line-based text format, not JSON. This is one of the few places where
+    returning a raw ``Response`` is right rather than lazy, and the
+    content type is declared above so the OpenAPI document still
+    describes it.
+
+    **Why disabled means 404 and not 403.** A 403 confirms the endpoint
+    exists and is merely closed, which is a fact worth not confirming to
+    an unauthenticated caller. When the operator turns metrics off, the
+    route behaves as though it were never mounted.
+
+    **Why the token is compared in constant time.** A naive ``==`` leaks
+    the shared secret one byte at a time to a caller who can measure the
+    response; `secrets.compare_digest` is the standard answer and costs
+    nothing here.
+
+    **What is NOT in the output:** no question text, no user identity, no
+    document id. See the module docstring of ``common/metrics.py`` for
+    why that is a deliberate boundary rather than an oversight.
+
+    Prometheus লাইন-ভিত্তিক টেক্সট পড়ে, JSON নয় — তাই এখানে raw Response।
+    metrics বন্ধ থাকলে 404 (403 দিলে endpoint-টার অস্তিত্বই জানিয়ে দেওয়া হয়)।
+    """
+    if not settings.metrics_enabled:
+        raise NotFoundError("endpoint", "metrics")
+
+    if settings.metrics_token:
+        import secrets
+
+        supplied = authorization.removeprefix("Bearer ").strip()
+        if not secrets.compare_digest(supplied, settings.metrics_token):
+            raise AuthenticationError("A valid metrics token is required.")
+
+    metrics.build_info.labels(
+        version=__version__,
+        app_env=settings.app_env,
+        llm_provider=settings.llm_provider,
+        embedding_provider=settings.embedding_provider,
+    ).set(1)
+
+    return Response(
+        content=metrics.render_latest(),
+        media_type=metrics.METRICS_CONTENT_TYPE,
+        status_code=status.HTTP_200_OK,
     )

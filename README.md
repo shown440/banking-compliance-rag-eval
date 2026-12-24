@@ -12,7 +12,7 @@
 [![Postgres + pgvector](https://img.shields.io/badge/postgres-16%20%2B%20pgvector-336791.svg)](https://github.com/pgvector/pgvector)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 [![Runs at $0](https://img.shields.io/badge/cost-%240%20locally-success.svg)](#runs-at-0)
-[![572 tests](https://img.shields.io/badge/tests-572%20passing-success.svg)](#testing)
+[![592 tests](https://img.shields.io/badge/tests-592%20passing-success.svg)](#testing)
 
 **[Code navigation](docs/code-navigation.md)** · **[Architecture](docs/architecture.md)** · **[Decisions](docs/adr/)** · **[LLM setup](docs/llm-providers.md)** · **[Deployment](docs/deployment.md)** · **[Build guide](ENGINEERING-GUIDE.md)** · **[Assessment](ENGINEERING-GUIDE.md#9-honest-assessment)** · **[Contributing](CONTRIBUTING.md)**
 
@@ -44,21 +44,22 @@ was not looking for.
 1. [What was measured](#what-was-measured)
 2. [The finding that matters most](#the-finding-that-matters-most)
 3. [The one-click demonstration](#the-one-click-demonstration)
-4. [Quick start](#quick-start)
-5. [What is in here](#what-is-in-here)
-6. [The retrieval architecture](#the-retrieval-architecture)
-7. [The evaluation harness](#the-evaluation-harness)
-8. [Citations, abstention and the figure guardrail](#citations-abstention-and-the-figure-guardrail)
-9. [The golden dataset](#the-golden-dataset)
-10. [Everything is configurable](#everything-is-configurable)
-11. [Frontend](#frontend)
-12. [Security](#security)
-13. [Testing](#testing)
-14. [Runs at $0](#runs-at-0)
-15. [Honest limitations](#honest-limitations)
-16. [Project structure](#project-structure)
-17. [Interview notes](#interview-notes)
-18. [Data and scope](#data-and-scope)
+4. [Screenshots](#screenshots)
+5. [Quick start](#quick-start)
+6. [What is in here](#what-is-in-here)
+7. [The retrieval architecture](#the-retrieval-architecture)
+8. [The evaluation harness](#the-evaluation-harness)
+9. [Citations, abstention and the figure guardrail](#citations-abstention-and-the-figure-guardrail)
+10. [The golden dataset](#the-golden-dataset)
+11. [Everything is configurable](#everything-is-configurable)
+12. [Frontend](#frontend)
+13. [Security](#security)
+14. [Testing](#testing)
+15. [Runs at $0](#runs-at-0)
+16. [Honest limitations](#honest-limitations)
+17. [Project structure](#project-structure)
+18. [Interview notes](#interview-notes)
+19. [Data and scope](#data-and-scope)
 
 ---
 
@@ -238,6 +239,25 @@ each method uniquely found.
 
 ---
 
+## Screenshots
+
+Eleven screens, captured from the running application by
+`npm run screenshots` ([`frontend/scripts/capture_screenshots.js`](frontend/scripts/capture_screenshots.js)),
+which drives a real browser against a real API and a real indexed corpus —
+nothing here is a mockup. Every screen exists in light and dark; the dark
+variants are in [`docs/screenshots/`](docs/screenshots/).
+
+| | |
+|---|---|
+| **Ask** — a cited answer, with the passages it came from<br>[![Ask](docs/screenshots/03-ask-light.png)](docs/screenshots/03-ask-light.png) | **Retrieval Lab** — dense, lexical and hybrid side by side<br>[![Retrieval Lab](docs/screenshots/04-retrieval-lab-light.png)](docs/screenshots/04-retrieval-lab-light.png) |
+| **Evaluation** — retrieval metrics with confidence intervals<br>[![Evaluation](docs/screenshots/06-evaluation-light.png)](docs/screenshots/06-evaluation-light.png) | **Ablation** — the configuration study, with p-values<br>[![Ablation](docs/screenshots/07-ablation-light.png)](docs/screenshots/07-ablation-light.png) |
+| **Review queue** — a reviewer promoting a verdict into the golden set<br>[![Review queue](docs/screenshots/09-review-queue-light.png)](docs/screenshots/09-review-queue-light.png) | **Audit** — the hash-chained trail and its verifier<br>[![Audit](docs/screenshots/10-audit-light.png)](docs/screenshots/10-audit-light.png) |
+
+The rest — login, dashboard, corpus, golden set and settings — are in the
+same folder, numbered in the order a first-time visitor meets them.
+
+---
+
 ## Quick start
 
 ```bash
@@ -300,6 +320,10 @@ make golden                            # validate labels against the live index
 make audit                             # recompute the audit hash chain
 make device-info                       # which hardware each model actually runs on
 make eval-full                          # + answer judging (~1 h locally at 155 questions)
+make loadtest                          # concurrency: p50/p95/throughput, 100 requests
+make audit-deps                        # pip-audit + bandit + npm audit, one command
+make observability-up                  # Prometheus + Grafana on the running stack
+make screenshots                       # recapture the gallery above from the live app
 ```
 
 Two endpoints are easier to see than to describe:
@@ -327,7 +351,7 @@ curl -X POST localhost:8000/api/v1/feedback \
 | **LLM** | Ollama · Gemini · OpenAI · Anthropic · an offline stub — switchable by one env var |
 | **Harness** | Metrics from scratch · bootstrap CIs · paired permutation tests · minimum detectable effect · ablation |
 | **Frontend** | React 18 (JSX) · Ant Design 5 · Tailwind · TanStack Query 5 · Recharts · Vitest · Playwright |
-| **Ops** | Docker (CPU-only torch) · nginx · GitHub Actions (6 jobs) · 63-target Makefile · one CLI |
+| **Ops** | Docker (CPU-only torch) · nginx · GitHub Actions (7 jobs) · 69-target Makefile · one CLI |
 | **Governance** | JWT + Argon2id · 4 roles · hash-chained audit trail · Redis sliding-window rate limiting · cost guard · 8 ADRs |
 
 ---
@@ -724,6 +748,8 @@ beneath it, so identity never depends on colour.
 | Malformed `X-Forwarded-For` | Validated as an IP or discarded — it reaches an `inet` column and is attacker-controlled |
 | Secrets in logs | The formatter redacts secret-shaped keys and values |
 | Production boot | **Refuses to start** on placeholder credentials or with `/docs` public |
+| Metrics endpoint | `/metrics` carries no question text, user identity or document id; in production it refuses to boot unless `METRICS_TOKEN` is set |
+| Dependencies and source | Every push runs **pip-audit, bandit, `npm audit` and Trivy**; the policy, the thresholds and the three accepted findings are in [SECURITY.md](SECURITY.md) |
 
 ### Four bugs found by writing the tests
 
@@ -751,14 +777,14 @@ Worth listing, because the tests earning their keep is the point:
 ## Testing
 
 ```bash
-make test              # 431 backend unit tests — no DB, no model, no network
-make test-integration  #  43 API tests against a live Postgres
-make test-web          #  84 frontend tests
+make test              # 442 backend unit tests — no DB, no model, no network
+make test-integration  #  48 API tests against a live Postgres
+make test-web          #  88 frontend tests
 make verify            # format + lint + types + test + env + docs + build
 make test-e2e                     # 14 Playwright specs against `make up`
 ```
 
-**572 tests.** The unit suite runs in about 8 seconds because it selects
+**592 tests.** The unit suite runs in about 8 seconds because it selects
 two real, lightweight providers — `EMBEDDING_PROVIDER=hash` and
 `LLM_PROVIDER=echo`. Both ship in the application, so CI exercises the actual
 code paths rather than mocks of them.
@@ -849,8 +875,13 @@ labelled as unverified in the UI and replaced by the checked answer.
 access could recompute the chain. Preventing that needs an external notary
 or write-once storage.
 
-**Concurrency is bounded by the threadpool.** Generation holds a worker
-thread for seconds. A job queue is the right architecture at that scale.
+**Concurrency is bounded by the threadpool, and it is measured.** Retrieval
+throughput saturates at about **17 requests per second** — beyond ten
+concurrent callers latency grows without any gain in capacity (`make
+loadtest`; the table is in
+[ENGINEERING-GUIDE.md §8.6](ENGINEERING-GUIDE.md#86-concurrency--what-happens-when-people-ask-at-the-same-time)).
+Generation holds a worker thread for seconds, which is why the load test
+excludes it. A job queue is the right architecture at that scale.
 
 **This is a portfolio project**, not a deployed production system.
 
@@ -900,7 +931,7 @@ thread for seconds. A job queue is the right architecture at that scale.
 │   └── code-navigation · architecture · llm-providers · deployment
 ├── infra/               postgres init · fly.toml
 ├── scripts/             check_env_docs.py · check_doc_links.py (both in CI)
-└── Makefile             63 targets
+└── Makefile             69 targets
 ```
 
 ---
@@ -935,7 +966,7 @@ thread for seconds. A job queue is the right architecture at that scale.
 | *Would you defend an LLM-judged faithfulness score?* | Not as an absolute. The judge is a different model family and never sees the expected answer, which is the cheapest available mitigation, but it still shares blind spots with the generator. The number I defend is citation accuracy — exact set membership, no model involved. Both are being re-measured on the rebuilt corpus, and I would rather show you a blank row than last month's benchmark's figure. |
 | *Why Postgres over a dedicated vector DB?* | At this scale pgvector's HNSW is competitive, and one database gives one transaction boundary, one backup and one place to audit. A chunk cannot be in the lexical index and missing from the vector index, because they're columns of the same row. I kept the Protocol with three adapters so the swap is demonstrable. |
 | *Where would this break at scale?* | BM25 is rebuilt in memory per ingestion — `postgres_fts` is the path past that. Rate limiting is a Redis sliding window, so replicas share one budget. Generation holds a worker thread, so it needs a queue. And the golden set has to grow with the corpus, which is the maintenance cost nobody budgets for. |
-| *What did writing the tests find?* | Twenty-five bugs across the build, eighteen of them silent. The one I'd lead with: the audit chain verifier didn't detect a deleted row. It checked each row's own hash but not the linkage to its predecessor, so removing a row from the middle left a sequence where every row was individually valid. Deletion is exactly what an audit trail exists to catch. |
+| *What did writing the tests find?* | Twenty-six bugs across the build, eighteen of them silent. The one I'd lead with: the audit chain verifier didn't detect a deleted row. It checked each row's own hash but not the linkage to its predecessor, so removing a row from the middle left a sequence where every row was individually valid. Deletion is exactly what an audit trail exists to catch. |
 
 ### Honesty rules this repository follows
 
