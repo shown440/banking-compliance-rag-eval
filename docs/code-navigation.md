@@ -81,7 +81,7 @@ core/         ← config, errors, logging, hashing, security, money
 | Directory | Files | Why there |
 |---|---|---|
 | [config.py](../backend/src/config.py) · [database.py](../backend/src/database.py) · [exceptions.py](../backend/src/exceptions.py) · [middleware.py](../backend/src/middleware.py) · [main.py](../backend/src/main.py) · [cli.py](../backend/src/cli.py) | the six top-level modules | Flat on purpose: a one-of-a-kind module in a directory of one is a directory that lies about having siblings. `config.py` is the only module that reads `os.environ`. |
-| [common/](../backend/src/common/) | `money` `clock` `hashing` `logging` `security/` `schemas/base.py` `dependencies` | Imports nothing from above. `schemas/base.py` holds `_Request` (`extra="forbid"`) and `_Response`, which every DTO inherits. |
+| [common/](../backend/src/common/) | `money` `clock` `hashing` `logging` `metrics` `tracing` `security/` `schemas/base.py` `dependencies` | Imports nothing from above. `schemas/base.py` holds `_Request` (`extra="forbid"`) and `_Response`, which every DTO inherits. |
 | [auth/](../backend/src/auth/) | `router` `schemas` `models` `security` `tokens` `dependencies` `constants` | Passwords in `security.py`, JWTs in `tokens.py` — separated because they fail differently. The `Require*` guards live in `dependencies.py` and are reused, never re-implemented in a handler. |
 | [rag/](../backend/src/rag/) | `extraction` `semantic/chunks` `retrieval/` `generation/` `ingestion` `service` `routes` `schemas` | Named in pipeline order. Read them in that order. `retrieval/` and `generation/` are packages because each holds several independently testable steps. |
 | [harness/](../backend/src/harness/) | `metrics` `stats` `judge` `golden` `runner` `ablation` `router` | Evaluation **as a product feature** — it is reachable over HTTP. Every metric implemented from scratch, so each number can be explained line by line. |
@@ -273,6 +273,12 @@ frontend/src/
 | Use real documents | Drop files in `data/corpus/` | `clauselens ingest --reset && clauselens golden validate` |
 | Run the embedder/reranker on the Mac GPU or a CUDA card | `backend/.env` §21 — `TORCH_DEVICE=mps` \| `cuda` | Restart, then `make device-info` to confirm the **Actually on** column |
 | Force the generator onto GPU or CPU | `backend/.env` §21 — `LLM_ACCELERATOR`, `LLM_GPU_LAYERS` | Restart; `make device-info` reads Ollama's own placement |
+| Add a metric **series** (Prometheus, not the harness) | [common/metrics.py](../backend/src/common/metrics.py) — declare it on the private registry | Record it where the work happens, never in a route. Labels must stay a closed set: no question text, no user, no document id |
+| Turn tracing on | `backend/.env` §22 — `TRACING_ENABLED`, `OTEL_EXPORTER_OTLP_ENDPOINT`, and `pip install -e "backend[otel]"` | [common/tracing.py](../backend/src/common/tracing.py) degrades to a warning if the SDK is absent |
+| See the dashboards | `make observability-up` | Prometheus on 9090, Grafana on 3000, provisioned from [infra/observability/](../infra/observability/) |
+| Measure latency under load | [scripts/loadtest.py](../scripts/loadtest.py) via `make loadtest` | Retrieval only; generation is excluded so one local model does not dominate |
+| Recapture the screenshot gallery | [frontend/scripts/capture_screenshots.js](../frontend/scripts/capture_screenshots.js) via `npm run screenshots` | Needs a live API and an indexed corpus; it refuses to run against either being absent |
+| Add a file the Docker image needs | the Dockerfile **and** git | [scripts/check_build_context.py](../scripts/check_build_context.py) fails the gate if a COPY source is untracked — git cannot store an empty directory |
 
 ---
 
@@ -286,7 +292,7 @@ duplicated.**
 | File | Owns | Secrets? |
 |---|---|---|
 | [.env](../.env.example) | docker compose: ports, project name | **No** |
-| [backend/.env](../backend/.env.example) | DB credentials, JWT key, LLM keys, all RAG tuning, accelerator selection. 187 variables in 21 sections. | **Yes** |
+| [backend/.env](../backend/.env.example) | DB credentials, JWT key, LLM keys, all RAG tuning, accelerator selection, observability. 199 variables in 22 sections. | **Yes** |
 | [frontend/.env](../frontend/.env.example) | `VITE_*` build-time public config and branding | **No — Vite inlines these into the bundle** |
 
 The database credential is written **once**, in `backend/.env`. Compose
@@ -295,7 +301,7 @@ container, so there is no second copy to drift.
 
 **Verified in CI.** [scripts/check_env_docs.py](../scripts/check_env_docs.py)
 asserts that every documented variable exists in the settings model and
-every settings field is documented — currently 180 backend and 58 frontend,
+every settings field is documented — currently 199 backend and 59 frontend,
 exactly matched. A variable documented but not implemented is silently
 ignored; one implemented but not documented is invisible to whoever
 deploys this. Neither produces a stack trace, which is why it is checked.

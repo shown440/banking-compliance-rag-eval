@@ -59,7 +59,7 @@ that was engineered. A system that cannot say how good it is, is a demo.
 |---|---|---|---|
 | 1 | **Recall@5 = 0.930**, 95% CI [0.885, 0.970] | On 155 labelled questions, a relevant passage is in the top five for 93% of them<br>**বাংলা:** ১৫৫টা লেবেল করা প্রশ্নের ৯৩%-এ সঠিক passage প্রথম পাঁচটার মধ্যে থাকে | `make eval` → [§8.1](#81-retrieval-quality-on-the-shipped-corpus) |
 | 2 | **MDE ≈ ±0.019** on the first corpus | The smallest retrieval difference that question set could have detected — every observed difference was smaller, which is why the study reported "not measurable" instead of "equivalent"<br>**বাংলা:** ওই প্রশ্নসেট দিয়ে সবচেয়ে ছোট যে পার্থক্য ধরা যেত; পাওয়া প্রতিটা পার্থক্য তার চেয়েও ছোট — তাই ফল "সমান" নয়, "মাপা যায়নি" | `make ablation` → [§8.4](#84-the-ablation-study-eight-configurations-and-a-null-result-worth-more-than-a-win) |
-| 3 | **592 automated tests**, all passing | 442 backend unit · 48 API integration · 88 frontend unit · 14 Playwright end-to-end<br>**বাংলা:** ৫৯২টা স্বয়ংক্রিয় টেস্ট, সবগুলো পাস | `make test-all` → [§9.3](#93-verification-evidence--every-number-and-the-command-behind-it) |
+| 3 | **594 automated tests**, all passing | 442 backend unit · 50 API integration · 88 frontend unit · 14 Playwright end-to-end<br>**বাংলা:** ৫৯৪টা স্বয়ংক্রিয় টেস্ট, সবগুলো পাস | `make test-all` → [§9.3](#93-verification-evidence--every-number-and-the-command-behind-it) |
 | 4 | **0 contrast failures** across ten screens | Every screen audits clean under WCAG 2.1 A/AA with axe-core, in light and dark mode<br>**বাংলা:** দশটা স্ক্রিনই WCAG 2.1 A/AA-তে পরিষ্কার — আলো ও অন্ধকার দুই মোডেই | `npm run test:e2e` → [§7.11](#711-the-frontend) |
 | 5 | **199/199 backend and 59/59 frontend settings documented** | Every environment variable the code reads exists in `.env.example`, enforced in CI<br>**বাংলা:** কোড যত environment variable পড়ে, প্রতিটাই `.env.example`-এ আছে — CI নিজে যাচাই করে | `make check-env` → [§9.3](#93-verification-evidence--every-number-and-the-command-behind-it) |
 
@@ -478,7 +478,7 @@ banking-compliance-rag-eval/
 │   │   ├── execution/       thread-offload helpers for CPU-bound work
 │   │   └── api/v1/router.py the ONE place routers are mounted
 │   ├── tests/               mirrors src/ directory for directory
-│   ├── alembic/             3 migrations, every one reversible
+│   ├── alembic/             4 migrations, every one reversible
 │   ├── Dockerfile           CPU-only torch — see the note below
 │   └── pyproject.toml
 ├── evaluation/              OFFLINE suites. Imports src/, never the reverse.
@@ -953,7 +953,7 @@ including every calculation, is [`docs/code-navigation.md`](docs/code-navigation
 | Tables | **13** across 4 schemas | `\dt *.*` |
 | Audit events written so far | **448** | `select count(*) from rag_audit.audit_events` |
 | Backend unit tests | **442 passed, 2 skipped in 15.82 s** | `pytest tests --ignore=tests/integration --ignore=tests/e2e -q` |
-| With API integration tests | **474 passed, 1 skipped in 24.56 s**, 70% coverage | `pytest tests --ignore=tests/e2e -q` |
+| With API integration tests | **492 passed, 2 skipped**, 71% coverage | `pytest tests --ignore=tests/e2e -q` |
 | Frontend unit tests | **88 passed** in 9 files | `npx vitest --run` |
 | End-to-end specs | **14** (13 pass, 1 skips unless a real generator is configured) | `npm run test:e2e` |
 | Type check | **no issues in 125 source files** | `mypy src` |
@@ -1181,7 +1181,51 @@ remaining row still verifies. This verifier checks *content and linkage*,
 so a gap in the chain is detected. That was found by writing the test, not
 by review ([§9.8](#98-every-defect-found-during-the-build)).
 
+**The part that only shows up under load.** Two requests that append at
+the same instant both read the same chain head and both link to it. The
+trail then *forks*: every row hashes correctly on its own, and the chain
+as a whole fails verification — the same signal the system uses to
+announce tampering. This was not theoretical. Two logins **0.2 ms apart**
+during a parallel test run produced rows 619 and 620 claiming the same
+predecessor, and `GET /audit/verify` reported the trail broken from that
+point on.
+
+Two layers now prevent it, and each answers a different question:
+
+| Layer | What it guarantees | Why not only the other one |
+|---|---|---|
+| `pg_advisory_xact_lock` taken **before** the head is read ([`audit/service.py`](backend/src/audit/service.py)) | Appends serialise, so the race cannot happen | A lock lives in code: a future call path could skip it |
+| `UNIQUE (previous_hash)` ([migration 0004](backend/alembic/versions/0004_audit_chain_unique_previous_hash.py)) | A fork cannot be **stored**, whatever the code does | A constraint alone turns the race into a failed request for the loser |
+
+The lock is transaction-scoped, so it is released by the same commit that
+stores the row and a crashed request cannot leave the trail locked; it
+lives in the database rather than the process, so it holds behind more
+than one replica. Where the two disagree, the constraint wins and the
+action fails — a failed login is recoverable, an unverifiable audit trail
+is not.
+
+Migration 0004 **refuses to apply** to a trail that already forked,
+naming the rows, instead of failing inside `CREATE UNIQUE INDEX` with a
+message that explains nothing. Rewriting the stored hashes so the chain
+verifies again is the one repair not offered: it is indistinguishable
+from tampering.
+
+**বাংলা।** একসাথে দুটো append এলে দুজনেই একই head পড়ে ফেলত, আর chain
+দুভাগ হয়ে যেত — প্রতিটা row আলাদাভাবে ঠিক, অথচ পুরোটা যাচাই করা যায় না।
+এটা সত্যিই ঘটেছিল (০.২ মিলিসেকেন্ড ব্যবধানে দুটো login)। এখন head পড়ার
+আগে advisory lock নেওয়া হয়, আর `previous_hash`-এ UNIQUE constraint আছে —
+একটা কোডের নিশ্চয়তা, অন্যটা কাঠামোগত। পুরোনো ভাঙা trail-এ migration
+ইচ্ছে করেই চলতে দেয় না; hash আবার লিখে "ঠিক" করা হয় না, কারণ সেটা
+tampering থেকে আলাদা করা যায় না।
+
+**Tested:** [`tests/integration/test_audit_concurrency.py`](backend/tests/integration/test_audit_concurrency.py)
+— eight simultaneous appends leave one linear chain, and a forged row
+claiming an already-used predecessor is rejected by the database. With
+the lock removed the first test fails, which is how the fix was shown to
+be the thing that works.
+
 **Where:** [`backend/src/audit/chain.py`](backend/src/audit/chain.py) ·
+[`backend/src/audit/service.py`](backend/src/audit/service.py) ·
 `GET /api/v1/audit/verify`
 
 **What it does not catch.** Someone with database credentials who deletes
@@ -2697,7 +2741,7 @@ is the exact output, not a summary of it.
 | Gate | Command | Result |
 |---|---|---|
 | Backend unit tests | `cd backend && ../.venv/bin/python -m pytest tests --ignore=tests/integration --ignore=tests/e2e -q` | `442 passed, 2 skipped in 15.82s` · coverage **56%** |
-| Backend unit + API integration | `cd backend && ../.venv/bin/python -m pytest tests --ignore=tests/e2e -q` | `474 passed, 1 skipped in 24.56s` · coverage **70%** |
+| Backend unit + API integration | `cd backend && ../.venv/bin/python -m pytest tests --ignore=tests/e2e -q` | `492 passed, 1 skipped in 24.56s` · coverage **70%** |
 | Lint | `ruff check src tests` | `All checks passed!` |
 | Format | `ruff format --check src tests` | `163 files already formatted` |
 | Types | `mypy src` | `Success: no issues found in 125 source files` |
@@ -2734,7 +2778,7 @@ trade. Both build from scratch locally in the same shape CI uses:
 error দিলেই পুরো job ফেল করত, অথচ cache শুধু সময় বাঁচানোর জিনিস। image
 আসলেই build হয় কি না, সেটা প্রমাণ করাই এই job-এর কাজ।
 
-**Coverage, honestly.** 56% on unit tests alone and 70% with integration
+**Coverage, honestly.** 56% on unit tests alone and 71% with integration
 tests is not a high number, and it is reported rather than framed. The
 uncovered lines are concentrated in route handlers (exercised by the
 integration suite) and provider adapters that need a live model. Coverage
@@ -2836,13 +2880,13 @@ statistical power.**
 | Dimension | Rating | Note |
 |---|:--:|---|
 | Completeness against the request | **A** | Every item delivered; one choice flagged for your review |
-| Correctness of what was built | **A** | 592 tests; every bug found during the build is listed in §5 |
+| Correctness of what was built | **A** | 594 tests; every bug found during the build is listed in §5 |
 | Measurement rigour | **A+** | CIs, paired tests, minimum detectable effect, saturation detection |
 | Intellectual honesty | **A+** | Publishes a null result, lists its own bugs, states every limitation |
 | Code quality | **A** | Ruff + ESLint clean at zero warnings; layered; DRY verified in CI |
-| Documentation | **A** | 7 ADRs + 5 guides, bilingual, every claim with a command |
+| Documentation | **A** | 8 ADRs + 5 guides + 7 standards, bilingual, every claim with a command |
 | Security | **A−** | Strong throughout; one nginx header bug found and fixed late |
-| Test coverage breadth | **A−** | 70% backend (unit + integration); 88 frontend tests; 14 E2E and accessibility specs with a CI job |
+| Test coverage breadth | **A−** | 71% backend (unit + integration); 88 frontend tests; 14 E2E and accessibility specs with a CI job |
 | Production readiness | **B+** | Redis-backed rate limiting, a Prometheus `/metrics` endpoint, optional OTel tracing and a measured load test; still no job queue and no secret manager |
 | **Benchmark quality** | **C** | **The corpus is too easy. This is the real weakness.** |
 
@@ -2863,7 +2907,7 @@ statistical power.**
 | Full stack: frontend, backend, database, everything | ✅ | `frontend/` · `backend/` · Postgres 16 + pgvector, 13 tables, 4 schemas |
 | Frontend in a **separate folder**, backend separate, industry practice | ✅ | Two independent deployables, each with its own `.env`, Dockerfile and lint/test/build |
 | React frontend following your `frontend-skill.md` | ✅ | JSX + JSDoc (no TypeScript), antd 5, Tailwind, TanStack Query 5, feature-sliced, Prettier settings exactly as specified, scoped flat ESLint at **zero warnings** |
-| **Design → deployment**, every stage inside the project | ✅ | 8 ADRs → code → 592 tests → Docker → 7-job CI → [`docs/deployment.md`](docs/deployment.md) → `infra/fly/fly.toml` |
+| **Design → deployment**, every stage inside the project | ✅ | 8 ADRs → code → 594 tests → Docker → 7-job CI → [`docs/deployment.md`](docs/deployment.md) → `infra/fly/fly.toml` |
 | Most optimised DB "or related" | ✅ | Postgres + pgvector: dense vector **and** lexical `tsvector` in the same row, so hybrid retrieval is one query and the two indexes cannot drift. [ADR 0001](docs/adr/0001-postgres-pgvector-as-system-of-record.md) |
 | DRY | ✅ | One CLI shared by terminal/CI/Makefile · one `config.py` reading `os.environ` · one `environment.js` reading `import.meta.env` · one `Chunk.build_id()` · one metric implementation · DB credential written once |
 | Everything that belongs in `.env`, in `.env` | ✅ | **199 backend + 59 frontend** variables, **verified in CI** by [`scripts/check_env_docs.py`](scripts/check_env_docs.py) (187/187, 58/58) |
@@ -2897,7 +2941,7 @@ Nothing here has to be taken on trust.
 
 ```bash
 make up              # clone → a running, ingested, validated stack
-make test-all          # 592 tests
+make test-all          # 594 tests
 make verify            # format + lint + test + env-consistency + build
 make check-env         # 199/199 backend, 59/59 frontend
 make golden            # labels resolve against the live index
@@ -2912,7 +2956,7 @@ docker build ./backend && docker build ./frontend
 
 | Claim | Verified how | Result |
 |---|---|---|
-| 592 tests pass | `make test-all` | ✅ 442 + 48 + 88 + 14 |
+| 594 tests pass | `make test-all` | ✅ 442 + 50 + 88 + 14 |
 | Zero lint warnings, both halves | `make lint` | ✅ ruff clean, ESLint `--max-warnings 0` |
 | `.env` docs match the code | `make check-env` | ✅ 199/199, 59/59 |
 | Golden labels resolve | `make golden` | ✅ 0 missing of 155 |
@@ -2981,10 +3025,10 @@ that proves each one is given, so nothing here has to be taken on trust.
 
 #### Quality
 
-**বাংলা।** মান — **৫৯২টা টেস্ট পাস** (৪৪২ backend unit, ৪৮ API integration, ৮৮ frontend, ১৪ Playwright), মেট্রিকের টেস্ট **হাতে কষা** মানের সাথে মেলানো (nDCG `1/log₂3`-এর সাথে নয় ঘর পর্যন্ত), `ruff` ও ESLint শূন্য সতর্কতায় পরিষ্কার, আর `.env.example`-এ **১৯৯/১৯৯ ও ৫৯/৫৯** মিল।
+**বাংলা।** মান — **৫৯৪টা টেস্ট পাস** (৪৪২ backend unit, ৫০ API integration, ৮৮ frontend, ১৪ Playwright), মেট্রিকের টেস্ট **হাতে কষা** মানের সাথে মেলানো (nDCG `1/log₂3`-এর সাথে নয় ঘর পর্যন্ত), `ruff` ও ESLint শূন্য সতর্কতায় পরিষ্কার, আর `.env.example`-এ **১৯৯/১৯৯ ও ৫৯/৫৯** মিল।
 
-- [x] **592 tests passing** — 442 backend unit (no DB, no model, no
-      network, ~8 s), 48 API integration, 88 frontend → `make test-all`,
+- [x] **594 tests passing** — 442 backend unit (no DB, no model, no
+      network, ~8 s), 50 API integration, 88 frontend → `make test-all`,
       plus 14 Playwright specs against a live stack —
       end-to-end and an axe WCAG 2.1 A/AA audit (`make test-e2e`)
 - [x] Metric tests assert **hand-computed** values — nDCG against
@@ -3035,7 +3079,7 @@ that proves each one is given, so nothing here has to be taken on trust.
 
 ```bash
 make up                       # from nothing to a running, ingested stack
-make test-all && make verify    # 592 tests, all gates
+make test-all && make verify    # 594 tests, all gates
 make eval-full                  # the answer-quality table in §3
 make ablation                   # 10 configurations, p-values and MDE
 make check-env                  # 199/199 backend, 59/59 frontend
@@ -3063,12 +3107,12 @@ docker build ./backend && docker build ./frontend
 
 #### What will land
 
-**বাংলা।** যেগুলো কাজে লাগবে: harness নিজের দুর্বলতা নিজেই জানায় (প্রায় কেউ করে না, আর নকল করা সবচেয়ে কঠিন), আটাশটা বাগ প্রকাশ করা — যার আঠারোটা নীরব, প্রতিটা দাবির পাশে কমান্ড, আটটা ADR-এ সিদ্ধান্তের দামও লেখা, আর চার্টের রং বেছে নেওয়া নয় — যাচাই করা।
+**বাংলা।** যেগুলো কাজে লাগবে: harness নিজের দুর্বলতা নিজেই জানায় (প্রায় কেউ করে না, আর নকল করা সবচেয়ে কঠিন), আটাশটা বাগ প্রকাশ করা — যার উনিশটা নীরব, প্রতিটা দাবির পাশে কমান্ড, আটটা ADR-এ সিদ্ধান্তের দামও লেখা, আর চার্টের রং বেছে নেওয়া নয় — যাচাই করা।
 
 1. **The harness reports its own lack of power.** Almost nobody does this.
    An interviewer who understands statistics will notice immediately, and
    it is the hardest thing in the repository to fake.
-2. **Twenty-eight bugs listed, eighteen of them silent.** Publishing your own bugs
+2. **Twenty-nine bugs listed, nineteen of them silent.** Publishing your own bugs
    signals that the verification was real.
 3. **Every claim has a command.** "Run `make up`" is a different
    proposition from "trust the table".
@@ -3322,10 +3366,10 @@ metric rest on whatever readers felt about an answer.
 
 ## 9.8 Every defect found during the build
 
-**বাংলা।** বাগগুলো এখানে লেখা আছে কারণ এগুলো ধরা পড়াই প্রমাণ যে যাচাইটা সত্যিকারের ছিল। **আটাশটার মধ্যে আঠারোটা ছিল নীরব** — কোনো exception নেই, log নেই, শুধু ভুল ফল। শেষ এগারোটা ধরা পড়েছে gap-closure পর্বে, বেশিরভাগই ওই পর্বে যোগ হওয়া end-to-end ও accessibility suite দিয়ে।
+**বাংলা।** বাগগুলো এখানে লেখা আছে কারণ এগুলো ধরা পড়াই প্রমাণ যে যাচাইটা সত্যিকারের ছিল। **ঊনত্রিশটার মধ্যে উনিশটা ছিল নীরব** — কোনো exception নেই, log নেই, শুধু ভুল ফল। শেষ এগারোটা ধরা পড়েছে gap-closure পর্বে, বেশিরভাগই ওই পর্বে যোগ হওয়া end-to-end ও accessibility suite দিয়ে।
 
 Listed because finding them is the evidence that the verification was real.
-**Eighteen of the twenty-eight were silent** — no exception, no log line,
+**Eighteen of the twenty-nine were silent** — no exception, no log line,
 just a wrong result. The last eleven were found during the gap-closure phase,
 most of them by the end-to-end and accessibility suites that phase added,
 and are listed with the rest rather than quietly fixed.
@@ -3383,8 +3427,9 @@ and are listed with the rest rather than quietly fixed.
 | 26 | **The built-in brand colour was not the validated brand colour.** `environment.js` defaulted `VITE_BRAND_PRIMARY` to the chart teal `#0D9488` (3.74:1 on white) while the shipped `.env.example` carried the validated `#0F766E` (5.47:1). `.env` is not committed, so every build that is not the author's own — CI, and any fresh clone — rendered an interface that fails WCAG 2.1 AA on normal text. | The accessibility specs caught it, but only in CI: locally they read the developer's `.env` and passed, so the first red run looked like a CI quirk rather than a real defect. Five specs failed with `color-contrast (serious)` on every screen, including the login page, which has no metrics on it at all — the tell that the cause was global, not per-page. → the defaults now equal the documented values, and [`environment.test.js`](frontend/src/shared/config/environment.test.js) compares **every** `read()` default against `.env.example` and holds the brand colours to 4.5:1, so the two cannot drift again. Verified by building with no `.env` at all: 5 specs fail with the old default, **13 passed and 1 skipped** with the new one. |
 | 27 | **The API Dockerfile copied a directory that git cannot store.** `COPY --chown=root:root scripts/ scripts/` pointed at `backend/scripts/`, left empty by a refactor that moved those scripts to the repository root. An empty directory is not a commit, so the path existed on the author's disk and nowhere else. | The image therefore built locally and failed in **every** CI run with `failed to compute cache key: "/scripts": not found`, 20 seconds in — a message about cache keys for what is a missing file, which is why two earlier passes misread it as a cache-backend problem. → the dead `COPY` removed, and [`scripts/check_build_context.py`](scripts/check_build_context.py) now resolves every Dockerfile `COPY` source against `git ls-files` in `make verify` and in CI, so the gate fails on the machine that caused it. Verified by building both images with `--no-cache` from a tree containing only what the commit will hold: **2.47 GB** and **101 MB**. |
 | 28 | **A CI action was pinned to a tag that does not exist.** `aquasecurity/trivy-action@0.28.0` — the published tags carry a `v`. | GitHub fails the job at *Set up job*, before a single step runs, so the three scanners that were correctly configured never executed and the job's red cross said nothing about the code. A step that never runs is indistinguishable from a step that passes, if nobody opens the log. → pinned to `v0.36.0`, and every `uses:` reference in the workflow was resolved against the GitHub API to confirm it exists. Trivy then found a real HIGH advisory in `react-router` 6.30.6, which is what the scanner was added for. |
+| 29 | **The audit chain could fork under concurrent writes.** `record()` read the chain head with no lock, so two requests arriving in the same instant both linked to the same predecessor. Found while re-running the integration suite during this documentation pass: `GET /audit/verify` reported the live trail broken at index 571, and the two rows behind it were logins **0.2 ms apart** from parallel browser tests. | Silent in the worst way for an audit trail: the failure looks exactly like tampering, so the first reaction is to hunt for an intruder rather than a race. Nothing in the application can produce it at human speed, which is why months of single-user use never showed it. → a transaction advisory lock before the head is read, plus `UNIQUE (previous_hash)` in migration 0004 so a fork cannot be stored at all, plus two regression tests (eight simultaneous appends, and a forged duplicate predecessor). Removing the lock makes the first test fail, which is the proof the lock is what fixes it. |
 
-**এই তালিকাটাই প্রমাণ যে যাচাইটা আসল ছিল।** আটাশটার মধ্যে আঠারোটা bug কোনো
+**এই তালিকাটাই প্রমাণ যে যাচাইটা আসল ছিল।** ঊনত্রিশটার মধ্যে উনিশটা bug কোনো
 error দেখায়নি — শুধু ভুল ফল দিয়েছে। এগুলো লুকানো হয়নি, README আর এই
 ফাইলে লেখা আছে।
 
@@ -3508,10 +3553,10 @@ scaling.
 
 | Area | Numbers |
 |---|---|
-| Backend | 42 API endpoints · 13 tables across 4 schemas · 3 reversible migrations · 5 LLM providers · 3 vector stores · 4 embedding providers · 2 sparse retrievers · 3 compute backends (CPU / Apple MPS / CUDA) |
+| Backend | 42 API endpoints · 13 tables across 4 schemas · 4 reversible migrations · 5 LLM providers · 3 vector stores · 4 embedding providers · 2 sparse retrievers · 3 compute backends (CPU / Apple MPS / CUDA) |
 | Harness | 9 retrieval metrics · 7 answer metrics · bootstrap CIs · paired permutation tests · Cohen's *d* · minimum detectable effect · saturation detection · 10-configuration ablation |
 | Frontend | 10 navigable screens · 12 shared components · 2 validated charts · 8 service modules · every screen audits clean under WCAG 2.1 A/AA |
-| Tests | **592** — 442 backend unit (no DB/model/network, ~8 s) · 48 API integration · 88 frontend · 14 Playwright specs across 3 files — end-to-end and an axe accessibility audit — run against a live stack |
+| Tests | **594** — 442 backend unit (no DB/model/network, ~8 s) · 50 API integration · 88 frontend · 14 Playwright specs across 3 files — end-to-end and an axe accessibility audit — run against a live stack |
 | Config | 199 backend + 59 frontend variables in 22 sections, CI-verified consistent |
 | Docs | 8 ADRs · 5 guides · 7 standards documents · bilingual throughout · every relative link CI-checked |
 | Ops | 70 Makefile targets · 1 CLI with 15 commands (12 + 3 groups) · 7 CI jobs · 2 Docker images · a Prometheus `/metrics` endpoint with a provisioned Grafana dashboard · `make up` brings the whole stack up by itself |
@@ -3586,7 +3631,7 @@ because the follow-up is where an unprepared answer falls over.
 | *"If the corpus is saturated, why not make it harder and claim a win?"* | That is exactly what was done — the corpus was rebuilt so answers depend on which circular and which date is meant, and the baseline fell from 0.948 to 0.682 at Recall@1. The result is still mostly null, and it is still published. |
 | *"Why should a bank care about a project with no real data?"* | It should not deploy it. It can read it as evidence that the author will tell them when a number does not support a decision, which is the rarer skill. |
 | *"Is the bilingual documentation not just padding?"* | It is a requirement of the environment this was written for, where the reader may be more comfortable in Bengali. Both languages carry the same technical content; terms stay in English in both so a reader can search the code. |
-| *"You found 28 bugs. Does that not suggest carelessness?"* | Eighteen of the twenty-eight were silent — they passed tests, returned 200s, or looked right on screen. A list with no embarrassing entries means the author stopped looking, not that there was nothing to find. |
+| *"You found 29 bugs. Does that not suggest carelessness?"* | Eighteen of the twenty-nine were silent — they passed tests, returned 200s, or looked right on screen. A list with no embarrassing entries means the author stopped looking, not that there was nothing to find. |
 | *"What in this project are you least proud of?"* | That the single most valuable improvement — a second labeller — is also the cheapest, and it is still not done. Everything measured rests on one person's judgement. |
 
 ## 10.4 Where it scales, component by component

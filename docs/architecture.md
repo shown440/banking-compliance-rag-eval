@@ -16,6 +16,7 @@ the shape of the thing.
 5. [The evaluation harness](#5-the-evaluation-harness)
 6. [Pluggability](#6-pluggability)
 7. [Security model](#7-security-model)
+7a. [Observability](#7a-observability)
 8. [Known limits](#8-known-limits)
 
 ---
@@ -32,9 +33,9 @@ the shape of the thing.
 ┌───────────────────────────▼─────────────────────────────────────────┐
 │  API — FastAPI, synchronous handlers in a worker threadpool          │
 │  ┌────────────────────────────────────────────────────────────────┐ │
-│  │ middleware   correlation id · rate limit · security headers    │ │
+│  │ middleware   correlation id · rate limit · metrics · headers   │ │
 │  │ deps         model registry (shared) + per-request session     │ │
-│  │ v1 routers   meta auth corpus query evaluation ablation audit  │ │
+│  │ v1 routers   meta(/health /metrics) auth corpus query eval …   │ │
 │  └────────────────────────────────────────────────────────────────┘ │
 │  ┌────────────────────────────────────────────────────────────────┐ │
 │  │ services     llm/ · auth · audit · cache · ingest              │ │
@@ -113,7 +114,7 @@ rag_auth
   login_attempts    per email AND per IP
 
 rag_audit
-  audit_events      append-only, hash-chained, no updated_at
+  audit_events      append-only, hash-chained, UNIQUE(previous_hash), no updated_at
 ```
 
 **The `chunks` row is the architecture in one place.** It holds the passage,
@@ -221,12 +222,44 @@ not been tested as an abstraction.
 | Authorisation | Ordered roles, enforced server-side; the frontend guard is UX only |
 | Rate limiting | Redis sliding window (sorted set + Lua, so trim-count-write is atomic), shared across replicas; degrades to a per-process window on any Redis error and reports which backend is live on `/health` |
 | Uploads | Extension allow-list, content sniffed against the extension, byte ceiling counted while reading, containment re-checked after the path join, no overwrite, nothing written until every check passes |
-| Audit | Append-only, hash-chained, content **and** linkage verified |
+| Audit | Append-only, hash-chained, content **and** linkage verified. Appends take a transaction advisory lock before reading the chain head, and `previous_hash` is `UNIQUE`, so concurrent writers cannot fork the trail |
 | Injection | Parameterised throughout; `websearch_to_tsquery` for the lexical path |
 | Path traversal | Ingest paths are containment-checked against `CORPUS_DIR` |
 | Malformed `X-Forwarded-For` | Validated as an IP, else discarded — it reaches an `inet` column and is attacker-controlled |
 | Secrets in logs | The formatter redacts secret-shaped keys and values |
 | Production boot | Refuses to start on placeholder credentials or with `/docs` public |
+
+---
+
+## 7a. Observability
+
+**Metrics.** `GET /api/v1/metrics` serves Prometheus exposition from a
+**private** registry — the process-global default would publish whatever
+any dependency decides to export. Four families: HTTP request count and
+duration labelled by route *template*, per-stage RAG latency (retrieve,
+rerank, generate), ask outcomes, and guardrail suppressions. Counters are
+incremented in the **service**, not the route, so the CLI and the harness
+are counted on the same path as the API.
+
+The label set is closed by design and by test: no question text, no user
+identity, no document id, and an unmatched URL collapses to `unmatched`,
+so a scanner cannot grow the series count. In production the settings
+validator refuses to boot when the endpoint is enabled without
+`METRICS_TOKEN`.
+
+**Tracing.** OpenTelemetry sits behind an optional `otel` extra and is
+off by default. The SDK is imported inside the configure function: if it
+is absent the service logs a warning and runs untraced, because an
+optional dependency must never be able to take the API down.
+
+**Dashboards.** `make observability-up` starts Prometheus and Grafana
+behind a compose profile, with the data source and an eight-panel
+dashboard provisioned read-only from
+[../infra/observability/](../infra/observability/).
+
+**বাংলা।** metric আলাদা private registry-তে, label-এ কখনো প্রশ্ন, ব্যবহারকারী
+বা ডকুমেন্ট id যায় না; tracing ঐচ্ছিক ও default-এ বন্ধ; dashboard compose
+profile-এর পিছনে।
 
 ---
 
@@ -241,6 +274,6 @@ Stated here because these are the questions a reviewer should ask.
 | **BM25 is rebuilt in memory** | Fine for thousands of chunks, wrong for millions. `postgres_fts` is the path that scales. |
 | **Streaming shows stages, not unvalidated prose, by default** | Nothing in an answer is validated until it is complete, so `STREAM_ANSWER_TOKENS` is off and only stages and passages stream. A proxy in front of `/ask/stream` needs a read timeout above `LLM_TIMEOUT_SECONDS`: the handlers are synchronous (ADR 0004), so generation is one silent span and there is no heartbeat. |
 | **Faithfulness is LLM-judged** | A relative signal, not truth. The exact metrics carry the weight. |
-| **The threadpool bounds concurrency** | Generation holds a thread for seconds; a job queue is the right answer at scale. |
+| **The threadpool bounds concurrency** | Generation holds a thread for seconds; a job queue is the right answer at scale. Measured: retrieval throughput saturates near **17 req/s**, and past ten concurrent callers latency grows with no gain in capacity (`make loadtest`). |
 | **Audit is tamper-evident, not tamper-proof** | Database write access could recompute the chain. |
 | **Embedding dimension is fixed at migration time** | Changing the model needs `make reindex`, not a config edit. |

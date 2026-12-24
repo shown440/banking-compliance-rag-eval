@@ -92,6 +92,10 @@ documentation:
   with four ordered roles. Audit endpoints are admin-only.
 - **The audit trail** is append-only and hash-chained; the verifier checks
   both each row's content and its linkage, so a deleted row is detected.
+  Appends are serialised by a transaction advisory lock and `previous_hash`
+  is `UNIQUE`, so two simultaneous writers cannot fork the chain — a defect
+  that was found in a live trail and is now covered by two regression
+  tests.
 - **Uploads** pass seven checks before anything is written, including
   filename reduction — the filename becomes both a path and a document id.
 - **Rate limits** are enforced in Redis so they survive a second replica,

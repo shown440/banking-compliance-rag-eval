@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from src.audit.chain import chain_hash, verify_chain
@@ -33,6 +33,12 @@ from src.common.security.audit_schemas import AuditAction
 from src.config import get_settings
 
 log = get_logger(__name__)
+
+#: Advisory-lock key for appending to the audit chain. Any fixed 64-bit
+#: value works as long as every process uses the same one; this is the
+#: first 63 bits of SHA-256("clauselens.rag_audit.audit_events"), kept as
+#: a literal so a hashing-library change cannot silently move the lock.
+_APPEND_LOCK_KEY = 6_142_585_173_366_280_193
 
 
 class AuditService:
@@ -87,6 +93,19 @@ class AuditService:
             resource_id = "…" + resource_id[-(RESOURCE_ID_MAX_CHARS - 1) :]
 
         occurred_at = now()
+        # Serialise appends BEFORE reading the head. Two requests that
+        # read the same chain head both link to it, and the trail forks:
+        # each row verifies on its own while the chain as a whole does
+        # not. It is not theoretical — two logins 0.2 ms apart produced
+        # exactly that. The lock is transaction-scoped, so it is released
+        # by the same commit that stores the row, and it is held in the
+        # database rather than the process, which is what makes it
+        # correct behind more than one replica.
+        #
+        # head পড়ার আগেই append serialise করা হয় — দুটো request একই head
+        # পড়লে chain দুভাগ হয়ে যায়। lock transaction-এর সাথেই ছাড়া পায়,
+        # আর DB-তে থাকায় একাধিক replica-র ক্ষেত্রেও ঠিক থাকে।
+        self._lock_chain()
         previous_hash = self._head_hash()
 
         # Exactly these fields are hashed, in canonical form. Changing the
@@ -123,6 +142,22 @@ class AuditService:
         # belongs to the caller.
         self.session.flush()
         return event
+
+    def _lock_chain(self) -> None:
+        """Take the transaction-scoped append lock, on Postgres.
+
+        ``pg_advisory_xact_lock`` blocks only other appenders and is
+        released by commit or rollback, so a crashed request cannot leave
+        the trail locked. SQLite — the unit-test dialect — has no such
+        primitive and no concurrent writer, so the call is skipped rather
+        than emulated: an emulation that is not the production path is a
+        test that proves nothing.
+
+        SQLite-তে concurrent writer নেই, তাই সেখানে lock লাগে না।
+        """
+        if self.session.bind is None or self.session.bind.dialect.name != "postgresql":
+            return
+        self.session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": _APPEND_LOCK_KEY})
 
     def _head_hash(self) -> str | None:
         """Hash of the most recent row, or ``None`` for an empty chain."""

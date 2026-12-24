@@ -27,7 +27,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import BigInteger, DateTime, Index, String, Text
+from sqlalchemy import BigInteger, DateTime, Index, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import INET, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -54,6 +54,19 @@ class AuditEvent(Base):
         Index("ix_audit_events_action_time", "action", "occurred_at"),
         Index("ix_audit_events_actor", "actor_email"),
         Index("ix_audit_events_resource", "resource_type", "resource_id"),
+        # One row may claim a given predecessor, and only one. Two
+        # concurrent appends that both read the same chain head would
+        # otherwise store a FORK: every row internally valid, the trail
+        # as a whole unverifiable. The append path takes a transaction
+        # advisory lock so this is never reached; the constraint is what
+        # makes a fork unstorable even if a future code path forgets.
+        # Failing the action is the correct outcome here — a financial
+        # audit trail that quietly forks is worse than a failed request.
+        #
+        # একই পূর্বসূরি দুবার দাবি করা যাবে না। দুটো append একসাথে একই
+        # head পড়লে chain দুভাগ হয়ে যেত — তখন প্রতিটা row আলাদাভাবে ঠিক,
+        # অথচ পুরো trail যাচাই করা যায় না।
+        UniqueConstraint("previous_hash", name="uq_audit_events_previous_hash"),
         {"schema": _SCHEMA},
     )
 

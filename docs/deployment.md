@@ -243,6 +243,51 @@ It returns `degraded` rather than failing when the database is
 unreachable, because an orchestrator needs to distinguish partial failure
 from total failure.
 
+### Metrics — `GET /api/v1/metrics`
+
+Prometheus exposition from a **private** registry, so nothing a
+dependency decides to export appears here. Four families: request count
+and duration by route **template**, per-stage RAG latency, ask outcomes
+and guardrail suppressions.
+
+```bash
+METRICS_ENABLED=true           # on by default
+METRICS_TOKEN=<a long random value>   # REQUIRED in production
+METRICS_EXCLUDE_PATHS=/api/v1/health,/api/v1/metrics
+```
+
+In production the settings validator **refuses to boot** with metrics
+enabled and no token, because the endpoint reveals traffic shape and
+abstention rates to anyone who can reach it. Labels are a closed
+vocabulary — never a question, a user or a document id — and the route
+label is the template, so a scanner hitting random URLs cannot grow the
+series count.
+
+```bash
+make observability-up        # Prometheus :9090 + Grafana :3000, provisioned
+make observability-down
+```
+
+The compose profile is `observability`, so an ordinary `make up` does not
+start either container.
+
+### Tracing — optional, off by default
+
+```bash
+pip install -e "backend[otel]"
+TRACING_ENABLED=true
+OTEL_EXPORTER_OTLP_ENDPOINT=http://collector:4318
+OTEL_SAMPLE_RATIO=1.0
+```
+
+If the OpenTelemetry SDK is not installed the service logs a warning and
+runs without tracing; a missing optional dependency must never take the
+API down.
+
+**বাংলা।** `/api/v1/metrics` Prometheus-এর জন্য, production-এ `METRICS_TOKEN`
+ছাড়া সার্ভিস চালু হবে না। tracing ঐচ্ছিক ও default-এ বন্ধ — SDK না থাকলে
+শুধু warning, সার্ভিস বন্ধ হয় না।
+
 ### Logs
 
 `LOG_FORMAT=json` emits one object per line with a `request_id`. Every
@@ -282,6 +327,17 @@ is the difference between knowing the system works and hoping it still does.
 fly releases                 # or your platform's equivalent
 fly deploy --image <previous>
 ```
+
+**Migration 0004 can refuse to apply.** It adds `UNIQUE (previous_hash)`
+to the audit trail, and it stops with a named list of rows if that trail
+already forked — the state two unsynchronised appends used to produce.
+That is deliberate: the choice between archiving the old trail and
+keeping it unconstrained belongs to whoever owns the records, and
+rewriting the hashes so it verifies again is indistinguishable from
+tampering.
+
+**বাংলা।** 0004 migration পুরোনো ভাঙা audit trail-এ ইচ্ছে করেই চলে না —
+কোন সারিগুলো সমস্যা, সেটা নাম ধরে বলে থেমে যায়।
 
 **Migrations do not auto-roll-back.** If a release included one, decide
 explicitly: `make migrate-down` reverses the last revision, and every
