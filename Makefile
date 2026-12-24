@@ -300,6 +300,10 @@ check-env: ## Verify .env.example matches what the code reads
 check-docs: ## Verify every relative link in the docs resolves
 	$(PY) scripts/check_doc_links.py
 
+.PHONY: check-build-context
+check-build-context: ## Verify every Dockerfile COPY source is tracked by git
+	$(PY) scripts/check_build_context.py
+
 .PHONY: eval-config-check
 eval-config-check: ## Verify evaluation/config/*.yaml against the metric registry
 	PYTHONPATH=backend:. $(PY) -m evaluation.runners.offline --check-config
@@ -351,7 +355,7 @@ screenshots: ## Recapture every screen into docs/screenshots/ (needs `make up`)
 	cd frontend && npm run screenshots
 
 .PHONY: verify
-verify: format-check lint typecheck test check-env check-docs eval-config-check check-palette build-web ## Everything CI runs
+verify: format-check lint typecheck test check-env check-docs check-build-context eval-config-check check-palette build-web ## Everything CI runs
 	@echo ""
 	@echo "✓ All checks passed."
 

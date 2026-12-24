@@ -25,6 +25,13 @@ block the build.
 | `npm audit` | The frontend dependency tree | High and critical |
 | `trivy fs` | The whole working tree: dependency manifests, Dockerfiles, compose files and committed secrets | HIGH and CRITICAL, fixed issues only |
 
+All four were re-run against a checkout containing only what git tracks —
+the same thing CI clones — and all four exit zero: pip-audit finds no
+known vulnerabilities in a fresh `backend[dev]` environment, bandit
+reports no issues at medium confidence and above, `npm audit
+--audit-level=high` is clean, and `trivy fs` reports nothing at HIGH or
+CRITICAL.
+
 Run the same checks locally:
 
 ```bash
@@ -49,40 +56,28 @@ the Docker image. The default store is Postgres with pgvector.
 
 Reproduce: `pip install -e "backend[chroma]" && pip-audit`.
 
-### 2. The dev toolchain needs major upgrades to clear four advisories
+### 2. Two low-severity ESLint advisories
 
-`vite`, `vitest`, `@vitest/coverage-v8` and `jsdom` have advisories whose
-only fix is a major version bump (vite 5 → 8, vitest 2 → 4, jsdom 25 →
-29). All four are **build and test tooling**: none of them ships in the
-bundle the browser receives, and the vite advisory is specific to the
-development server's request handling, which is never exposed outside a
-developer's machine.
+`@eslint/plugin-kit` below 0.3.4 has a regular-expression denial of
+service in its config-comment parser, reachable only by linting a file
+whose `/* eslint ... */` comment is crafted to be slow. Both advisories
+are **low**, below the `--audit-level=high` threshold the job enforces,
+and the affected code runs only in the linter on a developer's machine or
+a CI runner — never in the application. They clear with an ESLint major,
+which is scheduled with the next lint-rule review rather than taken as a
+drive-by bump.
 
-They are left pinned because a toolchain major is a change with its own
-test matrix, not a dependency bump, and doing it carelessly is the more
-likely way to break something. `npm audit --audit-level=high` therefore
-runs with these paths acknowledged rather than silenced — the job prints
-them on every run.
+Reproduce: `cd frontend && npm audit`.
 
-### 3. React Router's open-redirect advisory is not reachable here
+### 3. Previously listed here, now fixed
 
-`react-router` 6.30.6 carries a high advisory for an open redirect via a
-backslash in `<Link>` and `useNavigate`, fixed only in v7. **Every
-navigation target in this application is a literal from one constants
-table**, never a value from a URL, a form or an API response:
+Kept visible because a disappearing exception looks like a silenced one.
 
-```bash
-grep -rn "navigate(\|<Link\|to={" frontend/src --include=*.jsx --include=*.js
-```
-
-Every hit resolves to `PATHS.*` or to a helper that builds a path from an
-internal id. A user cannot supply a destination, so there is no redirect
-to open. The second advisory in the same package concerns SSR hydration;
-this is a static SPA with no server-side rendering.
-
-If a feature ever takes a destination from a request — a `?next=` return
-URL after login, for example — this exception stops being valid and the
-major upgrade becomes the fix.
+| Was accepted | Why it is no longer an exception |
+|---|---|
+| The dev toolchain needed four major upgrades (vite, vitest, `@vitest/coverage-v8`, jsdom) | Taken: **vite 8.4.6, vitest 4.1.12, coverage-v8 4.1.12, jsdom 29.1.1**, with `engines.node` moved to `^20.19.0 || >=22.12.0` to match vite 8's range — the CI test jobs stay on Node 20, which resolves to 20.19.x and satisfies it, while the web image's builder stage moved to `node:22-alpine` — and the Rolldown bundler's `output.codeSplitting.groups` replacing the `manualChunks` object it no longer accepts. All 88 unit tests, the linter, the production build, the bundle-split check and the Docker image build pass on the new toolchain. |
+| `@playwright/test` 1.49.1 carried a HIGH advisory | Upgraded to **1.66.1**, the first fixed release. The end-to-end tool runs in CI against a real browser, so it is part of the supply chain like anything else. All 14 specs pass on it: 13 passed, 1 skipped. |
+| React Router's open redirect was argued unreachable | Upgraded instead: **react-router-dom 7.18.8**. The argument was sound but it had to be re-made on every review, and a second advisory then arrived in the same package — `CVE-2026-139998`, a denial of service through regular-expression route matching, rated HIGH and fixed only in 7.18.3 or 8.3.1. Only eight files import the router and all use core APIs unchanged in v7, so the upgrade was smaller than the exception it replaced. |
 
 ## Security properties this project does claim
 

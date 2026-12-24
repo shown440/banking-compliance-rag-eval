@@ -33,13 +33,24 @@ export default defineConfig({
     chunkSizeWarningLimit: 1150,
     rollupOptions: {
       output: {
-        manualChunks: {
-          // Split so a change to application code does not invalidate the
-          // cached vendor bundles on every deploy.
-          react: ["react", "react-dom", "react-router-dom"],
-          antd: ["antd", "@ant-design/icons"],
-          charts: ["recharts"],
-          query: ["@tanstack/react-query"],
+        // Split so a change to application code does not invalidate the
+        // cached vendor bundles on every deploy. Vite 8 bundles with
+        // Rolldown, which replaced the `manualChunks` object with
+        // `codeSplitting.groups`; the object form is now a hard error
+        // rather than a warning, so this is the only supported spelling.
+        //
+        // Vite 8 Rolldown ব্যবহার করে — পুরোনো `manualChunks` object আর
+        // চলে না, তাই এখন `codeSplitting.groups`.
+        codeSplitting: {
+          groups: [
+            {
+              name: "react",
+              test: /node_modules\/(react|react-dom|react-router|react-router-dom)\//,
+            },
+            { name: "antd", test: /node_modules\/(antd|@ant-design)\// },
+            { name: "charts", test: /node_modules\/recharts\// },
+            { name: "query", test: /node_modules\/@tanstack\// },
+          ],
         },
       },
     },

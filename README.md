@@ -351,7 +351,7 @@ curl -X POST localhost:8000/api/v1/feedback \
 | **LLM** | Ollama · Gemini · OpenAI · Anthropic · an offline stub — switchable by one env var |
 | **Harness** | Metrics from scratch · bootstrap CIs · paired permutation tests · minimum detectable effect · ablation |
 | **Frontend** | React 18 (JSX) · Ant Design 5 · Tailwind · TanStack Query 5 · Recharts · Vitest · Playwright |
-| **Ops** | Docker (CPU-only torch) · nginx · GitHub Actions (7 jobs) · 69-target Makefile · one CLI |
+| **Ops** | Docker (CPU-only torch) · nginx · GitHub Actions (7 jobs) · 70-target Makefile · one CLI |
 | **Governance** | JWT + Argon2id · 4 roles · hash-chained audit trail · Redis sliding-window rate limiting · cost guard · 8 ADRs |
 
 ---
@@ -930,7 +930,8 @@ excludes it. A job queue is the right architecture at that scale.
 │   ├── adr/             8 decisions, each with its cost
 │   └── code-navigation · architecture · llm-providers · deployment
 ├── infra/               postgres init · fly.toml
-├── scripts/             check_env_docs.py · check_doc_links.py (both in CI)
+├── scripts/             check_env_docs.py · check_doc_links.py ·
+│                     check_build_context.py (all in CI) · loadtest.py
 └── Makefile             69 targets
 ```
 
@@ -966,7 +967,7 @@ excludes it. A job queue is the right architecture at that scale.
 | *Would you defend an LLM-judged faithfulness score?* | Not as an absolute. The judge is a different model family and never sees the expected answer, which is the cheapest available mitigation, but it still shares blind spots with the generator. The number I defend is citation accuracy — exact set membership, no model involved. Both are being re-measured on the rebuilt corpus, and I would rather show you a blank row than last month's benchmark's figure. |
 | *Why Postgres over a dedicated vector DB?* | At this scale pgvector's HNSW is competitive, and one database gives one transaction boundary, one backup and one place to audit. A chunk cannot be in the lexical index and missing from the vector index, because they're columns of the same row. I kept the Protocol with three adapters so the swap is demonstrable. |
 | *Where would this break at scale?* | BM25 is rebuilt in memory per ingestion — `postgres_fts` is the path past that. Rate limiting is a Redis sliding window, so replicas share one budget. Generation holds a worker thread, so it needs a queue. And the golden set has to grow with the corpus, which is the maintenance cost nobody budgets for. |
-| *What did writing the tests find?* | Twenty-six bugs across the build, eighteen of them silent. The one I'd lead with: the audit chain verifier didn't detect a deleted row. It checked each row's own hash but not the linkage to its predecessor, so removing a row from the middle left a sequence where every row was individually valid. Deletion is exactly what an audit trail exists to catch. |
+| *What did writing the tests find?* | Twenty-eight bugs across the build, eighteen of them silent. The one I'd lead with: the audit chain verifier didn't detect a deleted row. It checked each row's own hash but not the linkage to its predecessor, so removing a row from the middle left a sequence where every row was individually valid. Deletion is exactly what an audit trail exists to catch. |
 
 ### Honesty rules this repository follows
 

@@ -202,7 +202,7 @@ jobs:
 
   # ── Frontend: format, lint, test, build ────────────────────────
   frontend:
-    name: Frontend (Node 20)
+    name: Frontend (Node 22)
     runs-on: ubuntu-latest
 
     defaults:
@@ -214,7 +214,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
@@ -334,7 +334,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
@@ -466,7 +466,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
@@ -494,7 +494,13 @@ jobs:
         run: npm audit --audit-level=high
 
       - name: Filesystem, Dockerfile and secret scan
-        uses: aquasecurity/trivy-action@0.28.0
+        # The tag carries its `v`: `aquasecurity/trivy-action@0.28.0`
+        # does not exist and the job fails before it runs a single step,
+        # with "unable to find version". Pinned to a release rather than
+        # a branch so a scanner upgrade is a visible change here.
+        # tag-এ `v` আছে — `@0.28.0` বলে কিছু নেই, তাই job শুরুর আগেই ফেল
+        # করত।
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -540,6 +546,17 @@ jobs:
         # link that 404s asserts a file exists; walking the links is the
         # only reliable way to catch that.
         run: python scripts/check_doc_links.py
+
+      - name: Every Dockerfile COPY source is tracked by git
+        # A local build reads the working tree; CI reads a fresh clone.
+        # `backend/Dockerfile` copied an empty `scripts/` directory that
+        # git cannot record, so the image built here and failed in every
+        # CI run. Checked against `git ls-files`, which is exactly what a
+        # clone would hold.
+        #
+        # স্থানীয় build working tree দেখে, CI দেখে fresh clone — git খালি
+        # ডিরেক্টরি রাখে না, তাই এখানে চলা build CI-তে ফেল করত।
+        run: python scripts/check_build_context.py
 
       - name: No secrets committed
         run: |

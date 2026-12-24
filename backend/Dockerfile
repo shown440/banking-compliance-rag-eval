@@ -81,7 +81,6 @@ RUN pip install ".[local]"
 
 COPY --chown=root:root alembic/ alembic/
 COPY --chown=root:root alembic.ini ./
-COPY --chown=root:root scripts/ scripts/
 
 # ── 4. Bake the models into the image ──
 #    Without this the first request pays a multi-megabyte download plus a

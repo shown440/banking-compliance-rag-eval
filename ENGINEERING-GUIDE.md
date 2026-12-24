@@ -501,7 +501,8 @@ banking-compliance-rag-eval/
 │   ├── adr/                 8 decisions, each with its cost
 │   └── code-navigation · architecture · llm-providers · deployment
 ├── infra/                   postgres/init · fly/fly.toml
-├── scripts/                 check_env_docs.py (runs in CI)
+├── scripts/                 check_env_docs.py · check_doc_links.py ·
+│                         check_build_context.py · loadtest.py (first three in CI)
 ├── .github/workflows/       ci.yml — 7 jobs
 ├── docker-compose.yml       postgres · redis · migrate · bootstrap · api
 │                            web · ollama (profile)
@@ -2313,21 +2314,38 @@ shipping before the scanners existed:
 
 - **`axios` SSRF and credential leakage via an absolute URL** — the HTTP
   client every frontend request goes through. Fixed: 1.7.7 → 1.23.0.
-- **`react-router` XSS via an open redirect** — fixed: 6.28.0 → 6.30.6.
+- **`react-router` XSS via an open redirect** — fixed: 6.28.0 → 6.30.6,
+  then **7.18.8** when Trivy reported a second advisory in the 6.x line
+  (`CVE-2026-139998`, denial of service through regular-expression route
+  matching) whose only fix is v7. The application uses the declarative
+  API only — `BrowserRouter`, `Routes`, `Route`, `Navigate`, `Link`,
+  `Outlet`, `useNavigate`, `useLocation`, `useParams` — all of which v7
+  exports unchanged, so the upgrade touched no application code.
+- **`@playwright/test`** carried a high advisory of its own, fixed in
+  1.66.1. The test tool is part of the supply chain too.
 
-`postcss` (XSS in its stringifier) was patched in the same pass. After
-the upgrades, 88 frontend tests, the linter and the production build all
-still pass.
+`postcss` (XSS in its stringifier) was patched in the same pass, and the
+build-and-test toolchain was taken to **vite 8.4.6, vitest 4.1.12, jsdom
+29.1.1 and `@vitejs/plugin-react` 6.4.0** rather than left as accepted
+debt. Vite 8 bundles with Rolldown, which rejects the old `manualChunks`
+object, so the vendor-chunk configuration was rewritten as
+`output.codeSplitting.groups` — the same four chunks, verified in the
+build output. After every upgrade: 88 frontend tests, the linter, the
+production build and all 14 Playwright specs still pass.
 
-**Three findings deliberately not fixed**, each with its reasoning in
-[`SECURITY.md`](SECURITY.md): the optional `chroma` extra has advisories
-with no published fix and is not installed by default or in CI; four
-build-and-test-tooling advisories need major upgrades (vite 5 → 8,
-vitest 2 → 4, jsdom 25 → 29) and none of that tooling ships in the
-bundle; and a later React Router advisory whose only fix is v7 is not
-reachable here, because **every navigation target in the application is a
-literal from one constants table** — verifiable in one grep, which the
-file prints.
+**What is left.** `npm audit --audit-level=high` is clean, Trivy reports
+zero HIGH or CRITICAL findings, and bandit reports none. Two **low**
+advisories remain (`@eslint/plugin-kit`, a regular-expression denial of
+service in a linter's comment parser) and the optional `chroma` extra
+still carries advisories with no published fix — it is not installed by
+default or in CI. Both are recorded in [`SECURITY.md`](SECURITY.md) with
+the reason, which is the artefact a reviewer can check.
+
+**বাংলা।** scanner-গুলোর জন্য frontend-এর পুরো toolchain নতুন major
+version-এ তোলা হয়েছে (vite 8, vitest 4, jsdom 29, react-router 7,
+Playwright 1.66) — accepted debt হিসেবে ফেলে রাখা হয়নি। এখন HIGH বা
+CRITICAL কিছু নেই; শুধু দুটো low advisory আর ঐচ্ছিক `chroma` extra বাকি,
+দুটোরই কারণ `SECURITY.md`-তে লেখা।
 
 **Run it**
 
@@ -2683,12 +2701,13 @@ is the exact output, not a summary of it.
 | Lint | `ruff check src tests` | `All checks passed!` |
 | Format | `ruff format --check src tests` | `163 files already formatted` |
 | Types | `mypy src` | `Success: no issues found in 125 source files` |
-| Frontend unit tests | `cd frontend && npx vitest --run` | `Test Files 10 passed (10)` · `Tests 88 passed (84)` |
+| Frontend unit tests | `cd frontend && npx vitest --run` | `Test Files 10 passed (10)` · `Tests 88 passed (88)` |
 | Frontend lint | `cd frontend && npm run lint` | clean at `--max-warnings 0` |
 | Chart palette | `node scripts/validate_palette.js "#0D9488,#9333EA,#D97706" --mode light` | `All 6 checks pass (light mode, surface #ffffff)` · worst normal-vision pair ΔE **24.3** · contrast **3.74 / 5.38 / 3.19** |
 | Settings documentation | `make check-env` | `199 documented variables, 199 settings fields` · `59 documented variables, 59 read by environment.js` |
 | Metric registry | `make eval-config-check` | `metrics.yaml and thresholds.yaml agree with the registry (11 metrics)` |
 | Documentation links | `python3 scripts/check_doc_links.py` | every relative link resolves |
+| Docker build context | `make check-build-context` | `10 Dockerfile COPY sources all exist in the repository` |
 | Everything above, in one command | `make verify` | `✓ All checks passed.` |
 
 **The skipped backend test** is a provider test that needs a live model; it
@@ -2847,7 +2866,7 @@ statistical power.**
 | **Design → deployment**, every stage inside the project | ✅ | 8 ADRs → code → 592 tests → Docker → 7-job CI → [`docs/deployment.md`](docs/deployment.md) → `infra/fly/fly.toml` |
 | Most optimised DB "or related" | ✅ | Postgres + pgvector: dense vector **and** lexical `tsvector` in the same row, so hybrid retrieval is one query and the two indexes cannot drift. [ADR 0001](docs/adr/0001-postgres-pgvector-as-system-of-record.md) |
 | DRY | ✅ | One CLI shared by terminal/CI/Makefile · one `config.py` reading `os.environ` · one `environment.js` reading `import.meta.env` · one `Chunk.build_id()` · one metric implementation · DB credential written once |
-| Everything that belongs in `.env`, in `.env` | ✅ | **187 backend + 58 frontend** variables, **verified in CI** by [`scripts/check_env_docs.py`](scripts/check_env_docs.py) (187/187, 58/58) |
+| Everything that belongs in `.env`, in `.env` | ✅ | **199 backend + 59 frontend** variables, **verified in CI** by [`scripts/check_env_docs.py`](scripts/check_env_docs.py) (187/187, 58/58) |
 | Don't assume anything — ask | ✅ | Four decisions put to you up front (storage, LLM, branding, corpus); everything after followed from your answers |
 | Financial care — careful implementation, all aspects | ✅ | `Decimal`-only money (a `float` is **rejected**), hallucinated-figure guardrail (measured **0.000**), hash-chained audit, Argon2id, 4 roles, cost guard, production boot refusal |
 | **Where is code and calculation?** step-by-step, Bengali + English | ✅ | [`docs/code-navigation.md`](docs/code-navigation.md) — a table of every calculation with its exact file and function, plus three traced walkthroughs |
@@ -2880,7 +2899,7 @@ Nothing here has to be taken on trust.
 make up              # clone → a running, ingested, validated stack
 make test-all          # 592 tests
 make verify            # format + lint + test + env-consistency + build
-make check-env         # 187/187 backend, 58/58 frontend
+make check-env         # 199/199 backend, 59/59 frontend
 make golden            # labels resolve against the live index
 make audit             # the audit hash chain verifies
 make device-info       # which hardware each model actually runs on
@@ -2895,7 +2914,7 @@ docker build ./backend && docker build ./frontend
 |---|---|---|
 | 592 tests pass | `make test-all` | ✅ 442 + 48 + 88 + 14 |
 | Zero lint warnings, both halves | `make lint` | ✅ ruff clean, ESLint `--max-warnings 0` |
-| `.env` docs match the code | `make check-env` | ✅ 187/187, 58/58 |
+| `.env` docs match the code | `make check-env` | ✅ 199/199, 59/59 |
 | Golden labels resolve | `make golden` | ✅ 0 missing of 155 |
 | The strategy-mismatch trap is caught | validate against a `fixed` index | ✅ 36 missing refs reported, cause named |
 | Audit chain verifies | `make audit` | ✅ intact; tampering detected in tests |
@@ -2977,6 +2996,7 @@ that proves each one is given, so nothing here has to be taken on trust.
 - [x] `mypy src` clean over 125 files, **blocking** in CI and in
       `make verify` → `make typecheck`
 - [x] Every relative documentation link resolves → `make check-docs`
+- [x] Every Dockerfile `COPY` source is tracked by git → `make check-build-context`
 - [x] `make verify` — format, lint, test, env-consistency and build, all green
 
 #### Ship
@@ -3043,12 +3063,12 @@ docker build ./backend && docker build ./frontend
 
 #### What will land
 
-**বাংলা।** যেগুলো কাজে লাগবে: harness নিজের দুর্বলতা নিজেই জানায় (প্রায় কেউ করে না, আর নকল করা সবচেয়ে কঠিন), ছাব্বিশটা বাগ প্রকাশ করা — যার আঠারোটা নীরব, প্রতিটা দাবির পাশে কমান্ড, আটটা ADR-এ সিদ্ধান্তের দামও লেখা, আর চার্টের রং বেছে নেওয়া নয় — যাচাই করা।
+**বাংলা।** যেগুলো কাজে লাগবে: harness নিজের দুর্বলতা নিজেই জানায় (প্রায় কেউ করে না, আর নকল করা সবচেয়ে কঠিন), আটাশটা বাগ প্রকাশ করা — যার আঠারোটা নীরব, প্রতিটা দাবির পাশে কমান্ড, আটটা ADR-এ সিদ্ধান্তের দামও লেখা, আর চার্টের রং বেছে নেওয়া নয় — যাচাই করা।
 
 1. **The harness reports its own lack of power.** Almost nobody does this.
    An interviewer who understands statistics will notice immediately, and
    it is the hardest thing in the repository to fake.
-2. **Twenty-six bugs listed, eighteen of them silent.** Publishing your own bugs
+2. **Twenty-eight bugs listed, eighteen of them silent.** Publishing your own bugs
    signals that the verification was real.
 3. **Every claim has a command.** "Run `make up`" is a different
    proposition from "trust the table".
@@ -3176,10 +3196,10 @@ label fails.
 | ~~G11~~ | ~~No accessibility audit executed~~ — **closed 2026-12-23**: `@axe-core/playwright` runs WCAG 2.1 A/AA over the login page and four signed-in screens, plus a keyboard-only path through the Ask form, which is the one interaction an analyst repeats all day. It found seven real defects (bug 22), all fixed; all ten screens now audit clean | closed |
 | ~~G12~~ | ~~No load or performance test~~ — **closed 2026-12-23**: [`scripts/loadtest.py`](scripts/loadtest.py) (`make loadtest`) drives 100 concurrent retrieval requests through the real HTTP path and reports p50, p95, slowest and throughput. Measured at 1 / 10 / 25 concurrent callers in [§8.6](#86-concurrency--what-happens-when-people-ask-at-the-same-time); throughput saturates at ~17 req/s. Generation is excluded on purpose — one local Ollama process would dominate every number. | Done |
 | ~~G13~~ | ~~No OpenTelemetry~~ — **closed 2026-12-23**: a Prometheus `/metrics` endpoint (4 metric families, bounded label sets) plus OpenTelemetry tracing behind an optional `otel` extra, off by default, and a provisioned Grafana dashboard ([§7.14](#714-observability--metrics-traces-and-a-dashboard)). 16 tests cover cardinality, label hygiene and the production token requirement. | Done |
-| **G22** | **Four frontend dev dependencies need major upgrades** to clear the remaining `npm audit` advisories (vite 8, vitest 4, jsdom 29, react-router 7). | Accepted and documented with the reason each is low risk in [SECURITY.md](SECURITY.md); the React Router advisory is shown unreachable because every navigation target comes from the `PATHS` constant table. |
+| ~~G22~~ | ~~Four frontend dev dependencies need major upgrades to clear the remaining `npm audit` advisories~~ — **closed 2026-12-24**: taken rather than accepted. vite 8.4.6, vitest 4.1.12, coverage-v8 4.1.12, jsdom 29.1.1, `@vitejs/plugin-react` 6.4.0, react-router-dom 7.18.8 and `@playwright/test` 1.66.1. Rolldown rejects the old `manualChunks` object, so the vendor chunks moved to `output.codeSplitting.groups`. `npm audit --audit-level=high` and `trivy fs` are both clean; two **low** ESLint advisories remain and are recorded in [SECURITY.md](SECURITY.md). | Done |
 | G14 | No secret-manager integration | Secrets come from the environment |
 | G15 | API image is 2.44 GB | Honest floor given CPU torch (~900 MB) + 2 baked models |
-| G16 | antd bundle is 1.1 MB raw / 350 kB gzipped | Vendor chunk, cached across deploys; could be trimmed with per-component imports |
+| G16 | antd bundle is 1,003 kB raw / 310 kB gzipped | Vendor chunk, cached across deploys; could be trimmed with per-component imports |
 | ~~G17~~ | ~~No answer feedback loop~~ — **closed 2026-12-23**: `rag_eval.answer_feedback` (migration 0003), four endpoints, a verdict control on the Ask screen and a reviewer queue. Three verdicts, not two: *wrong* is a grounding defect, *incomplete* is almost always a retrieval one, and collapsing them would discard the part that says where to look. Promotion into the golden set is manual — an unreviewed label still resolves and still scores | closed |
 | ~~G18~~ | ~~No streaming answers~~ — **closed 2026-12-23**: `POST /ask/stream` as SSE. Stages and the retrieved passages are streamed always; the draft answer only when `STREAM_ANSWER_TOKENS=true`, which is **off by default** because nothing in an answer is validated until it is complete — citations are unresolved and monetary figures unchecked, and the unverified part is exactly the part a compliance reader acts on | closed |
 | ~~G19~~ | ~~No document upload in the UI~~ — **closed 2026-12-22**: `POST /corpus/upload` with filename reduction, an extension allow-list, content sniffing (a `.pdf` must start `%PDF-`), a byte ceiling counted while reading rather than trusted from the client, containment re-checked after the path join, and no overwrite. 22 tests | closed |
@@ -3302,10 +3322,10 @@ metric rest on whatever readers felt about an answer.
 
 ## 9.8 Every defect found during the build
 
-**বাংলা।** বাগগুলো এখানে লেখা আছে কারণ এগুলো ধরা পড়াই প্রমাণ যে যাচাইটা সত্যিকারের ছিল। **ছাব্বিশটার মধ্যে আঠারোটা ছিল নীরব** — কোনো exception নেই, log নেই, শুধু ভুল ফল। শেষ এগারোটা ধরা পড়েছে gap-closure পর্বে, বেশিরভাগই ওই পর্বে যোগ হওয়া end-to-end ও accessibility suite দিয়ে।
+**বাংলা।** বাগগুলো এখানে লেখা আছে কারণ এগুলো ধরা পড়াই প্রমাণ যে যাচাইটা সত্যিকারের ছিল। **আটাশটার মধ্যে আঠারোটা ছিল নীরব** — কোনো exception নেই, log নেই, শুধু ভুল ফল। শেষ এগারোটা ধরা পড়েছে gap-closure পর্বে, বেশিরভাগই ওই পর্বে যোগ হওয়া end-to-end ও accessibility suite দিয়ে।
 
 Listed because finding them is the evidence that the verification was real.
-**Eighteen of the twenty-six were silent** — no exception, no log line,
+**Eighteen of the twenty-eight were silent** — no exception, no log line,
 just a wrong result. The last eleven were found during the gap-closure phase,
 most of them by the end-to-end and accessibility suites that phase added,
 and are listed with the rest rather than quietly fixed.
@@ -3361,8 +3381,10 @@ and are listed with the rest rather than quietly fixed.
 | 24 | **The end-to-end CI job set a CORS variable that nothing reads.** `CORS_ORIGINS` instead of `CORS_ALLOW_ORIGINS`, so the browser's requests to the API would have been refused in every run of that job. | The same mistake cost an hour locally: fourteen specs failed at sign-in with no CORS error visible in the Playwright output, because a blocked preflight looks exactly like a server that is not there. → corrected, with both `localhost` and `127.0.0.1` listed, and `make check-env` extended coverage is the longer-term answer. |
 | 25 | **The end-to-end CI job served the page from one host name and the API from another**, `localhost:4173` against `127.0.0.1:8000`. The refresh token is an httpOnly `SameSite=Lax` cookie, so the browser treated every refresh as cross-site and dropped it: sign-in succeeded, and the first navigation afterwards landed back on the login screen. | Twelve of the fourteen specs then waited 180 seconds each for a control that was never going to render — a 26-minute job whose output said "timeout", not "your session was lost". Nothing in the API log showed a problem, because the request carrying the cookie was never sent. → one host name on both sides (`127.0.0.1`, which is also unambiguous where `localhost` resolves to `::1` first). Reproduced locally: 12 failures in 26 minutes before, **13 passed and 1 skipped in 19 s** after. |
 | 26 | **The built-in brand colour was not the validated brand colour.** `environment.js` defaulted `VITE_BRAND_PRIMARY` to the chart teal `#0D9488` (3.74:1 on white) while the shipped `.env.example` carried the validated `#0F766E` (5.47:1). `.env` is not committed, so every build that is not the author's own — CI, and any fresh clone — rendered an interface that fails WCAG 2.1 AA on normal text. | The accessibility specs caught it, but only in CI: locally they read the developer's `.env` and passed, so the first red run looked like a CI quirk rather than a real defect. Five specs failed with `color-contrast (serious)` on every screen, including the login page, which has no metrics on it at all — the tell that the cause was global, not per-page. → the defaults now equal the documented values, and [`environment.test.js`](frontend/src/shared/config/environment.test.js) compares **every** `read()` default against `.env.example` and holds the brand colours to 4.5:1, so the two cannot drift again. Verified by building with no `.env` at all: 5 specs fail with the old default, **13 passed and 1 skipped** with the new one. |
+| 27 | **The API Dockerfile copied a directory that git cannot store.** `COPY --chown=root:root scripts/ scripts/` pointed at `backend/scripts/`, left empty by a refactor that moved those scripts to the repository root. An empty directory is not a commit, so the path existed on the author's disk and nowhere else. | The image therefore built locally and failed in **every** CI run with `failed to compute cache key: "/scripts": not found`, 20 seconds in — a message about cache keys for what is a missing file, which is why two earlier passes misread it as a cache-backend problem. → the dead `COPY` removed, and [`scripts/check_build_context.py`](scripts/check_build_context.py) now resolves every Dockerfile `COPY` source against `git ls-files` in `make verify` and in CI, so the gate fails on the machine that caused it. Verified by building both images with `--no-cache` from a tree containing only what the commit will hold: **2.47 GB** and **101 MB**. |
+| 28 | **A CI action was pinned to a tag that does not exist.** `aquasecurity/trivy-action@0.28.0` — the published tags carry a `v`. | GitHub fails the job at *Set up job*, before a single step runs, so the three scanners that were correctly configured never executed and the job's red cross said nothing about the code. A step that never runs is indistinguishable from a step that passes, if nobody opens the log. → pinned to `v0.36.0`, and every `uses:` reference in the workflow was resolved against the GitHub API to confirm it exists. Trivy then found a real HIGH advisory in `react-router` 6.30.6, which is what the scanner was added for. |
 
-**এই তালিকাটাই প্রমাণ যে যাচাইটা আসল ছিল।** ছাব্বিশটার মধ্যে আঠারোটা bug কোনো
+**এই তালিকাটাই প্রমাণ যে যাচাইটা আসল ছিল।** আটাশটার মধ্যে আঠারোটা bug কোনো
 error দেখায়নি — শুধু ভুল ফল দিয়েছে। এগুলো লুকানো হয়নি, README আর এই
 ফাইলে লেখা আছে।
 
@@ -3492,7 +3514,7 @@ scaling.
 | Tests | **592** — 442 backend unit (no DB/model/network, ~8 s) · 48 API integration · 88 frontend · 14 Playwright specs across 3 files — end-to-end and an axe accessibility audit — run against a live stack |
 | Config | 199 backend + 59 frontend variables in 22 sections, CI-verified consistent |
 | Docs | 8 ADRs · 5 guides · 7 standards documents · bilingual throughout · every relative link CI-checked |
-| Ops | 69 Makefile targets · 1 CLI with 15 commands (12 + 3 groups) · 7 CI jobs · 2 Docker images · a Prometheus `/metrics` endpoint with a provisioned Grafana dashboard · `make up` brings the whole stack up by itself |
+| Ops | 70 Makefile targets · 1 CLI with 15 commands (12 + 3 groups) · 7 CI jobs · 2 Docker images · a Prometheus `/metrics` endpoint with a provisioned Grafana dashboard · `make up` brings the whole stack up by itself |
 | Data | 18 synthetic watermarked documents → 388 chunks · 155 hand-labelled questions |
 
 #### Measured results
@@ -3564,7 +3586,7 @@ because the follow-up is where an unprepared answer falls over.
 | *"If the corpus is saturated, why not make it harder and claim a win?"* | That is exactly what was done — the corpus was rebuilt so answers depend on which circular and which date is meant, and the baseline fell from 0.948 to 0.682 at Recall@1. The result is still mostly null, and it is still published. |
 | *"Why should a bank care about a project with no real data?"* | It should not deploy it. It can read it as evidence that the author will tell them when a number does not support a decision, which is the rarer skill. |
 | *"Is the bilingual documentation not just padding?"* | It is a requirement of the environment this was written for, where the reader may be more comfortable in Bengali. Both languages carry the same technical content; terms stay in English in both so a reader can search the code. |
-| *"You found 26 bugs. Does that not suggest carelessness?"* | Eighteen of the twenty-six were silent — they passed tests, returned 200s, or looked right on screen. A list with no embarrassing entries means the author stopped looking, not that there was nothing to find. |
+| *"You found 28 bugs. Does that not suggest carelessness?"* | Eighteen of the twenty-eight were silent — they passed tests, returned 200s, or looked right on screen. A list with no embarrassing entries means the author stopped looking, not that there was nothing to find. |
 | *"What in this project are you least proud of?"* | That the single most valuable improvement — a second labeller — is also the cheapest, and it is still not done. Everything measured rests on one person's judgement. |
 
 ## 10.4 Where it scales, component by component
@@ -3712,7 +3734,7 @@ because the follow-up is where an unprepared answer falls over.
 > | # | The guide said | What was built | Why | ADR |
 > |---|---|---|---|---|
 > | 1 | ChromaDB for vectors | **Postgres 16 + pgvector** as the single system of record, with all three adapters (pgvector · memory · chroma) behind one Protocol | A multi-user audited financial app needs one transaction boundary, one backup, and an index replicas can share. A `.chroma` directory on one container's disk gives none of those. | [0001](docs/adr/0001-postgres-pgvector-as-system-of-record.md) |
-> | 2 | A FastAPI service only | **Full stack** — React 18 + Ant Design frontend in its own directory, 41 API endpoints, a 69-target Makefile, one CLI | The Retrieval Lab screen is the clearest demonstration in the project, and it cannot exist in a terminal. | — |
+> | 2 | A FastAPI service only | **Full stack** — React 18 + Ant Design frontend in its own directory, 41 API endpoints, a 70-target Makefile, one CLI | The Retrieval Lab screen is the clearest demonstration in the project, and it cannot exist in a terminal. | — |
 > | 3 | `src/compliance_rag/` flat | **`backend/` and `frontend/`** as separate deployables, with the backend a **domain-oriented** `src/` package (`auth/ rag/ harness/ audit/ …`) over shared `llm/ guardrails/ providers/ common/` layers | A flat module list stops scaling at about fifteen files. Technical layers scaled but scattered each feature across six directories; grouping by domain keeps a feature's code in one place, and the dependency rule (a domain may import the shared layers, never a sibling's internals) keeps the graph acyclic. | [0008](docs/adr/0008-canonical-backend-structure.md) |
 > | 4 | 4 LLM providers via `LLM_PROVIDER` | **5 providers** (+ an offline `echo` stub), free/paid **tier** resolution, an independent **judge**, optional fallback, and a **cost guard** | "Switch provider with one variable" needs the tier, the key validation and the spend ceiling to be real, or it is a slogan. | [0005](docs/adr/0005-separate-judge-model.md) |
 > | 5 | One model for generation and judging | **A separate judge model** (`qwen2.5:14b` judging `llama3.1:8b`), with `judge_is_independent` surfaced everywhere the score appears | A model grading its own output prefers its own phrasing. This is LLM-as-judge's biggest credibility problem and the guide did not address it. | [0005](docs/adr/0005-separate-judge-model.md) |
@@ -6864,7 +6886,7 @@ what was built is part of this assessment.
 | Ablation table of `_ _ _` | **Eight configurations with measured values, p-values, Cohen's *d* and a minimum detectable effect** | The numbers arrived |
 | "Add your deploy URL" | Deployment documented local → Docker → Fly.io, with the pre-deployment checklist the settings validator **enforces** | [docs/deployment.md](docs/deployment.md) |
 | ChromaDB for vectors | **Postgres 16 + pgvector**, with all three adapters behind one Protocol | [ADR 0001](docs/adr/0001-postgres-pgvector-as-system-of-record.md) |
-| A FastAPI service | **Full stack** — React 18 + Ant Design, 42 endpoints, 69-target Makefile, one CLI | The Retrieval Lab cannot exist in a terminal |
+| A FastAPI service | **Full stack** — React 18 + Ant Design, 42 endpoints, 70-target Makefile, one CLI | The Retrieval Lab cannot exist in a terminal |
 | Point-estimate metrics | **Bootstrap CIs, paired permutation tests, minimum detectable effect, saturation check** | [ADR 0006](docs/adr/0006-statistical-significance-in-the-harness.md) |
 | One model judging its own output | **A separate judge model**, with `judge_is_independent` surfaced everywhere the score appears | [ADR 0005](docs/adr/0005-separate-judge-model.md) |
 | "Corpus consists of publicly published regulatory documents" | **18 synthetic watermarked documents** that ship with the repo, plus tooling for real ones | [ADR 0007](docs/adr/0007-synthetic-corpus.md) — published metrics must be reproducible by anyone cloning it |
