@@ -16,6 +16,7 @@ import {
   CheckCircleOutlined,
   CloudDownloadOutlined,
   CloudUploadOutlined,
+  DeleteOutlined,
   EditOutlined,
   PlusOutlined,
   WarningOutlined,
@@ -26,6 +27,7 @@ import {
   Card,
   Col,
   Modal,
+  Popconfirm,
   Row,
   Select,
   Space,
@@ -45,6 +47,7 @@ import RoleGuard from "@/components/RoleGuard/RoleGuard";
 import GoldenQuestionForm from "@/features/golden-set/components/GoldenQuestionForm";
 import {
   useCreateGoldenQuestion,
+  useDeleteGoldenQuestion,
   useGoldenQuestions,
   useSyncGolden,
   useUpdateGoldenQuestion,
@@ -68,6 +71,7 @@ export function GoldenSetPage() {
   const { data: summary } = useGoldenSummary();
   const createMutation = useCreateGoldenQuestion();
   const updateMutation = useUpdateGoldenQuestion();
+  const deleteMutation = useDeleteGoldenQuestion();
   const syncMutation = useSyncGolden();
 
   const validation = questionsQuery.data?.validation;
@@ -92,6 +96,26 @@ export function GoldenSetPage() {
         setEditing(null);
       },
       onError: (error) => message.error(error?.message ?? "Save failed."),
+    });
+  };
+
+  /**
+   * Delete one label.
+   *
+   * Behind a confirmation, and the confirmation names the consequence
+   * rather than asking "are you sure": removing a label changes the
+   * denominator of every metric this project reports, and the row cannot
+   * be reconstructed from the index — only re-labelled by a person.
+   *
+   * নিশ্চিত করার আগে পরিণতিটা বলা হয়: label মুছলে প্রকাশিত প্রতিটা
+   * সংখ্যার হর বদলে যায়, আর সারিটা index থেকে ফিরিয়ে আনা যায় না।
+   *
+   * @param {string} qid
+   */
+  const handleDelete = (qid) => {
+    deleteMutation.mutate(qid, {
+      onSuccess: () => message.success(`Deleted ${qid}`),
+      onError: (error) => message.error(error?.message ?? "Delete failed."),
     });
   };
 
@@ -200,20 +224,42 @@ export function GoldenSetPage() {
     {
       title: "",
       key: "actions",
-      width: 52,
+      width: 92,
       fixed: "right",
       render: (_value, record) => (
         <RoleGuard minimumRole="reviewer">
-          <Button
-            type="text"
-            size="small"
-            icon={<EditOutlined />}
-            aria-label={`Edit ${record.qid}`}
-            onClick={() => {
-              setEditing(record);
-              setIsFormOpen(true);
-            }}
-          />
+          <Space size={0}>
+            <Button
+              type="text"
+              size="small"
+              icon={<EditOutlined />}
+              aria-label={`Edit ${record.qid}`}
+              onClick={() => {
+                setEditing(record);
+                setIsFormOpen(true);
+              }}
+            />
+            <Popconfirm
+              title={`Delete ${record.qid}?`}
+              description="Every reported metric is computed over this set, so removing a label changes the numbers. It cannot be undone."
+              okText="Delete"
+              okButtonProps={{ danger: true }}
+              cancelText="Keep"
+              onConfirm={() => handleDelete(record.qid)}
+            >
+              <Button
+                type="text"
+                size="small"
+                danger
+                icon={<DeleteOutlined />}
+                aria-label={`Delete ${record.qid}`}
+                loading={
+                  deleteMutation.isPending &&
+                  deleteMutation.variables === record.qid
+                }
+              />
+            </Popconfirm>
+          </Space>
         </RoleGuard>
       ),
     },
