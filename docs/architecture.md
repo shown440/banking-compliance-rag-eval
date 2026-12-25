@@ -219,7 +219,7 @@ not been tested as an abstraction.
 | Reuse detected | The whole token family is revoked — the correct response to a leaked credential |
 | Account enumeration | Uniform message **and** uniform timing (a decoy hash is verified on an unknown email) |
 | Lockout | Per email and per IP, with a more generous IP limit for shared NAT |
-| Authorisation | Ordered roles, enforced server-side; the frontend guard is UX only |
+| Authorisation | Ordered roles, enforced server-side; the frontend guard is UX only — the sidebar hides what a role cannot use and the router shows an explanation when the path is typed anyway, both from `frontend/src/config/navigation.jsx` |
 | Rate limiting | Redis sliding window (sorted set + Lua, so trim-count-write is atomic), shared across replicas; degrades to a per-process window on any Redis error and reports which backend is live on `/health` |
 | Uploads | Extension allow-list, content sniffed against the extension, byte ceiling counted while reading, containment re-checked after the path join, no overwrite, nothing written until every check passes |
 | Audit | Append-only, hash-chained, content **and** linkage verified. Appends take a transaction advisory lock before reading the chain head, and `previous_hash` is `UNIQUE`, so concurrent writers cannot fork the trail |

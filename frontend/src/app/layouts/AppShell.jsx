@@ -11,22 +11,13 @@
  * লেখা। তাই মেনুতে যা দেখা যায় আর যা আসলে খোলা যায় — দুটো আলাদা হতে পারে না।
  */
 import {
-  AuditOutlined,
-  BarChartOutlined,
-  CommentOutlined,
-  DatabaseOutlined,
-  ExperimentOutlined,
   GithubOutlined,
   LinkedinOutlined,
   LogoutOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
-  MessageOutlined,
   MoonOutlined,
-  SettingOutlined,
   SunOutlined,
-  TagsOutlined,
-  ThunderboltOutlined,
 } from "@ant-design/icons";
 import {
   Avatar,
@@ -46,102 +37,11 @@ import { useAuth } from "@/app/providers/AuthProvider";
 import { useTheme } from "@/app/providers/ThemeProvider";
 import ErrorBoundary from "@/components/ErrorBoundary/ErrorBoundary";
 import { roleAtLeast } from "@/utils/roles";
-import { PATHS } from "@/config/application-paths";
+import { NAV_ITEMS } from "@/config/navigation";
 import { env } from "@/shared/config/environment";
 
 const { Header, Sider, Content, Footer } = Layout;
 const { Text } = Typography;
-
-/**
- * Navigation, with each item's access requirement attached.
- *
- * @type {Array<{key: string, path: string, label: string, icon: React.ReactNode, minimumRole: string, enabled: boolean}>}
- */
-const NAV_ITEMS = [
-  {
-    key: "dashboard",
-    path: PATHS.dashboard,
-    label: "Overview",
-    icon: <BarChartOutlined />,
-    minimumRole: "viewer",
-    enabled: true,
-  },
-  {
-    key: "ask",
-    path: PATHS.ask,
-    label: "Ask",
-    icon: <MessageOutlined />,
-    minimumRole: "viewer",
-    enabled: true,
-  },
-  {
-    key: "retrieval-lab",
-    path: PATHS.retrievalLab,
-    label: "Retrieval Lab",
-    icon: <ThunderboltOutlined />,
-    minimumRole: "viewer",
-    enabled: env.features.retrievalLab,
-  },
-  {
-    key: "corpus",
-    path: PATHS.corpus,
-    label: "Corpus",
-    icon: <DatabaseOutlined />,
-    minimumRole: "viewer",
-    enabled: env.features.corpusManager,
-  },
-  {
-    key: "golden-set",
-    path: PATHS.goldenSet,
-    label: "Golden Set",
-    icon: <TagsOutlined />,
-    minimumRole: "viewer",
-    enabled: env.features.goldenEditor,
-  },
-  {
-    key: "feedback",
-    path: PATHS.feedback,
-    label: "Answer Feedback",
-    icon: <CommentOutlined />,
-    // Reviewer, not viewer: the queue is a list of the questions the
-    // system gets wrong, and promoting from it changes the dataset every
-    // published number rests on.
-    minimumRole: "reviewer",
-    enabled: env.features.feedbackQueue,
-  },
-  {
-    key: "evaluation",
-    path: PATHS.evaluation,
-    label: "Evaluation",
-    icon: <ExperimentOutlined />,
-    minimumRole: "viewer",
-    enabled: env.features.evaluation,
-  },
-  {
-    key: "ablation",
-    path: PATHS.ablation,
-    label: "Ablation",
-    icon: <BarChartOutlined />,
-    minimumRole: "viewer",
-    enabled: env.features.ablation,
-  },
-  {
-    key: "audit",
-    path: PATHS.audit,
-    label: "Audit Trail",
-    icon: <AuditOutlined />,
-    minimumRole: "admin",
-    enabled: env.features.auditExplorer,
-  },
-  {
-    key: "settings",
-    path: PATHS.settings,
-    label: "Configuration",
-    icon: <SettingOutlined />,
-    minimumRole: "viewer",
-    enabled: true,
-  },
-];
 
 export function AppShell() {
   const [collapsed, setCollapsed] = useState(false);

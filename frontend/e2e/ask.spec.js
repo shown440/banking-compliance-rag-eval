@@ -139,6 +139,25 @@ test.describe("Authorisation", () => {
     ).toHaveCount(0);
   });
 
+  test("a viewer who types the path is told why, not shown a blank panel", async ({
+    page,
+  }) => {
+    /**
+     * Hiding the menu entry does not stop anyone typing the URL. The API
+     * refuses the request either way, so this is about what the person
+     * sees when it does: before the router read the same role table the
+     * sidebar reads, the screen rendered, its first query came back 403,
+     * and the panel stayed empty with the reason only in the console.
+     *
+     * মেনু লুকালেই কেউ URL লিখতে পারবে না — তা নয়। API দুই ক্ষেত্রেই
+     * মানা করে; এখানে দেখা হচ্ছে মানুষটা তখন কী দেখে।
+     */
+    await signIn(page, ACCOUNTS.viewer);
+    await page.goto("/feedback");
+    await expect(page.getByText(/Not available for your role/i)).toBeVisible();
+    await expect(page.getByText(/needs the "reviewer" role/i)).toBeVisible();
+  });
+
   test("a reviewer reaches the review queue", async ({ page }) => {
     await signIn(page, ACCOUNTS.reviewer);
     await page.getByRole("menuitem", { name: /Answer Feedback/i }).click();

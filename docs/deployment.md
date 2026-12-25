@@ -187,6 +187,33 @@ construction — a different API URL is a different image. That is the
 honest consequence of shipping a static bundle, and why the values live in
 `frontend/.env` and pass through compose as `--build-arg`.
 
+**The served CSP follows `VITE_API_BASE_URL` automatically.** The nginx in
+the web image sends a `Content-Security-Policy` whose `connect-src` names
+the API origin, and the browser blocks every call to any other origin. The
+origin is substituted during the image build by
+[`frontend/scripts/resolve_api_origin.mjs`](../frontend/scripts/resolve_api_origin.mjs)
+from the same build argument the bundle is compiled with, so there is
+nothing to keep in step by hand. Check it on a built image with:
+
+```bash
+curl -sI http://localhost:5173/ | grep -i content-security-policy
+```
+
+This used to be a literal `http://localhost:8000` with a comment asking the
+operator to remember. An image built for any other address then served a
+working login form that never responded, because the CSP blocked its own
+API and said so only in the browser console — defect 31 in the engineering
+guide's register.
+
+**No `VITE_*` default lives in the Dockerfile.** Every build argument is
+declared empty, and the defaults come from
+`frontend/src/shared/config/environment.js`, which `.env.example` mirrors.
+Overriding one is still just `--build-arg`. The reason for the rule is
+defect 30: a second copy of the brand colour in the Dockerfile kept its
+old value after the colour was corrected elsewhere, and every container —
+but neither a laptop build nor CI — served a palette that fails WCAG 2.1
+AA contrast.
+
 | Requirement | Value |
 |---|---|
 | API memory | 1 GB with reranking, 512 MB without |
