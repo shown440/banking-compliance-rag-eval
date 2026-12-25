@@ -228,8 +228,9 @@ frontend/src/
 ├── main.jsx                  entry: validate env → paint brand tokens → mount
 ├── app/
 │   ├── providers/            ErrorBoundary → Query → Theme → Auth → Router
-│   ├── layouts/AppShell.jsx  sidebar built from ONE list carrying role + flag
-│   └── routes/AppRoutes.jsx  every screen lazily loaded
+│   ├── layouts/AppShell.jsx  renders the sidebar from config/navigation.jsx
+│   └── routes/AppRoutes.jsx  every screen lazily loaded, each behind the
+│                             role its navigation entry declares
 ├── lib/
 │   ├── api-client.js         the ONLY place a token is touched
 │   └── query-client.js       retry policy: never retry a 4xx
@@ -248,7 +249,9 @@ frontend/src/
 | File | Rule it enforces |
 |---|---|
 | [lib/api-client.js](../frontend/src/lib/api-client.js) | The access token lives in a module variable, **never `localStorage`**. One refresh serves every concurrent 401 — firing N refreshes would present an already-rotated token and trip the backend's reuse detector, logging the user out for being logged in. |
-| [shared/config/environment.js](../frontend/src/shared/config/environment.js) | The only reader of `import.meta.env`. Validated at startup, so a misconfigured frontend fails visibly instead of rendering a page that cannot reach its API. |
+| [shared/config/environment.js](../frontend/src/shared/config/environment.js) | The only reader of `import.meta.env`, and the only place a default lives — the Dockerfile declares its build arguments empty so it cannot hold a second copy. Validated at startup, so a misconfigured frontend fails visibly instead of rendering a page that cannot reach its API. |
+| [config/navigation.jsx](../frontend/src/config/navigation.jsx) | One list of screens with each one's label, icon, feature flag and **minimum role**. The sidebar renders it and the router guards with it, so a menu entry and the route behind it cannot disagree. |
+| [scripts/resolve_api_origin.mjs](../frontend/scripts/resolve_api_origin.mjs) | Prints the origin the served CSP must allow, taken from `VITE_API_BASE_URL` or, failing that, from `environment.js`'s own default. Run during the image build; the build fails if the substitution does not land. |
 | [shared/charts/chart-tokens.js](../frontend/src/shared/charts/chart-tokens.js) | The categorical palette was **validated, not chosen by eye**. The brand indigo was rejected: tritan ΔE 6.3 against the teal. Violet scores 17.0. |
 | [features/ask/services/ask-services.js](../frontend/src/features/ask/services/ask-services.js) | A streamed draft is accumulated in `draft` and never in `answer`, and the `answer` event clears it. No component can render unvalidated text believing it is the result. |
 
@@ -268,7 +271,9 @@ frontend/src/
 | Add an LLM provider | [providers/llm/](../backend/src/providers/llm/) + one line in [providers/llm/__init__.py](../backend/src/providers/llm/__init__.py) | ~30 lines; retries and usage are inherited |
 | Swap the vector database | New class in [providers/vector_store/](../backend/src/providers/vector_store/) + one line in its `__init__.py` | Satisfy the `VectorStore` Protocol |
 | Add an API endpoint | [api/v1/](../backend/src/api/v1/) + a DTO in [rag/schemas.py](../backend/src/rag/schemas.py) | Keep the handler thin |
-| Add a screen | `frontend/src/features/<kebab-case>/` | Register in [AppRoutes.jsx](../frontend/src/app/routes/AppRoutes.jsx) and the nav list in [AppShell.jsx](../frontend/src/app/layouts/AppShell.jsx) |
+| Add a screen | `frontend/src/features/<kebab-case>/` | Register in [AppRoutes.jsx](../frontend/src/app/routes/AppRoutes.jsx) and in [config/navigation.jsx](../frontend/src/config/navigation.jsx), which carries the label, flag and minimum role both the menu and the router read |
+| Restrict a screen to a role | [config/navigation.jsx](../frontend/src/config/navigation.jsx) | Change `minimumRole` — the sidebar hides it and the router shows the 403 explanation. The API enforces it independently; the UI only avoids blank panels |
+| Change the API address an image talks to | `--build-arg VITE_API_BASE_URL=…` | Nothing else: the bundle and the served CSP both take it from there |
 | Add a golden question | UI → Golden Set, or [data/golden/questions.jsonl](../data/golden/questions.jsonl) | `clauselens golden validate` |
 | Use real documents | Drop files in `data/corpus/` | `clauselens ingest --reset && clauselens golden validate` |
 | Run the embedder/reranker on the Mac GPU or a CUDA card | `backend/.env` §21 — `TORCH_DEVICE=mps` \| `cuda` | Restart, then `make device-info` to confirm the **Actually on** column |

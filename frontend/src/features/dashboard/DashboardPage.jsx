@@ -267,7 +267,30 @@ export function DashboardPage() {
           <Paragraph className="!mb-0 mt-3 text-xs text-slate">
             Reported with the configuration fingerprint that produced it. A
             metric without its conditions is not a result.{" "}
-            <Link to={PATHS.evaluation} className="text-brand">
+            {/*
+              Underlined at rest, not only on hover: this link sits inside
+              a sentence, and colour alone is not a distinction a reader
+              with low colour vision can use (WCAG 1.4.1). The standalone
+              links elsewhere use `hover:underline`, which is fine for
+              them — axe only flags a link inside a text block.
+
+              এই লিংকটা বাক্যের ভেতরে, তাই শুধু রঙে আলাদা করা চলে না
+              (WCAG 1.4.1) — hover নয়, শুরু থেকেই underline থাকে।
+            */}
+            <Link
+              to={PATHS.evaluation}
+              className="text-brand"
+              // Inline, not a Tailwind `underline` utility: Ant Design
+              // injects its `a { text-decoration: none }` reset at
+              // runtime, so it lands after the utility sheet and wins.
+              // The alternative is the global `linkDecoration` token,
+              // which would underline every link in the product to fix
+              // one sentence.
+              //
+              // Tailwind-এর utility নয়, inline: antd তার reset runtime-এ
+              // বসায়, তাই সেটা পরে এসে জিতে যায়।
+              style={{ textDecoration: "underline", textUnderlineOffset: 2 }}
+            >
               Full report and run history
             </Link>
             .
@@ -282,7 +305,12 @@ export function DashboardPage() {
           description={
             <span>
               The retrieval-only evaluation is free and takes seconds.{" "}
-              <Link to={PATHS.evaluation} className="text-brand">
+              {/* Also in a sentence, so underlined for the same reason. */}
+              <Link
+                to={PATHS.evaluation}
+                className="text-brand"
+                style={{ textDecoration: "underline", textUnderlineOffset: 2 }}
+              >
                 Run it
               </Link>{" "}
               to see what this system actually achieves.

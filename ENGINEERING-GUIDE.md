@@ -59,7 +59,7 @@ that was engineered. A system that cannot say how good it is, is a demo.
 |---|---|---|---|
 | 1 | **Recall@5 = 0.930**, 95% CI [0.885, 0.970] | On 155 labelled questions, a relevant passage is in the top five for 93% of them<br>**বাংলা:** ১৫৫টা লেবেল করা প্রশ্নের ৯৩%-এ সঠিক passage প্রথম পাঁচটার মধ্যে থাকে | `make eval` → [§8.1](#81-retrieval-quality-on-the-shipped-corpus) |
 | 2 | **MDE ≈ ±0.019** on the first corpus | The smallest retrieval difference that question set could have detected — every observed difference was smaller, which is why the study reported "not measurable" instead of "equivalent"<br>**বাংলা:** ওই প্রশ্নসেট দিয়ে সবচেয়ে ছোট যে পার্থক্য ধরা যেত; পাওয়া প্রতিটা পার্থক্য তার চেয়েও ছোট — তাই ফল "সমান" নয়, "মাপা যায়নি" | `make ablation` → [§8.4](#84-the-ablation-study-eight-configurations-and-a-null-result-worth-more-than-a-win) |
-| 3 | **594 automated tests**, all passing | 442 backend unit · 50 API integration · 88 frontend unit · 14 Playwright end-to-end<br>**বাংলা:** ৫৯৪টা স্বয়ংক্রিয় টেস্ট, সবগুলো পাস | `make test-all` → [§9.3](#93-verification-evidence--every-number-and-the-command-behind-it) |
+| 3 | **601 automated tests**, all passing | 442 backend unit · 50 API integration · 94 frontend unit · 15 Playwright end-to-end<br>**বাংলা:** ৬০১টা স্বয়ংক্রিয় টেস্ট, সবগুলো পাস | `make test-all` → [§9.3](#93-verification-evidence--every-number-and-the-command-behind-it) |
 | 4 | **0 contrast failures** across ten screens | Every screen audits clean under WCAG 2.1 A/AA with axe-core, in light and dark mode<br>**বাংলা:** দশটা স্ক্রিনই WCAG 2.1 A/AA-তে পরিষ্কার — আলো ও অন্ধকার দুই মোডেই | `npm run test:e2e` → [§7.11](#711-the-frontend) |
 | 5 | **199/199 backend and 59/59 frontend settings documented** | Every environment variable the code reads exists in `.env.example`, enforced in CI<br>**বাংলা:** কোড যত environment variable পড়ে, প্রতিটাই `.env.example`-এ আছে — CI নিজে যাচাই করে | `make check-env` → [§9.3](#93-verification-evidence--every-number-and-the-command-behind-it) |
 
@@ -1367,6 +1367,25 @@ anything useful, whether a screen-reader user can complete a task. No
 manual audit and no assistive-technology testing has been done
 ([§9.9](#99-what-could-not-be-verified)).
 
+**And two things it did not catch, which say what an audit is worth.** The
+job builds the frontend with Vite, while a reviewer runs the **container**
+— and the container's brand colour came from a stale copy in the
+Dockerfile, so CI was green over a login page with five contrast failures
+(defect 30). The job also audits a freshly seeded stack, where the Overview
+has no evaluation run and therefore does not render the link that was
+distinguishable only by colour (defect 32). Both were found by running the
+same suite against the compose stack with real data in it. The lesson is
+not that axe-core is weak: it reported both the moment it was pointed at
+the artefact people actually use, in the state they actually see.
+
+**বাংলা।** দুটো জিনিস এই পরীক্ষা ধরতে পারেনি, আর সেটাই বলে দেয় একটা audit
+কতটা কাজের। CI Vite দিয়ে build করে, কিন্তু reviewer চালান **container** —
+container-এর brand রং Dockerfile-এর পুরোনো কপি থেকে আসছিল, তাই পাঁচটা
+contrast লঙ্ঘন নিয়েও CI সবুজ ছিল (ত্রুটি ৩০)। আর CI যে stack পরীক্ষা করে
+তাতে কোনো evaluation run থাকে না, তাই যে লিংকটা শুধু রঙে আলাদা ছিল সেটা
+render-ই হতো না (ত্রুটি ৩২)। দুটোই ধরা পড়েছে যখন একই suite আসল image আর
+আসল ডেটার উপর চালানো হয়েছে।
+
 ---
 
 # 6. Roles and permissions
@@ -1412,6 +1431,27 @@ prevent.
 | Read the audit trail and verify the chain | — | — | — | ✅ | `GET /audit/events` · `/audit/actions` · `/audit/verify` |
 | Run an ablation study | — | — | — | ✅ | `POST /ablation/run` |
 | List, create users and change roles | — | — | — | ✅ | `GET/POST /auth/users` · `PATCH /auth/users/{id}/role` |
+
+**Every capability above has a screen, with one exception: user
+management.** `GET/POST /auth/users` and `PATCH /auth/users/{id}/role` are
+implemented, tested and audited, and the frontend has the service hooks for
+them, but no screen calls those hooks — an administrator creates accounts
+and changes roles with the API or `clauselens users`, not in the browser.
+That was checked endpoint by endpoint, by walking all ten screens as each
+role and matching every service hook against the screens that call it; the
+same check found that a reviewer could not delete a golden label from the
+interface, which is defect 34 and is now fixed. Two further operations are
+deliberately not screens: `POST /ask` (the UI uses the streaming variant,
+which shows the retrieval stage while the model works) and
+`GET /api/v1/metrics`, which exists for Prometheus.
+
+**বাংলা।** উপরের প্রতিটা ক্ষমতার জন্য একটা স্ক্রিন আছে — শুধু একটা বাদে:
+ব্যবহারকারী ব্যবস্থাপনা। endpoint তিনটা তৈরি, পরীক্ষিত ও audit করা, এমনকি
+frontend-এ hook-ও আছে, কিন্তু কোনো স্ক্রিন সেগুলো ব্যবহার করে না — admin
+অ্যাকাউন্ট বানান API বা `clauselens users` দিয়ে, ব্রাউজারে নয়। এটা ধরা
+পড়েছে প্রতিটা role দিয়ে দশটা স্ক্রিন ঘুরে আর প্রতিটা service hook-এর
+বিপরীতে স্ক্রিন মিলিয়ে দেখে; সেই একই পরীক্ষায় বেরিয়েছিল যে reviewer
+interface থেকে golden label মুছতে পারতেন না (ত্রুটি ৩৪, এখন ঠিক করা)।
 
 ## 6.3 How it is enforced
 
@@ -2374,8 +2414,8 @@ build-and-test toolchain was taken to **vite 8.4.6, vitest 4.1.12, jsdom
 debt. Vite 8 bundles with Rolldown, which rejects the old `manualChunks`
 object, so the vendor-chunk configuration was rewritten as
 `output.codeSplitting.groups` — the same four chunks, verified in the
-build output. After every upgrade: 88 frontend tests, the linter, the
-production build and all 14 Playwright specs still pass.
+build output. After every upgrade: 94 frontend tests, the linter, the
+production build and all 15 Playwright specs still pass.
 
 **What is left.** `npm audit --audit-level=high` is clean, Trivy reports
 zero HIGH or CRITICAL findings, and bandit reports none. Two **low**
@@ -2751,7 +2791,7 @@ is the exact output, not a summary of it.
 | Settings documentation | `make check-env` | `199 documented variables, 199 settings fields` · `59 documented variables, 59 read by environment.js` |
 | Metric registry | `make eval-config-check` | `metrics.yaml and thresholds.yaml agree with the registry (11 metrics)` |
 | Documentation links | `python3 scripts/check_doc_links.py` | every relative link resolves |
-| Docker build context | `make check-build-context` | `10 Dockerfile COPY sources all exist in the repository` |
+| Docker build context | `make check-build-context` | `9 Dockerfile COPY sources all exist in the repository` — nine, not ten, since the CSP snippet now comes from the build stage rather than the context |
 | Everything above, in one command | `make verify` | `✓ All checks passed.` |
 
 **The skipped backend test** is a provider test that needs a live model; it
@@ -2880,13 +2920,13 @@ statistical power.**
 | Dimension | Rating | Note |
 |---|:--:|---|
 | Completeness against the request | **A** | Every item delivered; one choice flagged for your review |
-| Correctness of what was built | **A** | 594 tests; every bug found during the build is listed in §5 |
+| Correctness of what was built | **A** | 601 tests; every bug found during the build is listed in §5 |
 | Measurement rigour | **A+** | CIs, paired tests, minimum detectable effect, saturation detection |
 | Intellectual honesty | **A+** | Publishes a null result, lists its own bugs, states every limitation |
 | Code quality | **A** | Ruff + ESLint clean at zero warnings; layered; DRY verified in CI |
 | Documentation | **A** | 8 ADRs + 5 guides + 7 standards, bilingual, every claim with a command |
 | Security | **A−** | Strong throughout; one nginx header bug found and fixed late |
-| Test coverage breadth | **A−** | 71% backend (unit + integration); 88 frontend tests; 14 E2E and accessibility specs with a CI job |
+| Test coverage breadth | **A−** | 71% backend (unit + integration); 94 frontend tests; 15 E2E and accessibility specs with a CI job |
 | Production readiness | **B+** | Redis-backed rate limiting, a Prometheus `/metrics` endpoint, optional OTel tracing and a measured load test; still no job queue and no secret manager |
 | **Benchmark quality** | **C** | **The corpus is too easy. This is the real weakness.** |
 
@@ -2907,7 +2947,7 @@ statistical power.**
 | Full stack: frontend, backend, database, everything | ✅ | `frontend/` · `backend/` · Postgres 16 + pgvector, 13 tables, 4 schemas |
 | Frontend in a **separate folder**, backend separate, industry practice | ✅ | Two independent deployables, each with its own `.env`, Dockerfile and lint/test/build |
 | React frontend following your `frontend-skill.md` | ✅ | JSX + JSDoc (no TypeScript), antd 5, Tailwind, TanStack Query 5, feature-sliced, Prettier settings exactly as specified, scoped flat ESLint at **zero warnings** |
-| **Design → deployment**, every stage inside the project | ✅ | 8 ADRs → code → 594 tests → Docker → 7-job CI → [`docs/deployment.md`](docs/deployment.md) → `infra/fly/fly.toml` |
+| **Design → deployment**, every stage inside the project | ✅ | 8 ADRs → code → 601 tests → Docker → 7-job CI → [`docs/deployment.md`](docs/deployment.md) → `infra/fly/fly.toml` |
 | Most optimised DB "or related" | ✅ | Postgres + pgvector: dense vector **and** lexical `tsvector` in the same row, so hybrid retrieval is one query and the two indexes cannot drift. [ADR 0001](docs/adr/0001-postgres-pgvector-as-system-of-record.md) |
 | DRY | ✅ | One CLI shared by terminal/CI/Makefile · one `config.py` reading `os.environ` · one `environment.js` reading `import.meta.env` · one `Chunk.build_id()` · one metric implementation · DB credential written once |
 | Everything that belongs in `.env`, in `.env` | ✅ | **199 backend + 59 frontend** variables, **verified in CI** by [`scripts/check_env_docs.py`](scripts/check_env_docs.py) (187/187, 58/58) |
@@ -2941,7 +2981,7 @@ Nothing here has to be taken on trust.
 
 ```bash
 make up              # clone → a running, ingested, validated stack
-make test-all          # 594 tests
+make test-all          # 601 tests
 make verify            # format + lint + test + env-consistency + build
 make check-env         # 199/199 backend, 59/59 frontend
 make golden            # labels resolve against the live index
@@ -2956,7 +2996,7 @@ docker build ./backend && docker build ./frontend
 
 | Claim | Verified how | Result |
 |---|---|---|
-| 594 tests pass | `make test-all` | ✅ 442 + 50 + 88 + 14 |
+| 601 tests pass | `make test-all` | ✅ 442 + 50 + 94 + 15 |
 | Zero lint warnings, both halves | `make lint` | ✅ ruff clean, ESLint `--max-warnings 0` |
 | `.env` docs match the code | `make check-env` | ✅ 199/199, 59/59 |
 | Golden labels resolve | `make golden` | ✅ 0 missing of 155 |
@@ -3027,9 +3067,9 @@ that proves each one is given, so nothing here has to be taken on trust.
 
 **বাংলা।** মান — **৫৯৪টা টেস্ট পাস** (৪৪২ backend unit, ৫০ API integration, ৮৮ frontend, ১৪ Playwright), মেট্রিকের টেস্ট **হাতে কষা** মানের সাথে মেলানো (nDCG `1/log₂3`-এর সাথে নয় ঘর পর্যন্ত), `ruff` ও ESLint শূন্য সতর্কতায় পরিষ্কার, আর `.env.example`-এ **১৯৯/১৯৯ ও ৫৯/৫৯** মিল।
 
-- [x] **594 tests passing** — 442 backend unit (no DB, no model, no
-      network, ~8 s), 50 API integration, 88 frontend → `make test-all`,
-      plus 14 Playwright specs against a live stack —
+- [x] **601 tests passing** — 442 backend unit (no DB, no model, no
+      network, ~8 s), 50 API integration, 94 frontend → `make test-all`,
+      plus 15 Playwright specs against a live stack —
       end-to-end and an axe WCAG 2.1 A/AA audit (`make test-e2e`)
 - [x] Metric tests assert **hand-computed** values — nDCG against
       `1/log₂3` to nine significant figures
@@ -3079,11 +3119,11 @@ that proves each one is given, so nothing here has to be taken on trust.
 
 ```bash
 make up                       # from nothing to a running, ingested stack
-make test-all && make verify    # 594 tests, all gates
+make test-all && make verify    # 601 tests, all gates
 make eval-full                  # the answer-quality table in §3
 make ablation                   # 10 configurations, p-values and MDE
 make check-env                  # 199/199 backend, 59/59 frontend
-make test-e2e                   # 14 Playwright specs against the live stack
+make test-e2e                   # 15 Playwright specs against the live stack
 make audit                      # the hash chain
 docker build ./backend && docker build ./frontend
 ```
@@ -3107,12 +3147,12 @@ docker build ./backend && docker build ./frontend
 
 #### What will land
 
-**বাংলা।** যেগুলো কাজে লাগবে: harness নিজের দুর্বলতা নিজেই জানায় (প্রায় কেউ করে না, আর নকল করা সবচেয়ে কঠিন), আটাশটা বাগ প্রকাশ করা — যার উনিশটা নীরব, প্রতিটা দাবির পাশে কমান্ড, আটটা ADR-এ সিদ্ধান্তের দামও লেখা, আর চার্টের রং বেছে নেওয়া নয় — যাচাই করা।
+**বাংলা।** যেগুলো কাজে লাগবে: harness নিজের দুর্বলতা নিজেই জানায় (প্রায় কেউ করে না, আর নকল করা সবচেয়ে কঠিন), চৌত্রিশটা বাগ প্রকাশ করা — যার চব্বিশটা নীরব, প্রতিটা দাবির পাশে কমান্ড, আটটা ADR-এ সিদ্ধান্তের দামও লেখা, আর চার্টের রং বেছে নেওয়া নয় — যাচাই করা।
 
 1. **The harness reports its own lack of power.** Almost nobody does this.
    An interviewer who understands statistics will notice immediately, and
    it is the hardest thing in the repository to fake.
-2. **Twenty-nine bugs listed, nineteen of them silent.** Publishing your own bugs
+2. **Thirty-four bugs listed, twenty-four of them silent.** Publishing your own bugs
    signals that the verification was real.
 3. **Every claim has a command.** "Run `make up`" is a different
    proposition from "trust the table".
@@ -3146,7 +3186,7 @@ metrics, tracing আর load test — এই পাঁচটা এখন আছ
 What is still missing: a **job queue** (generation holds a worker thread,
 [ADR 0004](docs/adr/0004-synchronous-sqlalchemy.md)) and a **secret
 manager** (secrets come from the environment). What was on this list and is
-now built: end-to-end tests (14 Playwright specs in CI), Redis-backed
+now built: end-to-end tests (15 Playwright specs in CI), Redis-backed
 distributed rate limiting, a Prometheus `/metrics` endpoint and optional
 OpenTelemetry tracing ([§7.14](#714-observability--metrics-traces-and-a-dashboard)),
 and a load test with measured numbers
@@ -3221,8 +3261,8 @@ label fails.
 
 | # | Gap | Impact | Effort |
 |---|---|---|---|
-| ~~G2~~ | ~~**No frontend component tests.** Only pure utils (39 tests).~~ — **closed 2026-12-23**: 88 frontend tests across 8 files (`QueryState`, `PassageCard`, `RoleGuard`, `AnswerFeedback`, the Ask screen, the stream reducer, and the two utils files). | Done. The asymmetry with the backend is narrowed, not erased: the Retrieval Lab, Evaluation and Ablation screens still have no component tests. | — |
-| ~~G3~~ | ~~**No end-to-end tests.**~~ — **closed 2026-12-23**: 14 Playwright specs over login, a cited answer, the streamed event contract, a justified abstention, the synthetic banner, role-gated navigation, the feedback loop, a keyboard-only path through the Ask form, and an axe WCAG 2.1 A/AA audit of five screens. A CI job assembles the real stack (Postgres service, the API from source, the built frontend) and runs them. | **Observed passing locally: 13 passed, 1 skipped, 19.4 s** against the `echo` generator, and the skipped one — the abstention spec, which `echo` cannot satisfy because it cannot judge whether the passages answer the question — **passes against `ollama:qwen3:8b` (22.3 s)**. So all 14 have been seen to pass. Writing these specs found five defects — the answer-cache 500, the Ask screen crash, the CORS variable name, the login rate limit against a suite that signs in fifteen times, and a `/login` visit that renders the form for one frame before redirecting. | — |
+| ~~G2~~ | ~~**No frontend component tests.** Only pure utils (39 tests).~~ — **closed 2026-12-23**: 94 frontend tests across 8 files (`QueryState`, `PassageCard`, `RoleGuard`, `AnswerFeedback`, the Ask screen, the stream reducer, and the two utils files). | Done. The asymmetry with the backend is narrowed, not erased: the Retrieval Lab, Evaluation and Ablation screens still have no component tests. | — |
+| ~~G3~~ | ~~**No end-to-end tests.**~~ — **closed 2026-12-23**: 15 Playwright specs over login, a cited answer, the streamed event contract, a justified abstention, the synthetic banner, role-gated navigation, the feedback loop, a keyboard-only path through the Ask form, and an axe WCAG 2.1 A/AA audit of five screens. A CI job assembles the real stack (Postgres service, the API from source, the built frontend) and runs them. | **Observed passing locally: 13 passed, 1 skipped, 19.4 s** against the `echo` generator, and the skipped one — the abstention spec, which `echo` cannot satisfy because it cannot judge whether the passages answer the question — **passes against `ollama:qwen3:8b` (22.3 s)**. So all 14 have been seen to pass. Writing these specs found five defects — the answer-cache 500, the Ask screen crash, the CORS variable name, the login rate limit against a suite that signs in fifteen times, and a `/login` visit that renders the form for one frame before redirecting. | — |
 | ~~G4~~ | ~~**Backend coverage 67%**, concentrated in the adapters.~~ — **closed 2026-12-23**: 70% over the unit and integration suites together (56% from the unit suite alone, which excludes the routers). The adapters that were the point of the gap: Ollama 21% → 89%, cloud providers 27% → 63%, answer cache 36% → 69%. | Done for the adapters. `src/auth/service.py` and the corpus router are still covered only through integration tests. | — |
 | ~~G5~~ | ~~**Rate limiting is per process.** N replicas ⇒ N× the limit.~~ — **closed 2026-12-22**: a Redis sliding window (sorted set + a Lua script for atomicity), degrading to the in-process window on any Redis error. `/health` reports which backend is live. | Done. 19 tests, including two limiters sharing one store and counting together — the assertion the gap was about. | — |
 | **G6** | **`JUDGE_SAMPLES=1`** for the published faithfulness figure; 3 with a median is the defensible setting. | The answer-quality figures are being re-measured at `JUDGE_SAMPLES=3` on the rebuilt corpus; until that run completes this section states no faithfulness number. | 20 min + runtime |
@@ -3369,7 +3409,7 @@ metric rest on whatever readers felt about an answer.
 **বাংলা।** বাগগুলো এখানে লেখা আছে কারণ এগুলো ধরা পড়াই প্রমাণ যে যাচাইটা সত্যিকারের ছিল। **ঊনত্রিশটার মধ্যে উনিশটা ছিল নীরব** — কোনো exception নেই, log নেই, শুধু ভুল ফল। শেষ এগারোটা ধরা পড়েছে gap-closure পর্বে, বেশিরভাগই ওই পর্বে যোগ হওয়া end-to-end ও accessibility suite দিয়ে।
 
 Listed because finding them is the evidence that the verification was real.
-**Eighteen of the twenty-nine were silent** — no exception, no log line,
+**Twenty-four of the thirty-four were silent** — no exception, no log line,
 just a wrong result. The last eleven were found during the gap-closure phase,
 most of them by the end-to-end and accessibility suites that phase added,
 and are listed with the rest rather than quietly fixed.
@@ -3429,7 +3469,13 @@ and are listed with the rest rather than quietly fixed.
 | 28 | **A CI action was pinned to a tag that does not exist.** `aquasecurity/trivy-action@0.28.0` — the published tags carry a `v`. | GitHub fails the job at *Set up job*, before a single step runs, so the three scanners that were correctly configured never executed and the job's red cross said nothing about the code. A step that never runs is indistinguishable from a step that passes, if nobody opens the log. → pinned to `v0.36.0`, and every `uses:` reference in the workflow was resolved against the GitHub API to confirm it exists. Trivy then found a real HIGH advisory in `react-router` 6.30.6, which is what the scanner was added for. |
 | 29 | **The audit chain could fork under concurrent writes.** `record()` read the chain head with no lock, so two requests arriving in the same instant both linked to the same predecessor. Found while re-running the integration suite during this documentation pass: `GET /audit/verify` reported the live trail broken at index 571, and the two rows behind it were logins **0.2 ms apart** from parallel browser tests. | Silent in the worst way for an audit trail: the failure looks exactly like tampering, so the first reaction is to hunt for an intruder rather than a race. Nothing in the application can produce it at human speed, which is why months of single-user use never showed it. → a transaction advisory lock before the head is read, plus `UNIQUE (previous_hash)` in migration 0004 so a fork cannot be stored at all, plus two regression tests (eight simultaneous appends, and a forged duplicate predecessor). Removing the lock makes the first test fail, which is the proof the lock is what fixes it. |
 
-**এই তালিকাটাই প্রমাণ যে যাচাইটা আসল ছিল।** ঊনত্রিশটার মধ্যে উনিশটা bug কোনো
+ | 30 | **The web image carried its own copy of the brand colour, and it was the rejected one.** `frontend/Dockerfile` pinned `ARG VITE_BRAND_PRIMARY=#0D9488` — the chart teal at **3.74:1** on white. The module default and `.env.example` had been corrected to `#0F766E` (5.47:1) when bug 25 was fixed; this third copy was missed. | Silent everywhere it is checked and wrong everywhere it is used: `npm run build` on a laptop reads `.env`, and CI's end-to-end job builds with Vite, so both were green — while **every container**, which is how a reviewer actually runs the project, served a login page with **5 WCAG 2.1 AA contrast failures**. Found by running the Playwright suite against the compose stack rather than against a Vite preview. → every `VITE_*` build argument is now empty by design, so `environment.js` is the only place a default lives, and three tests assert that the Dockerfile keeps no value of its own and forwards every argument it declares. Reverting the one line makes the new test fail. |
+ | 31 | **The served Content-Security-Policy named a hardcoded API origin, so any deployment away from `localhost:8000` was a dead application.** `nginx-security-headers.conf` ended `connect-src 'self' http://localhost:8000`, with a comment asking the operator to change it at build time. Nothing did, and nothing failed when it was not changed. | The bundle is built with `VITE_API_BASE_URL`; the CSP was not. Build the image for any other API address — a staging host, a different port, the documented `--build-arg` path — and the browser blocks **every** request the application makes: branding, refresh, login. The screen is a working form that never responds, and the only evidence is a console line. Found while running the end-to-end suite against an API on port 8100. → the origin is substituted into the CSP during the image build by [`frontend/scripts/resolve_api_origin.mjs`](frontend/scripts/resolve_api_origin.mjs), which derives its fallback from the same `environment.js` default the bundle uses; the build fails if the placeholder is missing or the substitution does not land, and three tests keep a literal host out of the file. |
+ | 32 | **A link inside a sentence was distinguishable only by colour.** The Overview's "Full report and run history" link carried the brand colour and no underline: 1.38:1 against the surrounding slate text, where WCAG 1.4.1 asks for 3:1 or a non-colour cue. | Invisible to the accessibility job for a reason worth noting: the link only renders **once an evaluation run exists**, and CI audits a freshly seeded stack that has none. The screen was audited in the one state where the defect is absent. → underlined at rest, inline rather than by utility class, because Ant Design injects its `a { text-decoration: none }` reset at runtime and wins the cascade; the sibling link in the empty state was given the same treatment. |
+ | 33 | **Hiding a menu entry was the whole of the route protection.** The sidebar read each screen's `minimumRole`; the router read only the feature flags. A viewer typing `/feedback` or `/audit` reached the screen, whose first request came back 403. | Not a security hole — the API refuses on its own, and the integration suite asserts that — but the person is left with a blank panel, no heading and no explanation, while the reason sits in the browser console. A screen that renders nothing is indistinguishable from a screen that is broken. → the role table moved to [`frontend/src/config/navigation.jsx`](frontend/src/config/navigation.jsx), which the sidebar and the router both read, and every route is wrapped in the `RoleGuard` that already existed for this purpose; a new end-to-end spec types the path as a viewer and asserts the explanation is on screen. |
+ | 34 | **A reviewer could not delete a golden label from the interface.** `useDeleteGoldenQuestion` existed, the API endpoint existed, the integration test for it passed — and no screen called the hook. | Dead code does not fail: the linter accepts an exported hook nobody imports, and the endpoint's own tests pass whether or not anything reaches it. The only way to remove a bad label was `curl`, in the one dataset every published number depends on. Found by checking each service hook against the screens, rather than each screen against its hooks. → a guarded delete action on the Golden Set table, behind a confirmation that names the consequence — removing a label changes the denominator of every reported metric and cannot be undone. Verified through the browser: the row's button deletes the label and it is gone from the API. |
+
+**এই তালিকাটাই প্রমাণ যে যাচাইটা আসল ছিল।** চৌত্রিশটার মধ্যে চব্বিশটা bug কোনো
 error দেখায়নি — শুধু ভুল ফল দিয়েছে। এগুলো লুকানো হয়নি, README আর এই
 ফাইলে লেখা আছে।
 
@@ -3556,7 +3602,7 @@ scaling.
 | Backend | 42 API endpoints · 13 tables across 4 schemas · 4 reversible migrations · 5 LLM providers · 3 vector stores · 4 embedding providers · 2 sparse retrievers · 3 compute backends (CPU / Apple MPS / CUDA) |
 | Harness | 9 retrieval metrics · 7 answer metrics · bootstrap CIs · paired permutation tests · Cohen's *d* · minimum detectable effect · saturation detection · 10-configuration ablation |
 | Frontend | 10 navigable screens · 12 shared components · 2 validated charts · 8 service modules · every screen audits clean under WCAG 2.1 A/AA |
-| Tests | **594** — 442 backend unit (no DB/model/network, ~8 s) · 50 API integration · 88 frontend · 14 Playwright specs across 3 files — end-to-end and an axe accessibility audit — run against a live stack |
+| Tests | **601** — 442 backend unit (no DB/model/network, ~8 s) · 50 API integration · 94 frontend · 15 Playwright specs across 3 files — end-to-end and an axe accessibility audit — run against a live stack |
 | Config | 199 backend + 59 frontend variables in 22 sections, CI-verified consistent |
 | Docs | 8 ADRs · 5 guides · 7 standards documents · bilingual throughout · every relative link CI-checked |
 | Ops | 70 Makefile targets · 1 CLI with 15 commands (12 + 3 groups) · 7 CI jobs · 2 Docker images · a Prometheus `/metrics` endpoint with a provisioned Grafana dashboard · `make up` brings the whole stack up by itself |
@@ -3631,7 +3677,7 @@ because the follow-up is where an unprepared answer falls over.
 | *"If the corpus is saturated, why not make it harder and claim a win?"* | That is exactly what was done — the corpus was rebuilt so answers depend on which circular and which date is meant, and the baseline fell from 0.948 to 0.682 at Recall@1. The result is still mostly null, and it is still published. |
 | *"Why should a bank care about a project with no real data?"* | It should not deploy it. It can read it as evidence that the author will tell them when a number does not support a decision, which is the rarer skill. |
 | *"Is the bilingual documentation not just padding?"* | It is a requirement of the environment this was written for, where the reader may be more comfortable in Bengali. Both languages carry the same technical content; terms stay in English in both so a reader can search the code. |
-| *"You found 29 bugs. Does that not suggest carelessness?"* | Eighteen of the twenty-nine were silent — they passed tests, returned 200s, or looked right on screen. A list with no embarrassing entries means the author stopped looking, not that there was nothing to find. |
+| *"You found 34 bugs. Does that not suggest carelessness?"* | Twenty-four of the thirty-four were silent — they passed tests, returned 200s, or looked right on screen. A list with no embarrassing entries means the author stopped looking, not that there was nothing to find. |
 | *"What in this project are you least proud of?"* | That the single most valuable improvement — a second labeller — is also the cheapest, and it is still not done. Everything measured rests on one person's judgement. |
 
 ## 10.4 Where it scales, component by component

@@ -19,6 +19,7 @@
  * সেটা যাচাই করা অ্যাপ নয় — একবার ঠিক এই কারণেই CI-তে প্রতিটা
  * accessibility spec ফেল করেছিল।
  */
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -107,4 +108,85 @@ describe("the default palette on a white surface", () => {
       expect(contrast(value, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
     });
   }
+});
+
+describe("the image build does not keep its own copy of the defaults", () => {
+  // The Dockerfile declares a build ARG per VITE_* knob. If one of them
+  // carries a literal default, there are two sources of truth, and the
+  // copy that is easiest to forget is the one in the Dockerfile: the
+  // brand primary was corrected in `environment.js` and in `.env` and
+  // left at #0D9488 here, so every container served a UI that fails
+  // WCAG AA while a laptop build was correct and CI — which builds with
+  // Vite, not with the image — stayed green.
+  //
+  // Dockerfile-এ প্রতিটা VITE_* knob-এর জন্য ARG আছে। কোনোটায় সরাসরি
+  // মান বসালে default দু জায়গায় থাকে, আর ভুলে যাওয়ার মতো কপিটা এই
+  // ফাইলেই — ঠিক তাই হয়েছিল brand রঙের ক্ষেত্রে।
+  const dockerfile = readFileSync(resolve(frontendRoot, "Dockerfile"), "utf8");
+  const args = [...dockerfile.matchAll(/^ARG (VITE_[A-Z0-9_]+)=(.*)$/gm)].map(
+    (m) => [m[1], m[2].trim()]
+  );
+
+  it("declares a build argument for the documented knobs", () => {
+    expect(args.length).toBeGreaterThan(5);
+  });
+
+  it("leaves every build argument empty, so environment.js decides", () => {
+    const hardcoded = args
+      .filter(([, value]) => value !== "")
+      .map(([key, value]) => `${key}=${value}`);
+
+    expect(hardcoded).toEqual([]);
+  });
+
+  it("forwards every declared argument into the build environment", () => {
+    // An ARG that is never turned into an ENV is a knob that silently
+    // does nothing: Vite reads the environment, not the build arguments.
+    const notForwarded = args
+      .map(([key]) => key)
+      .filter((key) => !dockerfile.includes(`${key}=$${key}`));
+
+    expect(notForwarded).toEqual([]);
+  });
+});
+
+describe("the served CSP follows the API origin", () => {
+  // nginx serves the bundle, and its Content-Security-Policy has to name
+  // the same API origin the bundle was compiled with. A literal here is
+  // the worst kind of drift: the browser blocks every call, the login
+  // form simply never responds, and the only evidence is a console
+  // message — so the origin is substituted during the image build and
+  // this test keeps the placeholder in place.
+  //
+  // nginx যে bundle পরিবেশন করে, তার CSP-তে একই API origin থাকতে হবে।
+  // এখানে সরাসরি ঠিকানা বসালে ব্রাউজার সব কল আটকায়, login নিশ্চুপ মরে
+  // যায় — তাই build-এর সময় বসানো হয়, আর এই test placeholder ধরে রাখে।
+  const headers = readFileSync(
+    resolve(frontendRoot, "nginx-security-headers.conf"),
+    "utf8"
+  );
+  const connectSrc = headers.match(/connect-src ([^;]*);/)?.[1] ?? "";
+
+  it("leaves the API origin as a build-time placeholder", () => {
+    expect(connectSrc).toContain("__API_ORIGIN__");
+  });
+
+  it("hardcodes no host of its own", () => {
+    expect(connectSrc).not.toMatch(/https?:\/\//);
+  });
+
+  it("resolves the placeholder from the same default as the bundle", () => {
+    const script = resolve(frontendRoot, "scripts/resolve_api_origin.mjs");
+    const fromDefault = execFileSync("node", [script], {
+      encoding: "utf8",
+      env: { ...process.env, VITE_API_BASE_URL: "" },
+    });
+    expect(fromDefault).toBe(new URL(codeDefaults.VITE_API_BASE_URL).origin);
+
+    const fromEnvironment = execFileSync("node", [script], {
+      encoding: "utf8",
+      env: { ...process.env, VITE_API_BASE_URL: "https://api.example.com/v1" },
+    });
+    expect(fromEnvironment).toBe("https://api.example.com");
+  });
 });

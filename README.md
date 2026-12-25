@@ -12,7 +12,7 @@
 [![Postgres + pgvector](https://img.shields.io/badge/postgres-16%20%2B%20pgvector-336791.svg)](https://github.com/pgvector/pgvector)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 [![Runs at $0](https://img.shields.io/badge/cost-%240%20locally-success.svg)](#runs-at-0)
-[![594 tests](https://img.shields.io/badge/tests-594%20passing-success.svg)](#testing)
+[![601 tests](https://img.shields.io/badge/tests-601%20passing-success.svg)](#testing)
 
 **[Code navigation](docs/code-navigation.md)** · **[Architecture](docs/architecture.md)** · **[Decisions](docs/adr/)** · **[LLM setup](docs/llm-providers.md)** · **[Deployment](docs/deployment.md)** · **[Build guide](ENGINEERING-GUIDE.md)** · **[Assessment](ENGINEERING-GUIDE.md#9-honest-assessment)** · **[Contributing](CONTRIBUTING.md)**
 
@@ -580,7 +580,7 @@ field is documented. Currently 180/180 and 58/58.
 ```ini
 # frontend/.env
 VITE_APP_NAME=ClauseLens
-VITE_BRAND_PRIMARY=#0D9488
+VITE_BRAND_PRIMARY="#0F766E"   # quoted: an unquoted # starts a comment
 VITE_BRAND_LOGO_GLYPH=CL
 VITE_ORG_NAME=Demo Financial Institution
 ```
@@ -686,6 +686,14 @@ directories, every screen lazily loaded.
 | **Audit Trail** | Hash-chained events and a chain verifier. |
 | **Configuration** | The exact active settings, read-only. |
 
+**One capability has no screen:** creating users and changing roles. The
+endpoints exist and are admin-only, but an administrator uses the API or
+`clauselens users`, not the browser. Everything else the API can do is
+reachable from these screens — checked by walking all ten as each of the
+four roles, which is also how the two access defects in
+[`ENGINEERING-GUIDE.md` §9.8](ENGINEERING-GUIDE.md#98-every-defect-found-during-the-build)
+were found.
+
 ### Accessibility is measured, not asserted
 
 ```bash
@@ -779,12 +787,12 @@ Worth listing, because the tests earning their keep is the point:
 ```bash
 make test              # 442 backend unit tests — no DB, no model, no network
 make test-integration  #  50 API tests against a live Postgres
-make test-web          #  88 frontend tests
+make test-web          #  94 frontend tests
 make verify            # format + lint + types + test + env + docs + build
-make test-e2e                     # 14 Playwright specs against `make up`
+make test-e2e                     # 15 Playwright specs against `make up`
 ```
 
-**594 tests.** The unit suite runs in about 8 seconds because it selects
+**601 tests.** The unit suite runs in about 8 seconds because it selects
 two real, lightweight providers — `EMBEDDING_PROVIDER=hash` and
 `LLM_PROVIDER=echo`. Both ship in the application, so CI exercises the actual
 code paths rather than mocks of them.
@@ -967,7 +975,7 @@ excludes it. A job queue is the right architecture at that scale.
 | *Would you defend an LLM-judged faithfulness score?* | Not as an absolute. The judge is a different model family and never sees the expected answer, which is the cheapest available mitigation, but it still shares blind spots with the generator. The number I defend is citation accuracy — exact set membership, no model involved. Both are being re-measured on the rebuilt corpus, and I would rather show you a blank row than last month's benchmark's figure. |
 | *Why Postgres over a dedicated vector DB?* | At this scale pgvector's HNSW is competitive, and one database gives one transaction boundary, one backup and one place to audit. A chunk cannot be in the lexical index and missing from the vector index, because they're columns of the same row. I kept the Protocol with three adapters so the swap is demonstrable. |
 | *Where would this break at scale?* | BM25 is rebuilt in memory per ingestion — `postgres_fts` is the path past that. Rate limiting is a Redis sliding window, so replicas share one budget. Generation holds a worker thread, so it needs a queue. And the golden set has to grow with the corpus, which is the maintenance cost nobody budgets for. |
-| *What did writing the tests find?* | Twenty-nine bugs across the build, nineteen of them silent. The one I'd lead with: the audit chain verifier didn't detect a deleted row. It checked each row's own hash but not the linkage to its predecessor, so removing a row from the middle left a sequence where every row was individually valid. Deletion is exactly what an audit trail exists to catch. |
+| *What did writing the tests find?* | Thirty-four bugs across the build, twenty-four of them silent. The one I'd lead with: the audit chain verifier didn't detect a deleted row. It checked each row's own hash but not the linkage to its predecessor, so removing a row from the middle left a sequence where every row was individually valid. Deletion is exactly what an audit trail exists to catch. |
 
 ### Honesty rules this repository follows
 
