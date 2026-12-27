@@ -283,6 +283,8 @@ frontend/src/
 | See the dashboards | `make observability-up` | Prometheus on 9090, Grafana on 3000, provisioned from [infra/observability/](../infra/observability/) |
 | Measure latency under load | [scripts/loadtest.py](../scripts/loadtest.py) via `make loadtest` | Retrieval only; generation is excluded so one local model does not dominate |
 | Recapture the screenshot gallery | [frontend/scripts/capture_screenshots.js](../frontend/scripts/capture_screenshots.js) via `npm run screenshots` | Needs a live API and an indexed corpus; it refuses to run against either being absent |
+| Recapture the role-by-role control gallery | [frontend/scripts/capture_role_screenshots.js](../frontend/scripts/capture_role_screenshots.js) via `npm run screenshots:roles` | Signs in as all four demo roles, reads every visible control out of the live DOM, numbers it, and writes `docs/screenshots/roles/` plus `control-inventory.json`. Needs `DEMO_PASSWORD`; it carries no credential of its own |
+| Which role is given which screen and which button | [frontend/src/config/navigation.jsx](../frontend/src/config/navigation.jsx) (menu and route), each screen's `RoleGuard` (controls), [ENGINEERING-GUIDE §6.6](../ENGINEERING-GUIDE.md#66-every-screen-every-control-role-by-role) (the recorded result) | The guide section is generated from the live DOM, not written by hand |
 | Add a file the Docker image needs | the Dockerfile **and** git | [scripts/check_build_context.py](../scripts/check_build_context.py) fails the gate if a COPY source is untracked — git cannot store an empty directory |
 
 ---

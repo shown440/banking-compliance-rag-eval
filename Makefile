@@ -354,6 +354,10 @@ loadtest: ## Concurrency measurement (needs `make up`). C=<concurrent> N=<reques
 screenshots: ## Recapture every screen into docs/screenshots/ (needs `make up`)
 	cd frontend && npm run screenshots
 
+.PHONY: screenshots-roles
+screenshots-roles: ## Recapture the role-by-role control gallery (needs `make up` and DEMO_PASSWORD)
+	cd frontend && npm run screenshots:roles
+
 .PHONY: verify
 verify: format-check lint typecheck test check-env check-docs check-build-context eval-config-check check-palette build-web ## Everything CI runs
 	@echo ""

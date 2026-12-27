@@ -24,7 +24,8 @@
     "validate:palette": "node scripts/validate_palette.js \"#0D9488,#9333EA,#D97706\" --mode light && node scripts/validate_palette.js \"#0D9488,#9333EA,#D97706\" --mode dark --surface \"#0f172a\"",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "screenshots": "node scripts/capture_screenshots.js"
+    "screenshots": "node scripts/capture_screenshots.js",
+    "screenshots:roles": "node scripts/capture_role_screenshots.js"
   },
   "dependencies": {
     "@ant-design/icons": "5.5.1",
