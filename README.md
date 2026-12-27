@@ -247,6 +247,14 @@ which drives a real browser against a real API and a real indexed corpus —
 nothing here is a mockup. Every screen exists in light and dark; the dark
 variants are in [`docs/screenshots/`](docs/screenshots/).
 
+A second gallery shows the same screens **role by role**, with every
+control numbered: `npm run screenshots:roles` signs in as each of the
+four demo accounts, reads the controls that role can actually see out of
+the live DOM, and marks them. The images and the recorded inventory are
+in [`docs/screenshots/roles/`](docs/screenshots/roles/), and the tables
+that read them are in
+[ENGINEERING-GUIDE §6.6](ENGINEERING-GUIDE.md#66-every-screen-every-control-role-by-role).
+
 | | |
 |---|---|
 | **Ask** — a cited answer, with the passages it came from<br>[![Ask](docs/screenshots/03-ask-light.png)](docs/screenshots/03-ask-light.png) | **Retrieval Lab** — dense, lexical and hybrid side by side<br>[![Retrieval Lab](docs/screenshots/04-retrieval-lab-light.png)](docs/screenshots/04-retrieval-lab-light.png) |
@@ -324,6 +332,7 @@ make loadtest                          # concurrency: p50/p95/throughput, 100 re
 make audit-deps                        # pip-audit + bandit + npm audit, one command
 make observability-up                  # Prometheus + Grafana on the running stack
 make screenshots                       # recapture the gallery above from the live app
+make screenshots-roles                 # recapture the role-by-role control gallery
 ```
 
 Two endpoints are easier to see than to describe:
@@ -940,7 +949,7 @@ excludes it. A job queue is the right architecture at that scale.
 ├── infra/               postgres init · fly.toml
 ├── scripts/             check_env_docs.py · check_doc_links.py ·
 │                     check_build_context.py (all in CI) · loadtest.py
-└── Makefile             69 targets
+└── Makefile             72 targets
 ```
 
 ---

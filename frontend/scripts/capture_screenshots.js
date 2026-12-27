@@ -30,7 +30,7 @@
  *   node scripts/capture_screenshots.js --base-url http://127.0.0.1:4173
  */
 
-import { mkdir, rm } from "node:fs/promises";
+import { mkdir, readdir, rm } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -209,8 +209,17 @@ async function main() {
       `${health.chunks_indexed} chunks\n`
   );
 
-  await rm(OUTPUT_DIR, { recursive: true, force: true });
+  // Remove this gallery's own images only. The role-by-role gallery
+  // lives in a subdirectory of the same folder, and a recursive delete
+  // here would take it with it - leaving the guide pointing at images
+  // that exist in git and nowhere else.
+  //
+  // শুধু এই gallery-র ছবিগুলোই মোছা হয়; role-ভিত্তিক gallery একই
+  // ফোল্ডারের সাব-ফোল্ডারে থাকে, আর recursive delete সেটাও নিয়ে যেত।
   await mkdir(OUTPUT_DIR, { recursive: true });
+  for (const file of await readdir(OUTPUT_DIR)) {
+    if (file.endsWith(".png")) await rm(resolve(OUTPUT_DIR, file), { force: true });
+  }
 
   const browser = await chromium.launch();
   // A desktop viewport, fixed: a gallery whose images are different

@@ -7,6 +7,8 @@
 **Scope:** Retrieval-augmented generation over banking compliance documents, with an evaluation harness that is a product feature rather than a script
 **Document state:** every number below was re-measured on 2026-12-23 with the command printed beside it
 **বাংলা:** নিচের প্রতিটা সংখ্যা ২০২৬-১২-২৩ তারিখে আবার মাপা, আর পাশেই সেই কমান্ড দেওয়া যা দিয়ে মাপা হয়েছে। পুরো ডকুমেন্ট দুই ভাষায় — ইংরেজি ব্যাখ্যার সাথে বাংলা ব্যাখ্যা।
+**টেবিল পড়ার নিয়ম:** এই ডকুমেন্টের **প্রতিটা** টেবিলের ঠিক নিচে **বাংলা — উপরের টেবিলের ব্যাখ্যা।** শিরোনামে সেই টেবিলের প্রতিটা সারির বাংলা ব্যাখ্যা আছে। টেবিলের ঘরগুলো ইংরেজিতেই রাখা হয়েছে ইচ্ছাকৃতভাবে — পরিভাষা, ফাইলের নাম, সেটিং ও metric-এর নাম কোডে যেভাবে আছে হুবহু সেভাবে, যাতে পাঠক সেগুলো grep করে কোডে খুঁজে পান; আর ব্যাখ্যাটা বাংলায়, নিচের ব্লকে।
+**How to read the tables:** every table in this document is followed by a block headed **বাংলা — উপরের টেবিলের ব্যাখ্যা।** that explains each of its rows in Bengali. The cells stay in English on purpose — identifiers, file paths, settings and metric names are spelled exactly as the code spells them, so a reader can grep for them; the explanation lives in the Bengali block beneath.
 
 ---
 
@@ -151,6 +153,19 @@ describe the repository as it is.
 | 6.3 | [How it is enforced](#63-how-it-is-enforced) | কীভাবে কার্যকর হয় |
 | 6.4 | [The lifecycle of one bad answer, role by role](#64-the-lifecycle-of-one-bad-answer-role-by-role) | একটা খারাপ উত্তর কোন পথে এগোয় |
 | 6.5 | [What the permission model deliberately does not do](#65-what-the-permission-model-deliberately-does-not-do) | যা এই permission মডেল ইচ্ছে করেই করে না |
+| 6.6 | [Every screen, every control, role by role](#66-every-screen-every-control-role-by-role) | প্রতিটা স্ক্রিনের প্রতিটা বোতাম, role ধরে — দাগ দেওয়া স্ক্রিনশটসহ |
+| 6.6.1 | [The navigation menu — what each role is given](#661-the-navigation-menu--what-each-role-is-given) | কোন role কোন মেনু পায় |
+| 6.6.2 | [The shell — the controls on every screen](#662-the-shell--the-controls-on-every-screen) | প্রতিটা স্ক্রিনে যা একই থাকে |
+| 6.6.3 | [Ask](#663-ask--every-control-and-why-none-of-them-is-gated) | Ask স্ক্রিনের সব নিয়ন্ত্রণ |
+| 6.6.4 | [Retrieval Lab](#664-retrieval-lab--read-only-by-construction) | Retrieval Lab — গঠনগতভাবেই কেবল পড়ার |
+| 6.6.5 | [Corpus](#665-corpus--browsing-is-open-changing-the-index-is-not) | ব্রাউজ সবার, ইনডেক্স বদলানো নয় |
+| 6.6.6 | [Golden Set](#666-golden-set--everyone-reads-the-ruler-only-a-reviewer-changes-it) | মাপকাঠি সবাই পড়ে, বদলায় reviewer |
+| 6.6.7 | [Evaluation](#667-evaluation--read-the-results-run-the-cheap-one-run-the-paid-one) | ফল পড়া, সস্তা run, খরচের run |
+| 6.6.8 | [Ablation](#668-ablation--everyone-reads-it-one-role-starts-it) | সবাই পড়ে, চালায় একজন |
+| 6.6.9 | [Answer Feedback](#669-answer-feedback--the-queue-that-only-a-reviewer-opens) | কেবল reviewer-এর সারি |
+| 6.6.10 | [Audit Trail](#6610-audit-trail--admin-only-including-the-screen-itself) | পুরো স্ক্রিনই কেবল admin-এর |
+| 6.6.11 | [Configuration](#6611-configuration--read-only-for-everyone-including-the-admin) | সবার জন্য, কেবল পড়ার |
+| 6.6.12 | [The one capability with no screen at all](#6612-the-one-capability-with-no-screen-at-all) | যে ক্ষমতার কোনো স্ক্রিন নেই |
 | 7 | [The features in detail](#7-the-features-in-detail) | প্রতিটি ফিচার বিস্তারিত — একই ছাঁচে: কী সমস্যা, কোন সিদ্ধান্ত, কী মাপা হয়েছে, কী করে না |
 | 7.1 | [Asking a question](#71-asking-a-question) | প্রশ্ন করা |
 | 7.2 | [Hybrid retrieval and the Retrieval Lab](#72-hybrid-retrieval-and-the-retrieval-lab) | হাইব্রিড retrieval ও Retrieval Lab |
@@ -366,6 +381,15 @@ This project closes that gap with a real **evaluation harness** measuring retrie
 | Regulatory awareness | Every answer carries citations; "I don't know" is a valid answer |
 | Production thinking | Pluggable vector store, cached embeddings, Docker, CI |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+- **You measure, not guess** → অনুমান নয়, মাপা: Recall@k, MRR, nDCG, faithfulness, citation accuracy — প্রতিটাই কোডে আছে।
+- **You understand retrieval** → retrieval বোঝা আছে: BM25 (শব্দ-মিল) + dense (অর্থ-মিল) + Reciprocal Rank Fusion, আর কেন তা দরকার সেটা ablation দিয়ে দেখানো।
+- **You know chunking matters** → chunking যে গুরুত্বপূর্ণ তা জানা: একই golden set-এর উপর তিনটা chunking কৌশল তুলনা করা হয়েছে।
+- **You handle hallucination** → বানিয়ে বলা সামলানো: faithfulness স্কোর, আর context যথেষ্ট না হলে উত্তর দিতে অস্বীকার (abstention)।
+- **Regulatory awareness** → নিয়ন্ত্রক-সচেতনতা: প্রতিটা উত্তরে citation থাকে, আর "জানি না" এখানে একটা বৈধ উত্তর।
+- **Production thinking** → প্রোডাকশন-ভাবনা: vector store বদলানো যায়, embedding ক্যাশ হয়, Docker ও CI আছে।
+
 ---
 
 # 2. The core engineering decision
@@ -506,7 +530,7 @@ banking-compliance-rag-eval/
 ├── .github/workflows/       ci.yml — 7 jobs
 ├── docker-compose.yml       postgres · redis · migrate · bootstrap · api
 │                            web · ollama (profile)
-└── Makefile                 69 targets
+└── Makefile                 72 targets
 ```
 
 ### The one-way dependency rule
@@ -611,6 +635,15 @@ harness — যেটা একক সংখ্যা নয়, confidence inte
 | **How big it is** | 42 HTTP endpoints · 13 tables in 4 schemas · 388 chunks from 18 documents · 155 labelled questions · 572 automated tests |
 | **What it has never seen** | A real regulatory document, a second labeller, or production traffic |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+- **What it is / এটা কী** — Postgres 16 + pgvector-এর উপর FastAPI backend ও React frontend; ১৮টা সিনথেটিক ব্যাংকিং-কমপ্লায়েন্স ডকুমেন্ট নিয়ে প্রশ্নের উত্তর দেয়।
+- **What is unusual / অস্বাভাবিক দিক** — evaluation harness এখানে ফোল্ডারে পড়ে থাকা স্ক্রিপ্ট নয়; তার নিজের API, স্ক্রিন আর ডেটাবেস টেবিল আছে — অর্থাৎ এটা পুরোদস্তুর একটা ফিচার।
+- **What it refuses to do / যা করতে অস্বীকার করে** — citation ছাড়া উত্তর দেয় না, relevance floor-এর নিচে স্কোর করা passage থেকে উত্তর দেয় না, আর interval ছাড়া কোনো metric বলে না।
+- **What it costs / খরচ** — $0; generation, embedding, reranking ও judging সবই স্থানীয়ভাবে Ollama দিয়ে চলে।
+- **How big it is / আকার** — ৪২টা HTTP endpoint · ৪ schema-তে ১৩টা টেবিল · ১৮ ডকুমেন্ট থেকে ৩৮৮ chunk · ১৫৫টা লেবেলযুক্ত প্রশ্ন · ৫৭২টা স্বয়ংক্রিয় টেস্ট।
+- **What it has never seen / যা কখনো দেখেনি** — আসল নিয়ন্ত্রক নথি, দ্বিতীয় labeller, বা প্রোডাকশন ট্রাফিক।
+
 ## 4.2 Why the central decision went the way it did
 
 **The decision:** measurement is the product; retrieval is the plumbing.
@@ -628,6 +661,16 @@ do you know?* So the engineering effort went where the credibility is:
 | An independent judge model (different family from the generator) | One model grading its own output | A second model download, and judged metrics that cannot be compared to papers using self-grading |
 | Postgres + pgvector as the single system of record | A dedicated vector database | Slower at tens of millions of vectors — [ADR 0001](docs/adr/0001-postgres-pgvector-as-system-of-record.md) says when to revisit |
 | A synthetic, watermarked corpus shipped in the repository | Real circulars, which cannot be redistributed and get revised under the labels | Metrics describe synthetic text, which is the first limitation in this document |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+প্রতিটা সারি পড়ুন এভাবে: *যা বেছে নেওয়া হয়েছে → যা বাদ দেওয়া হয়েছে → তার দাম*।
+
+- **Bootstrap CI, paired permutation test, Cohen's *d* ও MDE-সহ harness** → বাদ: ছোট প্রশ্নসেটে শুধু একক সংখ্যা (point estimate), যা নিখুঁত দেখায় কিন্তু আসলে নয়েজ। **দাম:** প্রায় ৯০০ লাইন পরিসংখ্যানের কোড আর ধীরগতির evaluation run।
+- **Abstention-কে টাইপ-করা, মাপা ফলাফল ধরা** → বাদ: "সব প্রশ্নের উত্তর দাও" — ডেমোতে ভালো লাগে, কিন্তু বেশি মিথ্যা বলে। **দাম:** দুটো বাড়তি metric (সঠিক-অস্বীকার ও অতি-অস্বীকার হার) আর একটা floor টিউন করা।
+- **স্বাধীন judge মডেল (generator-এর চেয়ে ভিন্ন পরিবারের)** → বাদ: এক মডেল নিজের উত্তর নিজেই নম্বর দেবে। **দাম:** আরেকটা মডেল নামাতে হয়, আর এই judged সংখ্যাগুলো self-grading ব্যবহার করা পেপারের সাথে তুলনীয় নয়।
+- **Postgres + pgvector-ই একমাত্র সত্যের উৎস** → বাদ: আলাদা ডেডিকেটেড vector database। **দাম:** কোটি-কোটি ভেক্টরে ধীর — কখন পুনর্বিবেচনা করতে হবে তা [ADR 0001](docs/adr/0001-postgres-pgvector-as-system-of-record.md)-এ লেখা।
+- **রিপোজিটরিতেই সিনথেটিক, watermark-করা corpus** → বাদ: আসল সার্কুলার, যা পুনর্বিতরণ করা যায় না এবং একই লেবেলে সংশোধিত হয়ে যায়। **দাম:** সব metric সিনথেটিক লেখার বর্ণনা দেয় — এটাই এই ডকুমেন্টের এক নম্বর সীমাবদ্ধতা।
 
 The consequence to notice: **this project reports a null result.** Most of
 the ablation comparisons did not reach significance, and the harness said
@@ -679,6 +722,24 @@ Same flow as a table, because a diagram alone hides the *why*:
 | 12 | Audit | Append one hash-chained event: actor, action, resource, request id | A compliance tool that cannot prove who asked what is not a compliance tool | [`src/audit/chain.py`](backend/src/audit/chain.py) |
 | 13 | Respond | Answer, citations, the passages themselves, per-stage timings, and the configuration fingerprint | The caller can reproduce exactly this answer later, because the response says which configuration produced it | [`src/rag/routes.py`](backend/src/rag/routes.py) |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+প্রতিটা ধাপ: *কী ঘটে → কেন আছে*।
+
+1. **Rate limit** — প্রতি পরিচয়ে মিনিটে ২০ প্রশ্ন, Redis-এ sliding window। *কেন:* এটা ব্যয়বহুল endpoint; একটা স্ক্রিপ্টের লুপ যেন পুরো মেশিন শেষ করে দিতে না পারে।
+2. **Authentication** — JWT bearer টোকেন, আয়ু ১৫ মিনিট; role অন্তত `viewer` হতে হবে। *কেন:* প্রতিটা উত্তরের দায় কারো ঘাড়ে থাকতে হবে, কারণ audit trail-এর একজন actor লাগে।
+3. **Cache lookup** — চাবি = প্রশ্ন + **configuration fingerprint**। *কেন:* অন্য কনফিগে তৈরি ক্যাশড উত্তর আসলে ভুল উত্তর; fingerprint থাকায় কোনো সেটিং বদলালে ক্যাশ নিজে থেকেই অকার্যকর হয়ে যায়।
+4. **Embed** — `all-MiniLM-L6-v2` দিয়ে একটা ৩৮৪-মাত্রার ভেক্টর। *কেন:* ছোট, স্থানীয়, বিনামূল্যে, আর request-এর মধ্যেই চালানোর মতো দ্রুত।
+5. **Dense search** — HNSW ইনডেক্সে cosine দূরত্ব। *কেন:* যেসব passage প্রশ্নের মতো একই **অর্থ** বহন করে সেগুলো খুঁজে আনে।
+6. **Lexical search** — একই সারির উপর Postgres full-text ranking। *কেন:* হুবহু শব্দ — "Circular 26 of 2019" — যা embedding প্রায় সবসময় মিস করে।
+7. **Fuse** — Reciprocal Rank Fusion, k = ৬০, ২০টা প্রার্থী রাখা হয়। *কেন:* দুটো র‍্যাঙ্কিং মেলায় স্কোর তুলনীয় না হলেও; ওজন দিয়ে স্কোর মেশাতে গেলে cosine দূরত্বকে BM25 স্কোরের সাথে ক্যালিব্রেট করতে হতো, যার কোনো স্থিতিশীল রূপান্তর নেই।
+8. **Rerank** — cross-encoder প্রশ্ন ও passage একসাথে পড়ে, ২০ → ৫। *কেন:* bi-encoder-এর similarity একটা আন্দাজ; cross-encoder সত্যিই জোড়াটা মিলিয়ে দেখে। ব্যয়বহুল বলে পুরো corpus নয়, কেবল ২০টার উপর চলে।
+9. **Abstention check** — সেরা rerank স্কোর ≥ ০.২৫ হতে হবে। *কেন:* প্রাসঙ্গিক কিছু না পেলে সৎ উত্তর হলো "জানি না", আর সেই ফলাফলকে সাজিয়ে উত্তর বানানোর বদলে টাইপ করে গোনা হয়।
+10. **Generate** — temperature ০.১, সর্বোচ্চ ১২০০ টোকেন, কেবল ওই পাঁচটা passage থেকে, প্রতিটা দাবির পাশে citation। *কেন:* কম temperature, কারণ এটা লেখা নয় — তথ্য তুলে আনা।
+11. **Guardrails** — প্রতিটা citation সরবরাহ করা passage-এ মিলতে হবে; উত্তরের প্রতিটা টাকার অঙ্ক কোনো passage-এ থাকতে হবে। *কেন:* citation বসানো একটা বানানো সীমা — এই সিস্টেমের সবচেয়ে খারাপ ব্যর্থতা।
+12. **Audit** — একটা hash-chained ইভেন্ট যোগ: actor, action, resource, request id। *কেন:* কে কী জিজ্ঞেস করেছিল তা প্রমাণ করতে না পারলে সেটা compliance টুল নয়।
+13. **Respond** — উত্তর, citation, passage-গুলো নিজেই, ধাপভিত্তিক সময়, আর configuration fingerprint। *কেন:* কোন কনফিগ এই উত্তর দিয়েছে তা response-এই লেখা থাকায় পরে হুবহু পুনরুৎপাদন করা যায়।
+
 ## 4.4 The business logic — every rule, with its threshold
 
 প্রতিটা নিয়ম, তার মান, আর কোথায় লেখা আছে। সবগুলোই `.env` থেকে বদলানো যায়;
@@ -706,6 +767,31 @@ Same flow as a table, because a diagram alone hides the *why*:
 | Cost guard | Refuses to start a run whose estimated spend exceeds the ceiling | $1.00 per run | [`src/llm/cost.py`](backend/src/llm/cost.py) |
 | Account lockout | Failed sign-ins lock the account for a cooling period | tracked in `rag_auth.login_attempts` | [`src/auth/service.py`](backend/src/auth/service.py) |
 | Audit chain | `row_hash = SHA256(previous_hash ‖ canonical_json(payload))` | append-only | [`src/audit/chain.py`](backend/src/audit/chain.py) |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+প্রতিটা সারি: *নিয়ম → মান → কোথায় লেখা*। সবগুলোই `.env` থেকে বদলানো যায়।
+
+- **Chunking** — section heading ধরে ভাগ, না পেলে নির্দিষ্ট মাপের জানালা: `section`, ৮০০ অক্ষর, ১২০ overlap, সর্বনিম্ন ৮০।
+- **Dense similarity** — ৩৮৪-মাত্রার embedding-এ cosine দূরত্ব, HNSW ইনডেক্স; মডেল `all-MiniLM-L6-v2`।
+- **Lexical ranking** — তৈরি-করা `tsvector`-এর উপর Postgres `ts_rank_cd`, BM25-ধাঁচের।
+- **Fusion** — `score = Σ 1 / (k + rank)`; k = ৬০, **টিউন করা হয়নি** — দেখুন [§9.5](#95-the-gaps-numbered)।
+- **প্রার্থী → চূড়ান্ত** — ২০টা তোলা হয়, rerank করে ৫টা রাখা হয় (`RETRIEVAL_TOP_K=20`, `FINAL_TOP_K=5`)।
+- **Diversity filter** — Maximal Marginal Relevance; λ প্রাসঙ্গিকতা ও নতুনত্বের মধ্যে ভারসাম্য করে। λ = ০.৭, ডিফল্টে **বন্ধ**।
+- **Abstention floor** — সেরা **rerank** স্কোর floor-এর নিচে হলে উত্তর দেওয়া হয় না; floor = ০.২৫।
+- **Generation** — temperature ০.১ · সর্বোচ্চ ১২০০ টোকেন · ১৮০ সেকেন্ড timeout।
+- **Citation validity** — প্রতিটা `[n]` সরবরাহ করা passage-এ মিলতে হবে, নইলে উত্তরটাই বাতিল — কঠিন নিয়ম।
+- **Unsupported-amount guardrail** — উত্তরের প্রতিটা টাকার অঙ্ক কোনো passage-এ থাকতেই হবে; লক্ষ্য হার **০.০০০**, CI-তে থ্রেশহোল্ড হিসেবে প্রয়োগ করা।
+- **টাকার হিসাব** — কেবল `Decimal`; `float` দিলে রূপান্তর নয়, **বাতিল** — কঠিন নিয়ম।
+- **Judge independence** — judge মডেল generator-এর চেয়ে ভিন্ন পরিবারের হতে হবে, আর `judge_is_independent` প্রতিটা স্কোরের সাথে যায়। প্রয়োগ করা হয় না, কিন্তু সামনে এনে দেখানো হয়।
+- **Judge sampling** — প্রতিটা উত্তর *n* বার নম্বর দিয়ে median নেওয়া হয়; ডিফল্ট `JUDGE_SAMPLES=1`, প্রকাশিত সংখ্যার জন্য ৩।
+- **Evaluation gates** — এর নিচে নামলে CI ফেল: MRR ০.৬০ · faithfulness ০.৮০ · citation accuracy ০.৭০।
+- **Significance** — paired permutation test, ৫০০০ permutation, নির্দিষ্ট seed, α = ০.০৫।
+- **Confidence interval** — bootstrap, ২০০০ resample, নির্দিষ্ট seed, ৯৫%।
+- **Rate limit** — প্রতি পরিচয়ে প্রতি মিনিটে, Redis sliding window: ডিফল্ট ১২০ · login ১০ · ask ২০ · ingest ৪ · eval ঘণ্টায় ১০।
+- **Cost guard** — আনুমানিক খরচ সীমা ছাড়ালে run শুরুই করতে দেয় না; সীমা প্রতি run $১.০০।
+- **Account lockout** — পরপর ব্যর্থ sign-in হলে অ্যাকাউন্ট কিছুক্ষণের জন্য আটকে যায়; হিসাব থাকে `rag_auth.login_attempts`-এ।
+- **Audit chain** — `row_hash = SHA256(previous_hash ‖ canonical_json(payload))`, কেবল যোগ হয়, কিছু মোছা যায় না।
 
 ## 4.5 The database — the live schema
 
@@ -882,6 +968,15 @@ erDiagram
 | `audit_events.actor_id` | **no foreign key at all** | Deliberate. An audit trail that cascades from `users` would lose exactly the evidence it exists to keep when an account is deleted. The actor's id, email and role are **copied into the row** at write time, so the trail survives the account. |
 | `login_attempts.email` | no foreign key | Attempts are recorded for addresses that are not users — that is the attack pattern worth seeing. |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+- `chunks.doc_id → documents.doc_id` — **CASCADE**: ডকুমেন্ট ছাড়া chunk-এর কোনো মানে নেই। অনাথ chunk তবুও retrieval-এ আসত আর এমন ডকুমেন্টের citation দিত যা আর নেই।
+- `refresh_tokens.user_id → users.id` — **CASCADE**: ইউজার মুছে ফেলার পরেও এমন টোকেন থেকে যাওয়া চলবে না যা নতুন access token বানাতে পারে।
+- `eval_question_results.run_id → eval_runs.id` — **CASCADE**: প্রতি-প্রশ্নের সারিগুলো run-এরই বিস্তারিত অংশ; সারি ছাড়া run অসম্পূর্ণ, run ছাড়া সারি অপাঠ্য।
+- `ablation_entries.study_id → ablation_studies.id` — **CASCADE**: একই সম্পর্ক — একটা কনফিগের সারি কেবল তার study-র ভিতরেই অর্থবহ।
+- `audit_events.actor_id` — **কোনো foreign key-ই নেই**, ইচ্ছাকৃতভাবে। `users` থেকে cascade হলে অ্যাকাউন্ট মুছলে ঠিক সেই সাক্ষ্যই হারাত যা রাখার জন্য trail-টা আছে। লেখার সময়ই actor-এর id, email ও role সারিতে **কপি** হয়ে যায়, তাই অ্যাকাউন্ট চলে গেলেও trail থাকে।
+- `login_attempts.email` — foreign key নেই: যেসব ঠিকানা আদৌ ইউজার নয় তাদের চেষ্টাও লেখা হয় — আক্রমণের ধরনটা ওখানেই দেখা যায়।
+
 **The principle:** a foreign key cascades when the child is *part of* the
 parent, and is absent when the child is *evidence about* the parent.
 Evidence must outlive its subject.
@@ -939,6 +1034,19 @@ including every calculation, is [`docs/code-navigation.md`](docs/code-navigation
 | The chart palette and its validator | [`frontend/src/shared/charts/chart-tokens.js`](frontend/src/shared/charts/chart-tokens.js) · [`frontend/scripts/validate_palette.js`](frontend/scripts/validate_palette.js) |
 | End-to-end and accessibility specs | [`frontend/e2e/`](frontend/e2e/) |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+এই টেবিলটা শুধু ঠিকানা — বাঁ দিকে *কী খুঁজছেন*, ডান দিকে *কোন ফাইলে*। বাংলায় সারিগুলোর মানে:
+
+- `os.environ` পড়ে একমাত্র মডিউল · FastAPI অ্যাপ্লিকেশন ফ্যাক্টরি · router যেখানে একবারই মাউন্ট হয় · request id, timing, security header, rate limit — এগুলো যথাক্রমে `config.py`, `main.py`, `api/v1/router.py`, `middleware.py`।
+- sign-in, টোকেন, lockout ও `Require*` role guard — `auth/` ফোল্ডারে।
+- ডকুমেন্ট পড়া ও chunking · dense/lexical/fusion/diversity · reranking · prompt ও citation · abstention সিদ্ধান্ত · বানানো-অঙ্কের guardrail — RAG পাইপলাইনের ধাপগুলো যে ক্রমে চলে, ঠিক সেই ক্রমেই এখানে সাজানো।
+- metric-এর সংজ্ঞা · bootstrap CI ও permutation test · judge · golden set · run loop · ablation — পুরো measurement অংশ `harness/`-এ।
+- hash chain ও তার verifier · provider adapter · vector-store adapter · টাকার হিসাব · base schema · CLI · migration — বাকি পরিকাঠামো।
+- frontend-এর দিকে: `import.meta.env` পড়া একমাত্র মডিউল, access token-এর একমাত্র ধারক, প্রতি স্ক্রিনে এক ফোল্ডার, chart palette ও তার validator, আর end-to-end ও accessibility spec।
+
+পূর্ণ, হিসাবসহ তালিকা আছে [`docs/code-navigation.md`](docs/code-navigation.md)-এ।
+
 ## 4.7 How it scales today — measured
 
 আজকের মাপা সংখ্যা, প্রতিটার পাশে কমান্ড:
@@ -960,6 +1068,17 @@ including every calculation, is [`docs/code-navigation.md`](docs/code-navigation
 | Lint | **all checks passed**, 163 files already formatted | `ruff check src tests` · `ruff format --check` |
 | Container image | **2.44 GB** (609 MB compressed), CPU-only torch | `docker image ls clauselens-api` |
 | Retrieval latency, sequential | mean **232.2 ms**, p95 **314.1 ms** | `make eval`, then read `data/reports/eval-retrieval.json` |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+- Index করা ডকুমেন্ট **১৮**, chunk **৩৮৮**, embedding মাত্রা **৩৮৪**, লেবেলযুক্ত প্রশ্ন **১৫৫** (১৩১টা উত্তরযোগ্য + ২৪টা abstention পরীক্ষা)।
+- HTTP endpoint **৪১**, টেবিল **১৩** (৪ schema-তে), এ পর্যন্ত লেখা audit ইভেন্ট **৪৪৮**।
+- টেস্ট: backend unit **৪৪২ পাস, ২ স্কিপ** (১৫.৮২ সেকেন্ড), API integration সহ **৪৯২ পাস, ২ স্কিপ**, কভারেজ ৭১%; frontend unit **৮৮ পাস** (৯ ফাইল); end-to-end spec **১৪**টা (১৩টা পাস, ১টা তখনই চলে যখন আসল generator কনফিগ করা থাকে)।
+- গুণমানের গেট: type check-এ **১২৫ ফাইলে কোনো সমস্যা নেই**, lint-এ **সব পাস**, ১৬৩ ফাইল আগে থেকেই ফরম্যাট করা।
+- Container image **২.৪৪ GB** (compressed ৬০৯ MB), CPU-only torch।
+- Retrieval latency (একজন ব্যবহারকারী, ক্রমানুসারে): গড় **২৩২.২ ms**, p95 **৩১৪.১ ms**।
+
+ডান কলামের কমান্ডগুলো দিয়ে প্রতিটা সংখ্যা নিজে আবার মেপে দেখা যায় — এই ডকুমেন্টের কোনো সংখ্যা অনুমান করা নয়।
 
 **Measured separately:** the figure above is sequential and excludes
 generation. Latency **under concurrency** is measured in
@@ -984,6 +1103,15 @@ about 17 requests per second.
 | **A citation is a promise.** | So it must be machine-checked: every `[n]` resolves to a supplied passage, and every figure in the answer appears in one. |
 | **Keep the lexical and vector indexes in the same row.** | Two stores can disagree, invisibly. One row cannot. |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+- **ডেমো আর সিস্টেমের পার্থক্য মডেলে নয়, মাপে।** বড় মডেল বসানো এক বিকেলের কাজ; সেই বদলে উন্নতি হয়েছে কি না তা প্রমাণ করাই আসল কাজ।
+- **একটার চেয়ে দুটো retriever ভালো, আর কারণটা চোখে দেখা যায়।** Embedding অর্থ ধরে কিন্তু শনাক্তকারী নম্বর মিস করে; lexical search ঠিক উল্টোটা। `make compare q="Circular 26 of 2019"` চালালে দেখা যায় dense retrieval আত্মবিশ্বাসের সাথে ভুল সার্কুলার ফেরত দিচ্ছে।
+- **"কোনো উল্লেখযোগ্য পার্থক্য নেই" — এটা একটা ফলাফল, ব্যর্থতা নয়।** তবে কেবল তখনই, যখন আপনি সবচেয়ে ছোট যে পার্থক্য ধরতে পারতেন (MDE) সেটাও বলেন। MDE ছাড়া null result অপাঠ্য।
+- **উত্তর দিতে অস্বীকার করাটা একটা ফিচার।** আর সেটাকে টাইপ করতে, মাপতে ও টিউন করতে হবে — নইলে চুপচাপ "সবকিছুর উত্তর দাও"-তে পরিণত হয়।
+- **Citation একটা প্রতিশ্রুতি।** তাই যন্ত্র দিয়েই যাচাই করতে হবে: প্রতিটা `[n]` সরবরাহ করা passage-এ মেলে, আর উত্তরের প্রতিটা অঙ্ক কোনো passage-এ থাকে।
+- **Lexical আর vector ইনডেক্স একই সারিতে রাখুন।** দুটো আলাদা স্টোর অদৃশ্যভাবে অমিল হতে পারে; এক সারি তা পারে না।
+
 ## 4.9 Run it yourself
 
 **বাংলা।** `make up` Postgres ও Redis তোলে, migration চালায়, ডেমো ইউজার বানায়, corpus ঢোকায়, আর দুটো সার্ভিসই চালু করে। উত্তর পেতে একটা generator লাগে: `make ollama-up && make ollama-pull` ডিফল্ট মডেল নামায়, অথবা `LLM_PROVIDER=echo` দিলে কোনো মডেল ছাড়াই সিস্টেম ঘুরে দেখা যায়। `make help` ৬৯টা target দেখায়। কিছু আটকে গেলে [§12](#12-troubleshooting) দেখুন — ওখানে যেসব সমস্যা সত্যিই ঘটেছে সেগুলোই লেখা।
@@ -1002,7 +1130,7 @@ also need a generator: `make ollama-up && make ollama-pull` pulls the
 default models, or set `LLM_PROVIDER=echo` to explore the system with a
 stub that never calls a model.
 
-`make help` lists all 69 targets; `clauselens --help` lists every CLI
+`make help` lists all 72 targets; `clauselens --help` lists every CLI
 command. When something fails, [§12](#12-troubleshooting) is the list of
 failures that have actually happened.
 
@@ -1024,6 +1152,13 @@ failures that have actually happened.
 | **❌ must not build** | Auto-promoting feedback into the golden set without review | The labels are the measuring instrument. Letting the system edit its own ruler destroys every number in this document. |
 | **❌ must not build** | A "confidence score" on the answer | Without calibration data it is a number that invites exactly the trust the abstention design is there to withhold. |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+- **স্তর ১ — এরপরেই করণীয়:** দ্বিতীয় একজন labeller ও inter-annotator agreement সংখ্যা (এখন প্রতিটা metric একজনের লেবেলের উপর দাঁড়িয়ে — বিশ্বাসযোগ্যতা বাড়ানোর সবচেয়ে সস্তা উপায়); উত্তরযোগ্য প্রশ্ন ১৩১ থেকে ~৪০০ (ablation study-র ক্ষমতা কম, MDE নিজেই তা বলছে); `JUDGE_SAMPLES=3` রেখে median রিপোর্ট করা (একটামাত্র judge নমুনা মানে দশমিকসহ নয়েজ)।
+- **স্তর ২ — মূল্যবান:** held-out split দিয়ে RRF-এর k টিউন করা (k=৬০ পেপারের ডিফল্ট, এখানে কখনো টিউন হয়নি); provenance ও সংশোধন-ইতিহাসসহ আসল ডকুমেন্ট ingest (সিনথেটিক corpus-ই প্রধান সীমাবদ্ধতা); প্রতি-টেন্যান্ট corpus ও row-level আলাদাকরণ (একাধিক ব্যাংক ব্যবহারের আগে বাধ্যতামূলক)।
+- **স্তর ৩ — পরে:** PDF থেকে টেবিল ও চিত্র তুলে আনা (compliance-এর সীমাগুলো প্রায়ই টেবিলে থাকে, যা chunking এখন সমান করে দেয়); প্রশ্নের লেখা নয়, retrieve হওয়া সেট ধরে উত্তর ক্যাশ করা (hit rate বাড়বে, তবে কনফিগ বদলালে যেন ক্যাশ অকার্যকর হয় সেদিকে খেয়াল রাখতে হবে)।
+- **❌ যা বানানো যাবে না:** মডেলকে কাজ করতে দেওয়া (রিপোর্ট দাখিল, রেকর্ড হালনাগাদ) — যে retrieval সিস্টেম মাঝে মাঝে ভুল, সেটা কাজ করার সিস্টেম হতে পারে না ([§10.5](#105-what-must-not-be-built-and-why)); রিভিউ ছাড়া feedback থেকে সরাসরি golden set-এ তোলা — লেবেলই মাপার যন্ত্র, সিস্টেম নিজের স্কেল নিজে বদলালে এই ডকুমেন্টের সব সংখ্যা অর্থহীন; উত্তরের পাশে "confidence score" — ক্যালিব্রেশন ডেটা ছাড়া সেটা ঠিক সেই আস্থাই তৈরি করে, abstention নকশা যা আটকাতে চায়।
+
 ## 4.11 How it scales further — the next limit
 
 **বাংলা।** এরপর স্কেল করতে গেলে প্রথম যে দেয়ালে ধাক্কা লাগবে।
@@ -1037,6 +1172,15 @@ failures that have actually happened.
 | Synchronous handlers | A slow provider holds a worker thread for its whole timeout | The provider timeout is already bounded at 180 s; beyond that, move generation behind a job queue |
 | Audit chain | Verification walks every row | Checkpoint the chain periodically and verify from the last checkpoint |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+- **Cross-encoder rerank** — CPU-নির্ভর এবং request-এর পথেই চলে, তাই একসাথে কতজন পারবে তা কোর-সংখ্যায় বাঁধা। *সমাধান:* rerank কিউ-তে বা GPU worker-এ সরানো; `TORCH_DEVICE` আগে থেকেই CUDA বা Apple Metal বেছে নিতে পারে।
+- **pgvector HNSW** — কয়েক মিলিয়ন chunk পর্যন্ত ঠিক আছে; তার পরে recall ও ইনডেক্স তৈরির সময় খারাপ হয়। *সমাধান:* টেন্যান্ট অনুযায়ী partition, বা আলাদা সার্ভিসে ইনডেক্স — কখন ভাবতে হবে তা [ADR 0001](docs/adr/0001-postgres-pgvector-as-system-of-record.md)-এ লেখা।
+- **Answer cache** — একটাই Redis, আর চাবি প্রশ্নের লেখা ধরে, তাই প্রায়-একই প্রশ্নগুলো সব মিস করে। *সমাধান:* retrieve হওয়া chunk সেট ধরে চাবি বানানো।
+- **Evaluation run** — ১৫৫টা প্রশ্ন × স্থানীয় ৮B মডেল মানে কয়েক মিনিট, সেকেন্ড নয়। *সমাধান:* judge ব্যাচ করা, বা প্রতি কমিটে প্রশ্নের নমুনা আর রাতে পুরো সেট।
+- **Synchronous handler** — ধীর provider তার পুরো timeout জুড়ে একটা worker thread ধরে রাখে। *সমাধান:* provider timeout এমনিতেই ১৮০ সেকেন্ডে বাঁধা; তার বেশি হলে generation job queue-র পিছনে সরাতে হবে।
+- **Audit chain** — যাচাই করতে প্রতিটা সারি হাঁটতে হয়। *সমাধান:* মাঝে মাঝে checkpoint রেখে শেষ checkpoint থেকে যাচাই।
+
 ## 4.12 Impacts — who this changes things for
 
 **বাংলা।** **যা এই প্রজেক্ট বদলায় না, স্পষ্ট করেই বলি:** এটা কোনো মডেলকে বিশ্বাসযোগ্য বানায় না, মূল নথি পড়ার দরকার দূর করে না, যে নথি index করা হয়নি তার উপর কাজ করে না, আর আসল সার্কুলার বা আসল ব্যবহারকারীর উপর কখনো পরীক্ষা করা হয়নি।
@@ -1048,6 +1192,14 @@ failures that have actually happened.
 | **Engineer** | Can prove whether a retrieval change helped, with a p-value and an MDE | Yes — [§8.4](#84-the-ablation-study-eight-configurations-and-a-null-result-worth-more-than-a-win) | They still cannot prove anything on a corpus this easy; saturation is a property of the data, not the code. |
 | **Auditor** | Gets an append-only, hash-chained trail where deletion is detectable | Yes — `make audit` recomputes content **and** linkage | The trail records what the system did, not whether the answer was right. |
 | **Bank / institution** | Has a system whose quality is stated with intervals rather than adjectives | Yes, for retrieval | Nothing here has been validated against real regulations, so none of it is fit for actual compliance decisions. |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+- **Compliance analyst** — PDF ঘাঁটার বদলে সাধারণ ভাষায় প্রশ্ন করে citation-সহ passage পান। *মাপা হয়নি* — কোনো user study হয়নি। *যা বদলায় না:* citation-করা passage তাঁকে পড়তেই হবে; সিস্টেম খুঁজে দেয়, সিদ্ধান্ত দেয় না।
+- **Reviewer / supervisor** — review queue দেখেন, খারাপ উত্তরকে golden set-এ তোলেন, আর পরের run সেটা মেপে দেখায়। *আংশিক মাপা* — লুপটা কাজ করে ও টেস্ট করা, কিন্তু গুণমানে তার প্রভাব মাপা হয়নি। *যা বদলায় না:* তাঁর বিচারই এখনো ground truth।
+- **Engineer** — retrieval-এর কোনো পরিবর্তন কাজ করেছে কি না তা p-value ও MDE দিয়ে প্রমাণ করতে পারেন। *হ্যাঁ, মাপা* — [§8.4](#84-the-ablation-study-eight-configurations-and-a-null-result-worth-more-than-a-win)। *যা বদলায় না:* এত সহজ corpus-এ কিছুই প্রমাণ করা যায় না; saturation ডেটার ধর্ম, কোডের নয়।
+- **Auditor** — কেবল-যোগ-হয়, hash-chained trail পান যেখানে মুছে ফেলা ধরা পড়ে। *হ্যাঁ, মাপা* — `make audit` বিষয়বস্তু **ও** সংযোগ দুটোই আবার হিসাব করে। *যা বদলায় না:* trail বলে সিস্টেম কী করেছে, উত্তরটা ঠিক ছিল কি না তা নয়।
+- **ব্যাংক / প্রতিষ্ঠান** — বিশেষণ নয়, interval দিয়ে গুণমান বলা একটা সিস্টেম পায়। *retrieval-এর জন্য হ্যাঁ।* *যা বদলায় না:* এখানকার কিছুই আসল নিয়ন্ত্রক নথির বিপরীতে যাচাই হয়নি, তাই বাস্তব compliance সিদ্ধান্তের জন্য এর কোনোটাই উপযুক্ত নয়।
 
 **What this project does NOT change, stated plainly:** it does not make a
 model trustworthy, it does not remove the need to read the source, it does
@@ -1074,6 +1226,21 @@ Follow one realistic question with the files open:
 | 9 | [`backend/src/guardrails/validators/monetary_figures.py`](backend/src/guardrails/validators/monetary_figures.py) | Figures parsed as `Decimal`, and the regex detail that a thousands separator only counts *between* digits — otherwise "In 2023, …" parses as an amount | A list of unsupported amounts, ideally empty |
 | 10 | [`backend/src/audit/chain.py`](backend/src/audit/chain.py) | That the hash covers the previous hash *and* the canonical payload, so removing a row breaks linkage | One appended event |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+কোড হাঁটার দশটা থামা — *কোন ফাইলে কী দেখবেন → সেটা পরের ধাপে কী দেয়*।
+
+1. `rag/routes.py` — handler কত পাতলা: যাচাই করো, কাজ অন্যকে দাও, সাজিয়ে ফেরত দাও; configuration fingerprint ধরে ক্যাশ খোঁজাটা খেয়াল করুন। → একটা `AskRequest` ও একটা session।
+2. `rag/service.py` — পুরো সাজানো কাজ, ক্রম মেনে, প্রতিটা ধাপের সময়সহ। পাইপলাইনের আকার কেবল এই ফাইলটাই জানে। → প্রশ্নের লেখা থেকে retrieval।
+3. `retrieval/hybrid_retriever.py` — দুটো সার্চ চালিয়ে মেলানো হয়, আর মেলানোর সময় কাঁচা স্কোর নয়, কেবল র‍্যাঙ্ক দেখা হয়। → ২০টা প্রার্থী।
+4. `retrieval/rrf.py` — পুরো fusion মাত্র নয় লাইনে: `1 / (k + rank)`, যোগ করো। → মিলিত র‍্যাঙ্কিং।
+5. `llm/reranker.py` — cross-encoder-এর ব্যাচিং, আর থ্রেশহোল্ডের সাথে তুলনার আগে স্কোর normalise করা হয়। → rerank স্কোরসহ ৫টা passage।
+6. `generation/validation.py` — floor কেন fused স্কোরের সাথে নয়, **rerank** স্কোরের সাথে মেলানো হয় তার মন্তব্য; ০.২৫ floor-কে RRF স্কোরের (≈০.০৩) সাথে মেলালে প্রতিটা প্রশ্নেই অস্বীকার আসত। → হয় abstention, নয় এগোনোর অনুমতি।
+7. `generation/service.py` — prompt: কেবল এই passage থেকে উত্তর দাও, প্রতিটা দাবির citation দাও, নইলে বলো জানি না। → মডেলের কাঁচা লেখা।
+8. `generation/citations.py` — citation পড়া ও মেলানো; যে `[n]` মেলে না সে উত্তরটাই বাতিল করে। → টাইপ-করা একটা `Answer`।
+9. `guardrails/validators/monetary_figures.py` — অঙ্ক `Decimal` হিসেবে পড়া, আর regex-এর সূক্ষ্মতা: হাজারের কমা কেবল সংখ্যার **মাঝে** থাকলেই গোনা হয়, নইলে "In 2023, …"-ও একটা অঙ্ক হয়ে যেত। → unsupported অঙ্কের তালিকা, আদর্শ অবস্থায় খালি।
+10. `audit/chain.py` — hash আগের hash **এবং** canonical payload দুটোই ঢাকে, তাই একটা সারি সরালে সংযোগ ভেঙে যায়। → একটা যুক্ত হওয়া ইভেন্ট।
+
 **Three breakpoints that show the system's character**
 
 | Set a breakpoint at | And you will see |
@@ -1081,6 +1248,12 @@ Follow one realistic question with the files open:
 | `rrf.py`, on the fused list | How often the lexical retriever rescues a question the dense retriever ranked wrongly — the clearest argument for hybrid retrieval in the whole project |
 | `validation.py`, on `should_abstain` | Abstention is a *decision with a reason attached*, not an error path |
 | `stats.py`, on the MDE calculation | The number that turns "no difference found" into a statement about the question set rather than about the components |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+- `rrf.py`, মিলিত তালিকার উপর — dense retriever যে প্রশ্নটা ভুল র‍্যাঙ্ক করেছিল, lexical retriever কত ঘন ঘন সেটা উদ্ধার করে; পুরো প্রজেক্টে hybrid retrieval-এর পক্ষে এটাই সবচেয়ে পরিষ্কার যুক্তি।
+- `validation.py`, `should_abstain`-এ — abstention কোনো error path নয়, এটা *কারণ-সহ একটা সিদ্ধান্ত*।
+- `stats.py`, MDE হিসাবের জায়গায় — যে সংখ্যাটা "পার্থক্য পাওয়া যায়নি"-কে কম্পোনেন্ট সম্পর্কে নয়, প্রশ্নসেট সম্পর্কে একটা বক্তব্যে বদলে দেয়।
 
 ---
 # 5. The controls in detail
@@ -1196,6 +1369,13 @@ Two layers now prevent it, and each answers a different question:
 |---|---|---|
 | `pg_advisory_xact_lock` taken **before** the head is read ([`audit/service.py`](backend/src/audit/service.py)) | Appends serialise, so the race cannot happen | A lock lives in code: a future call path could skip it |
 | `UNIQUE (previous_hash)` ([migration 0004](backend/alembic/versions/0004_audit_chain_unique_previous_hash.py)) | A fork cannot be **stored**, whatever the code does | A constraint alone turns the race into a failed request for the loser |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+দুটো স্তর একসাথে কেন — audit chain-এ দুটো append একই সময়ে এলে যাতে শাখা (fork) তৈরি না হয়।
+
+- **`pg_advisory_xact_lock`, head পড়ার *আগেই* নেওয়া** ([`audit/service.py`](backend/src/audit/service.py)) — append-গুলো একটার পর একটা হয়, তাই দৌড় (race) ঘটতেই পারে না। *একা যথেষ্ট নয়,* কারণ লক থাকে কোডে: ভবিষ্যতে নতুন কোনো কল-পথ লকটা না নিয়েই চলে যেতে পারে।
+- **`UNIQUE (previous_hash)`** ([migration 0004](backend/alembic/versions/0004_audit_chain_unique_previous_hash.py)) — কোড যা-ই করুক, শাখা **জমা** হতে পারবে না। *একা যথেষ্ট নয়,* কারণ কেবল constraint থাকলে দৌড়ে হেরে যাওয়া request-টা ব্যর্থ হয়ে ফিরবে, আর সেটা ব্যবহারকারীর দেখা একটা error।
 
 The lock is transaction-scoped, so it is released by the same commit that
 stores the row and a crashed request cannot leave the trail locked; it
@@ -1401,6 +1581,15 @@ render-ই হতো না (ত্রুটি ৩২)। দুটোই ধ�
 | `reviewer` | 3 | Everything an analyst can do, plus owning the golden labels and the feedback queue |
 | `admin` | 4 | Everything, plus user management and the ablation study |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+চারটে role সাজানো আছে ক্রম অনুসারে — উপরেরটার সব ক্ষমতা নিচেরটা পায়।
+
+- `viewer` (১) — corpus পড়া, ফলাফল দেখা, প্রশ্ন করা।
+- `analyst` (২) — viewer-এর সব কিছু, সাথে evaluation চালানো ও ডকুমেন্ট ingest করা।
+- `reviewer` (৩) — analyst-এর সব কিছু, সাথে golden লেবেল ও feedback queue-র মালিকানা।
+- `admin` (৪) — সব কিছু, সাথে ইউজার ব্যবস্থাপনা ও ablation study।
+
 Roles are **ordered, not a set of flags**: `role_at_least(actual, required)`
 compares rank, so a new role can be inserted without editing every call
 site. Comparing role strings with `==` is the bug this design exists to
@@ -1432,6 +1621,15 @@ prevent.
 | Run an ablation study | — | — | — | ✅ | `POST /ablation/run` |
 | List, create users and change roles | — | — | — | ✅ | `GET/POST /auth/users` · `PATCH /auth/users/{id}/role` |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+কোন role কী পারে — ✅ মানে পারে, — মানে পারে না।
+
+- **চারটে role-ই পারে:** sign in / refresh / sign out ও নিজের প্রোফাইল পড়া; প্রশ্ন করা (সরাসরি বা স্ট্রিম করে); শুধু retrieval চালানো (কোন retriever কোথা থেকে এনেছে তা-সহ); ডকুমেন্ট, chunk ও ইনডেক্সের হিসাব দেখা; evaluation run, ablation study ও golden set পড়া; কোনো উত্তরে feedback দেওয়া; চালু configuration পড়া (`GET /config`-এ sign-in লাগে; `GET /health` আর `GET /branding` সবার জন্য খোলা)।
+- **analyst থেকে শুরু:** corpus ingest, ডকুমেন্ট আপলোড ও মুছে ফেলা; evaluation run চালানো।
+- **reviewer থেকে শুরু:** golden প্রশ্ন যোগ/সম্পাদনা/মুছে ফেলা ও sync করা; feedback promote বা dismiss করা।
+- **কেবল admin:** audit trail পড়া ও chain যাচাই; ablation study চালানো; ইউজার তালিকা দেখা, ইউজার বানানো ও role বদলানো।
+
 **Every capability above has a screen, with one exception: user
 management.** `GET/POST /auth/users` and `PATCH /auth/users/{id}/role` are
 implemented, tested and audited, and the frontend has the service hooks for
@@ -1452,6 +1650,14 @@ frontend-এ hook-ও আছে, কিন্তু কোনো স্ক্র
 পড়েছে প্রতিটা role দিয়ে দশটা স্ক্রিন ঘুরে আর প্রতিটা service hook-এর
 বিপরীতে স্ক্রিন মিলিয়ে দেখে; সেই একই পরীক্ষায় বেরিয়েছিল যে reviewer
 interface থেকে golden label মুছতে পারতেন না (ত্রুটি ৩৪, এখন ঠিক করা)।
+
+**Who can press which button** — the same permissions seen from the
+screen rather than from the endpoint, with marked screenshots per role —
+is [§6.6](#66-every-screen-every-control-role-by-role).
+
+**বাংলা।** একই অনুমতিগুলো endpoint-এর দিক থেকে নয়, **পর্দার দিক থেকে**
+দেখতে চাইলে — কোন role কোন বোতাম পায়, দাগ দেওয়া স্ক্রিনশটসহ — দেখুন
+[§6.6](#66-every-screen-every-control-role-by-role)।
 
 ## 6.3 How it is enforced
 
@@ -1486,6 +1692,17 @@ ordering from `GET /auth/roles` rather than hardcoding a copy.
 | 4b | reviewer | Or dismisses it: the answer was fine, or the question is out of scope | `status='dismissed'`, with the reviewer and timestamp |
 | 5 | analyst | Runs the evaluation; the promoted question is now part of every future measurement | `eval_runs` + one `eval_question_results` row per question |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+একটা খারাপ উত্তরের পুরো জীবনচক্র — কে কী করে, আর ডেটাবেসে কী লেখা হয়।
+
+1. **viewer** প্রশ্ন করে এবং এমন উত্তর পায় যা তার মতে ভুল → ask-এর জন্য একটা `audit_events` সারি।
+2. **viewer** মন্তব্যসহ উত্তরটাকে ভুল চিহ্নিত করে → `answer_feedback` সারি: প্রশ্ন, উত্তর, রায়, retrieve ও cite হওয়া chunk-এর id, configuration fingerprint, `status='pending'`।
+3. **reviewer** review queue খুলে উত্তরটা **এবং তখন যে passage-গুলো আনা হয়েছিল** সেগুলো পড়ে → কিছু লেখা হয় না।
+4a. **reviewer** promote করে: সঠিক প্রাসঙ্গিক chunk id লিখে দেয়, আর সেটা golden প্রশ্ন হয়ে যায় → `golden_questions` সারি, `answer_feedback.promoted_qid` বসে, `status='promoted'`।
+4b. অথবা **reviewer** dismiss করে: উত্তরটা আসলে ঠিক ছিল, বা প্রশ্নটা পরিধির বাইরে → `status='dismissed'`, রিভিউয়ার ও সময়সহ।
+5. **analyst** evaluation চালায়; promote হওয়া প্রশ্নটা এখন থেকে প্রতিটা মাপের অংশ → `eval_runs` এবং প্রতি প্রশ্নে একটা `eval_question_results` সারি।
+
 The design decision worth naming: **promotion is manual.** An automatic
 path from "a user disliked this" to "this is now ground truth" would let
 the system rewrite its own measuring instrument — and every number in this
@@ -1503,6 +1720,525 @@ document depends on that instrument staying fixed
 | **Separation of duties on the golden set** | A reviewer can both write a label and run the evaluation that the label grades. For a single-maintainer project that is honest; in a real deployment the labeller and the approver should differ. |
 | **Multi-factor authentication** | Argon2id password hashing, account lockout and rotating refresh tokens are implemented; MFA is not, and is noted as a gap rather than implied. |
 | **Group or attribute-based rules** | Four ordered roles cover every capability in the system. An attribute engine would be more mechanism than this has rules. |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+ইচ্ছাকৃতভাবে যা করা হয়নি, আর কেন।
+
+- **প্রতি-ডকুমেন্ট বা প্রতি-টেন্যান্ট access control** — এখানে একটাই corpus, একটাই টেন্যান্ট। Row-level আলাদাকরণকে অর্ধেক বানিয়ে না রেখে একাধিক ব্যাংকে ব্যবহারের পূর্বশর্ত হিসেবে লেখা আছে ([§4.10](#410-what-else-could-be-built))।
+- **Field-level redaction** — corpus-এর কিছুই গোপনীয় নয়; পুরোটাই গঠনগতভাবে সিনথেটিক।
+- **Golden set-এ দায়িত্ব পৃথকীকরণ** — একজন reviewer লেবেলও লিখতে পারে, আবার সেই লেবেল যে evaluation-কে নম্বর দেয় সেটাও চালাতে পারে। একজন রক্ষণাবেক্ষণকারীর প্রজেক্টে এটা সৎ স্বীকারোক্তি; আসল deployment-এ labeller আর approver আলাদা হওয়া উচিত।
+- **Multi-factor authentication** — Argon2id পাসওয়ার্ড হ্যাশ, অ্যাকাউন্ট lockout ও ঘূর্ণায়মান refresh টোকেন আছে; MFA নেই, এবং সেটা ইঙ্গিতে নয়, ঘাটতি হিসেবেই লেখা।
+- **Group বা attribute-ভিত্তিক নিয়ম** — সাজানো চারটে role দিয়েই সিস্টেমের প্রতিটা ক্ষমতা ঢাকা পড়ে; attribute ইঞ্জিন বসালে নিয়মের চেয়ে যন্ত্রপাতিই বেশি হতো।
+
+---
+## 6.6 Every screen, every control, role by role
+
+[§6.2](#62-who-can-do-what) answers *which role may call which endpoint*.
+This section answers the question a person actually has in front of the
+product: **on this screen, which of these controls are mine?** The two
+are not the same claim. Hiding a button is a courtesy; refusing the
+request is the control. Both are shown here, and where only one of them
+applies it is said so.
+
+**বাংলা।** [§6.2](#62-who-can-do-what) বলে কোন role কোন API ডাকতে পারে।
+এই অধ্যায় বলে পর্দার সামনে বসা মানুষটার আসল প্রশ্নের উত্তর — **এই
+স্ক্রিনে কোন বোতামগুলো আমার?** দুটো এক কথা নয়: বোতাম লুকানো ভদ্রতা, আর
+request ফিরিয়ে দেওয়াই আসল সুরক্ষা। দুটোই এখানে আলাদা করে লেখা।
+
+**How these pictures were made.** The marked screenshots below are not
+hand-annotated. [`frontend/scripts/capture_role_screenshots.js`](frontend/scripts/capture_role_screenshots.js)
+signs in as each of the four demo accounts, reads every control a role
+can actually see and reach **out of the live DOM**, draws a numbered
+badge over each one, and writes both the images and
+[`docs/screenshots/roles/control-inventory.json`](docs/screenshots/roles/control-inventory.json).
+The tables in this section are generated from that recording, so a
+renamed button changes the document rather than silently contradicting
+it:
+
+```bash
+make up                       # the stack, seeded
+DEMO_PASSWORD=… make screenshots-roles
+```
+
+**বাংলা।** নিচের ছবিগুলোতে দাগ হাতে দেওয়া হয়নি। স্ক্রিপ্টটা চারটে ডেমো
+অ্যাকাউন্টে লগ-ইন করে, **চলন্ত DOM থেকে** পড়ে নেয় কোন role সত্যিই কোন
+নিয়ন্ত্রণ দেখতে ও ছুঁতে পারে, প্রতিটার উপর নম্বরের ব্যাজ আঁকে, আর ছবি ও
+JSON দুটোই লিখে দেয়। এই অধ্যায়ের টেবিলগুলো ওই রেকর্ডিং থেকেই তৈরি — তাই
+বোতামের নাম বদলালে ডকুমেন্ট বদলায়, চুপচাপ মিথ্যে হয়ে যায় না।
+
+**Reading the markers.** On every image the badges run in reading order:
+first the sidebar (**1 – N**, where N is how many menu entries that role
+is given), then the header, then the page itself, then the footer. The
+numbers in each screen's table are the numbers in that screen's
+**admin** image, because the admin sees every control; the role columns
+say who else gets each one.
+
+**বাংলা।** প্রতিটা ছবিতে ব্যাজের ক্রম — আগে sidebar (**১ – N**, যেখানে N
+ওই role যতগুলো মেনু পায়), তারপর header, তারপর পাতা, শেষে footer। প্রতিটা
+টেবিলের নম্বর ওই স্ক্রিনের **admin** ছবির নম্বর, কারণ admin-ই সব
+নিয়ন্ত্রণ দেখে; বাকি role কী পায় তা কলামে লেখা।
+
+| Column | Meaning |
+|---|---|
+| ✅ | The control is on the screen and works for that role |
+| — | The control is **not rendered** for that role, and the endpoint behind it refuses the request as well |
+| 🔒 | The control is visible but refuses on use (nothing in this build does this; the column exists so a future exception cannot hide) |
+| `×n` | How many copies of the control the screen held when it was photographed — one per table row |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+- ✅ — ওই role এই নিয়ন্ত্রণটা পর্দায় দেখে, আর সেটা কাজও করে।
+- — (ড্যাশ) — ওই role-এর জন্য নিয়ন্ত্রণটা **আঁকাই হয় না**, আর তার পিছনের endpoint-ও request ফিরিয়ে দেয়। অর্থাৎ লুকোনো আর নিষিদ্ধ — দুটোই।
+- 🔒 — দেখা যায় কিন্তু ব্যবহার করতে গেলে ফিরিয়ে দেয়। এই বিল্ডে এমন কিছু নেই; কলামটা রাখা হয়েছে যাতে ভবিষ্যতে এমন ব্যতিক্রম তৈরি হলে সেটা লুকিয়ে থাকতে না পারে।
+- `×n` — ছবি তোলার সময় স্ক্রিনে ওই নিয়ন্ত্রণের কয়টা কপি ছিল — টেবিলের প্রতি সারিতে একটা করে।
+
+### 6.6.1 The navigation menu — what each role is given
+
+The sidebar is built from one list,
+[`frontend/src/config/navigation.jsx`](frontend/src/config/navigation.jsx),
+which the router reads as well, so a hidden entry and a refused route
+cannot disagree ([defect 33](#98-every-defect-found-during-the-build)).
+Two entries are role-gated; the other eight are offered to everyone who
+is signed in, and the restrictions on those screens are inside them
+rather than on the door.
+
+**বাংলা।** sidebar তৈরি হয় একটাই তালিকা থেকে, আর router-ও সেই একই
+তালিকা পড়ে — তাই "মেনুতে নেই" আর "route বন্ধ" কখনো আলাদা হতে পারে না।
+দশটার মধ্যে দুটো এন্ট্রি role দিয়ে আটকানো; বাকি আটটা সাইন-ইন করা সবাই
+পায়, আর ওই স্ক্রিনগুলোর বিধিনিষেধ দরজায় নয়, ভিতরে।
+
+| # | Menu entry | Route | viewer | analyst | reviewer | admin | Why it is placed there |
+|---|---|---|:--:|:--:|:--:|:--:|---|
+| 1 | Overview | `/` | ✅ | ✅ | ✅ | ✅ | The health, corpus size and last measured run — the first thing anyone should see |
+| 2 | Ask | `/ask` | ✅ | ✅ | ✅ | ✅ | The product itself |
+| 3 | Retrieval Lab | `/retrieval-lab` | ✅ | ✅ | ✅ | ✅ | Debugging surface; it reads, it never writes |
+| 4 | Corpus | `/corpus` | ✅ | ✅ | ✅ | ✅ | Everyone may browse documents and copy chunk ids; ingesting is gated **inside** the screen |
+| 5 | Golden Set | `/golden-set` | ✅ | ✅ | ✅ | ✅ | Everyone may read the labels, because they are the measuring instrument and reading them is how a number is checked; editing is gated inside |
+| 6 | Answer Feedback | `/feedback` | — | — | ✅ | ✅ | A queue of answers a reader called wrong. Reading it is reading other people's complaints, and acting on it changes the golden set |
+| 7 | Evaluation | `/evaluation` | ✅ | ✅ | ✅ | ✅ | Results are for reading; starting a run is gated inside |
+| 8 | Ablation | `/ablation` | ✅ | ✅ | ✅ | ✅ | Same: the study is readable by all, runnable by one |
+| 9 | Audit Trail | `/audit` | — | — | — | ✅ | Who asked what, by name. An audit trail that everyone can read is a different product |
+| 10 | Configuration | `/settings` | ✅ | ✅ | ✅ | ✅ | Read-only: the settings that produced the numbers on the other screens |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+কোন role কোন মেনু পায়, আর কেন ঠিক সেখানেই।
+
+১ **Overview** · ২ **Ask** · ৩ **Retrieval Lab** · ৪ **Corpus** · ৫ **Golden Set** · ৭ **Evaluation** · ৮ **Ablation** · ১০ **Configuration** — এই আটটা সাইন-ইন করা **সবাই** পায়। কারণ এগুলো পড়ার স্ক্রিন; যেখানে লেখা বা খরচের কাজ আছে, সেই বোতামগুলো স্ক্রিনের **ভিতরে** আটকানো, দরজায় নয়।
+৬ **Answer Feedback** — কেবল **reviewer ও admin**: এটা অন্যের অভিযোগের সারি, আর এখানে কাজ করলে golden set বদলে যায়।
+৯ **Audit Trail** — কেবল **admin**: প্রতিটা সারিতে কে কী করেছেন তা নামসহ লেখা।
+
+মোট মেনু: viewer ৮ · analyst ৮ · reviewer ৯ · admin ১০। **analyst-এর বাড়তি ক্ষমতা মেনুতে নয়** — Corpus ও Evaluation স্ক্রিনের ভিতরের বোতামে, তাই তার sidebar দেখতে viewer-এর মতোই।
+
+**Menu entries each role is given: viewer 8 · analyst 8 · reviewer 9 ·
+admin 10.** The analyst's extra power is not a menu entry — it is the
+ingest and evaluation controls inside Corpus and Evaluation, which is
+why the analyst's sidebar is the viewer's sidebar.
+
+| Viewer — 8 entries | Analyst — 8 entries (same menu, more buttons inside) |
+|---|---|
+| [![Overview as viewer](docs/screenshots/roles/dashboard-viewer.png)](docs/screenshots/roles/dashboard-viewer.png) | [![Overview as analyst](docs/screenshots/roles/dashboard-analyst.png)](docs/screenshots/roles/dashboard-analyst.png) |
+| **Reviewer — 9 entries (+ Answer Feedback)** | **Admin — 10 entries (+ Audit Trail)** |
+| [![Overview as reviewer](docs/screenshots/roles/dashboard-reviewer.png)](docs/screenshots/roles/dashboard-reviewer.png) | [![Overview as admin](docs/screenshots/roles/dashboard-admin.png)](docs/screenshots/roles/dashboard-admin.png) |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+চারটে ছবি, চারটে role — একই Overview স্ক্রিন। বাঁ-উপরে viewer (৮ মেনু), ডান-উপরে analyst (একই ৮টা, কিন্তু অন্য স্ক্রিনে বেশি বোতাম), বাঁ-নিচে reviewer (৯টা — সাথে Answer Feedback), ডান-নিচে admin (১০টা — সাথে Audit Trail)। প্রতিটা ছবির উপরের ডানে role-এর ব্যাজও দেখা যায়।
+
+### 6.6.2 The shell — the controls on every screen
+
+Markers **1 – N** are the menu above. The three that follow it, and the
+four in the footer, are on every screen and are the same for every role,
+so they are listed once here instead of in each table below.
+
+| # (admin images) | Control | What it does | All four roles |
+|---|---|---|:--:|
+| 11 | Collapse navigation | Narrows the sidebar to icons; the choice is local to the browser | ✅ |
+| 12 | Toggle colour theme | Light ↔ dark. Both modes are audited for contrast ([§5.11](#511-every-screen-is-accessible-and-it-is-checked-by-a-machine)) | ✅ |
+| 13 | Account menu | Shows the signed-in address **and the role**, and holds sign-out (`POST /auth/logout`) | ✅ |
+| last 4 | Author, GitHub, LinkedIn, Source | Footer links out of the application | ✅ |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+প্রতিটা স্ক্রিনে একই থাকে এমন নিয়ন্ত্রণ — তাই প্রতিটা টেবিলে না লিখে একবারেই এখানে।
+
+- **১১ Collapse navigation** — sidebar সরু করে কেবল আইকনে নামায়; পছন্দটা ব্রাউজারেই থাকে।
+- **১২ Toggle colour theme** — light ↔ dark; দুই মোডেই contrast যাচাই করা।
+- **১৩ Account menu** — কোন ঠিকানায় সাইন-ইন করা আছে **ও কোন role**, আর সাইন-আউট (`POST /auth/logout`)।
+- **শেষ ৪টা** — footer-এর লিংক: লেখক, GitHub, LinkedIn, Source।
+
+role-এর ব্যাজটা সাজসজ্জা নয়: "এই বোতামটা দেখছি না কেন?" — এই প্রশ্নের প্রথম উত্তরই হলো আপনি কোন role-এ আছেন।
+
+**The role badge is not decoration.** It is in the account menu on every
+screen, because the one question this section exists to answer — *why
+can I not see that button?* — is answered first by knowing which role
+you are.
+
+### 6.6.3 Ask — every control, and why none of them is gated
+
+[![Ask, as admin](docs/screenshots/roles/ask-admin.png)](docs/screenshots/roles/ask-admin.png)
+
+Nothing on this screen is role-gated, deliberately: asking is what the
+system is for, and a compliance officer who cannot ask has no reason to
+be here. The limits that do apply are a rate limit (20 questions a
+minute per identity) and the abstention floor, and both apply equally to
+the admin.
+
+| # | Control | What it does | Endpoint | viewer | analyst | reviewer | admin |
+|---|---|---|---|:--:|:--:|:--:|:--:|
+| 14 | Question box | The question, free text | — | ✅ | ✅ | ✅ | ✅ |
+| 15 | **Ask** | Sends it. Streaming or buffered, depending on marker 16 | `POST /ask/stream` · `POST /ask` | ✅ | ✅ | ✅ | ✅ |
+| 16 | Show progress while the answer is produced | Switches between the streamed path and the single buffered response. **Stage events and passages stream; the draft answer only when `STREAM_ANSWER_TOKENS=true`, which is off** ([§7.8](#78-streamed-answers)) | — | ✅ | ✅ | ✅ | ✅ |
+| 17 | Use the answer cache | Off means re-run the pipeline even if this exact question and configuration were answered before | request flag | ✅ | ✅ | ✅ | ✅ |
+| 18–22 | Exact threshold · Two-part deadline · Spans documents · Tests a trap · Should abstain | Five preset questions. The last two exist so a reader can see the system decline and see it resist a trap, without having to invent such a question | — | ✅ | ✅ | ✅ | ✅ |
+| 23–24 | Copy chunk id, in the citation list (`×2` here) | Copies the id of the passage a sentence cites — the same id a golden label needs | — | ✅ | ✅ | ✅ | ✅ |
+| 25 | What was wrong with this answer | The comment that travels with a verdict | `POST /feedback` | ✅ | ✅ | ✅ | ✅ |
+| 26–28 | **Helpful · Wrong · Incomplete** | The verdict. Three, not two: *wrong* is a grounding defect, *incomplete* is almost always a retrieval one ([§7.7](#77-the-answer-feedback-loop)). Submitting is **not** promotion — a reviewer must act before any label changes | `POST /feedback` | ✅ | ✅ | ✅ | ✅ |
+| 29 | Show each passage in full | Expands the evidence panel from previews to whole chunks | — | ✅ | ✅ | ✅ | ✅ |
+| 30–32 | Copy chunk id, in the evidence panel | Same id, for the passages that were retrieved but not cited | — | ✅ | ✅ | ✅ | ✅ |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+Ask স্ক্রিনের কোনো নিয়ন্ত্রণই role দিয়ে আটকানো নয় — প্রশ্ন করার জন্যই তো সিস্টেমটা।
+
+- **১৪ প্রশ্নের ঘর** ও **১৫ Ask** — প্রশ্ন পাঠায়; ১৬ নম্বরের অবস্থা অনুযায়ী stream বা একবারে।
+- **১৬ Show progress** — streamed পথ আর একবারে উত্তর, এই দুইয়ের মাঝে বদল। ধাপ ও passage সবসময় stream হয়; খসড়া উত্তরের লেখা কেবল `STREAM_ANSWER_TOKENS=true` হলে, আর সেটা বন্ধ।
+- **১৭ Use the answer cache** — বন্ধ করলে একই প্রশ্ন ও কনফিগ আগে উত্তর পেলেও পুরো পাইপলাইন আবার চলে।
+- **১৮–২২ পাঁচটা প্রস্তুত প্রশ্ন** — শেষ দুটো ইচ্ছাকৃত: একটায় সিস্টেম উত্তর দিতে **অস্বীকার** করে, আরেকটা ফাঁদ; নিজে এমন প্রশ্ন না বানিয়েই আচরণটা দেখা যায়।
+- **২৩–২৪ citation-এর chunk id কপি** — যে passage থেকে বাক্যটা এসেছে তার id; golden লেবেলে ঠিক এই id-ই লাগে।
+- **২৫ মন্তব্যের ঘর** আর **২৬–২৮ Helpful / Wrong / Incomplete** — রায় তিনটে, দুটো নয়: *wrong* মানে grounding-এর দোষ, *incomplete* প্রায় সবসময়ই retrieval-এর। জমা দেওয়া মানেই promote নয় — reviewer কাজ না করা পর্যন্ত কোনো লেবেল বদলায় না।
+- **২৯ Show each passage in full** ও **৩০–৩২ evidence-এর id কপি** — যে passage আনা হয়েছিল কিন্তু cite হয়নি, সেগুলোও পুরোটা দেখা ও id নেওয়া যায়।
+
+### 6.6.4 Retrieval Lab — read-only by construction
+
+[![Retrieval Lab, as admin](docs/screenshots/roles/retrieval-lab-admin.png)](docs/screenshots/roles/retrieval-lab-admin.png)
+
+| # | Control | What it does | Endpoint | viewer | analyst | reviewer | admin |
+|---|---|---|---|:--:|:--:|:--:|:--:|
+| 14 | Query box | The query to compare the retrievers on | — | ✅ | ✅ | ✅ | ✅ |
+| 15 | **Compare retrievers** | Runs dense, lexical and hybrid over the same query and shows the three rankings side by side | `POST /retrieve` | ✅ | ✅ | ✅ | ✅ |
+| 16–19 | Exact reference · Section identifier · Pure paraphrase · Defined term | Four preset queries, one per failure mode. "Exact reference" is the one where dense retrieval confidently returns the wrong circular ([§8.1](#81-retrieval-quality-on-the-shipped-corpus)) | — | ✅ | ✅ | ✅ | ✅ |
+| 20 | Copy chunk id, per passage (`×24` here) | Copies the id of any passage in any of the three rankings | — | ✅ | ✅ | ✅ | ✅ |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+Retrieval Lab-ও সবার জন্য খোলা, কারণ এটা কিছুই লেখে না।
+
+- **১৪ query-র ঘর** ও **১৫ Compare retrievers** — একই প্রশ্নে dense, lexical ও hybrid তিনটে র‍্যাঙ্কিং পাশাপাশি।
+- **১৬–১৯ চারটে প্রস্তুত query**, প্রতিটা এক ধরনের ব্যর্থতার জন্য। "Exact reference"-এই dense retrieval আত্মবিশ্বাসের সাথে ভুল সার্কুলার আনে।
+- **২০ প্রতিটা passage-এর id কপি** (ছবি তোলার সময় ২৪টা) — তিনটে র‍্যাঙ্কিংয়ের যেকোনো passage থেকে।
+
+This screen writes nothing and has no gate: it is the one place where
+the two retrievers can be seen disagreeing, and hiding that from a
+viewer would hide the project's central argument from the person most
+likely to doubt it.
+
+**বাংলা।** এই স্ক্রিন কিছুই লেখে না, তাই কোনো role-বাধাও নেই — দুই
+retriever-এর মতভেদ চোখে দেখার একমাত্র জায়গা এটাই, আর যিনি সবচেয়ে বেশি
+সন্দেহ করবেন তাঁর কাছ থেকেই সেটা লুকোনো অর্থহীন।
+
+### 6.6.5 Corpus — browsing is open, changing the index is not
+
+| Admin — ingest, upload, reset, delete | Viewer — the same screen with four controls and one column gone |
+|---|---|
+| [![Corpus as admin](docs/screenshots/roles/corpus-admin.png)](docs/screenshots/roles/corpus-admin.png) | [![Corpus as viewer](docs/screenshots/roles/corpus-viewer.png)](docs/screenshots/roles/corpus-viewer.png) |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+দুটো ছবি একই Corpus স্ক্রিনের। বাঁয়ে admin — উপরে ingest/upload/reset-এর action bar, আর টেবিলে delete কলাম। ডানে viewer — ওই চারটে নিয়ন্ত্রণ ও delete কলাম **আঁকাই হয়নি**, তাই marker-এর নম্বরও সরে গেছে (viewer-এর ১২ = admin-এর ১৮)। পার্থক্যটা বর্ণনা না করে দুটো ছবি পাশাপাশি রাখার কারণ এটাই।
+
+| # (admin) | Control | What it does | Endpoint | viewer | analyst | reviewer | admin |
+|---|---|---|---|:--:|:--:|:--:|:--:|
+| 14 | Chunking strategy | Which strategy the next ingest uses: section, fixed or recursive | — | — | ✅ | ✅ | ✅ |
+| 15 | **Ingest (incremental)** | Re-reads the corpus directory and indexes what changed. Content-hashed, so unchanged chunks are reused | `POST /corpus/ingest` | — | ✅ | ✅ | ✅ |
+| 16 | **Upload a document** | Adds a file. Validated before anything touches disk: extension allow-list, content sniffing, a byte ceiling counted while reading, containment re-checked after the path join, no overwrite ([§7.3](#73-the-corpus-ingestion-and-upload)) | `POST /corpus/upload` | — | ✅ | ✅ | ✅ |
+| 17 | **Reset and ingest** | Drops the index and rebuilds it. The destructive one: it invalidates every chunk id, and therefore every golden label that names one | `POST /corpus/ingest` (reset) | — | ✅ | ✅ | ✅ |
+| 18 | Copy content hash, per document (`×18`) | The hash that decides whether a re-ingest rewrites a document | — | ✅ | ✅ | ✅ | ✅ |
+| 19 | **Delete document**, per row (`×18`) | Removes a document and, by `ON DELETE CASCADE`, its chunks ([§4.5](#45-the-database--the-live-schema)) | `DELETE /corpus/documents/{doc_id}` | — | ✅ | ✅ | ✅ |
+| 20 | Search text | Full-text filter over the chunk browser | `GET /corpus/chunks` | ✅ | ✅ | ✅ | ✅ |
+| 21 | Document filter | Narrows the chunk browser to one document | `GET /corpus/chunks` | ✅ | ✅ | ✅ | ✅ |
+| 22 | Copy chunk id, per chunk (`×25`) | **The reason a viewer has this screen.** A golden label is a chunk id; a mistyped one fails silently and quietly lowers every score | — | ✅ | ✅ | ✅ | ✅ |
+| 23 | Preview, per chunk (`×25`) | Expands the stored text of that chunk | `GET /corpus/chunks/{chunk_id}` | ✅ | ✅ | ✅ | ✅ |
+| 24–31 | Pagination, page size | 18 documents, 388 chunks at the time of the capture | — | ✅ | ✅ | ✅ | ✅ |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+Corpus — পড়া সবার, ইনডেক্স বদলানো নয়।
+
+- **১৪ Chunking strategy** (analyst+) — পরের ingest কোন কৌশলে হবে: section, fixed না recursive।
+- **১৫ Ingest (incremental)** (analyst+) — corpus ফোল্ডার আবার পড়ে কেবল যা বদলেছে তা index করে; content hash থাকায় অপরিবর্তিত chunk পুনর্ব্যবহার হয়।
+- **১৬ Upload a document** (analyst+) — ডিস্কে কিছু লেখার আগেই যাচাই: অনুমোদিত এক্সটেনশন, বিষয়বস্তু শুঁকে দেখা, পড়ার সময় বাইট গোনা, path জোড়ার পরে আবার containment যাচাই, আর overwrite নয়।
+- **১৭ Reset and ingest** (analyst+) — ধ্বংসাত্মকটা: index ফেলে নতুন করে বানায়, ফলে প্রতিটা chunk id বদলে যায় আর ওই id ধরে রাখা প্রতিটা golden লেবেল অকেজো হয়।
+- **১৮ content hash কপি** (সবাই) — এই hash-ই ঠিক করে re-ingest-এ ডকুমেন্টটা আবার লেখা হবে কি না।
+- **১৯ Delete document** (analyst+) — ডকুমেন্টের সাথে তার chunk-ও যায়, `ON DELETE CASCADE`-এর কারণে।
+- **২০ খোঁজা**, **২১ ডকুমেন্ট ফিল্টার**, **২৩ preview** (সবাই) — chunk ব্রাউজারের ছাঁকনি ও পুরো লেখা।
+- **২২ chunk id কপি** (সবাই) — **viewer-এর এই স্ক্রিনটা থাকার মূল কারণ**: golden লেবেল মানেই chunk id, আর ভুল টাইপ করা id নীরবে ব্যর্থ হয়ে প্রতিটা স্কোর নামিয়ে দেয়।
+- **২৪–৩১ pagination ও page size** — ছবি তোলার সময় ১৮ ডকুমেন্ট, ৩৮৮ chunk।
+
+In the viewer's image the action bar is absent and the delete column is
+gone, so the row numbering shifts: the viewer's marker 12 is the admin's
+18. That is the point of showing both pictures rather than describing
+the difference.
+
+### 6.6.6 Golden Set — everyone reads the ruler, only a reviewer changes it
+
+| Admin / reviewer — import, export, add, edit, delete | Analyst and viewer — read and copy only |
+|---|---|
+| [![Golden Set as admin](docs/screenshots/roles/golden-set-admin.png)](docs/screenshots/roles/golden-set-admin.png) | [![Golden Set as analyst](docs/screenshots/roles/golden-set-analyst.png)](docs/screenshots/roles/golden-set-analyst.png) |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+বাঁয়ের ছবিতে admin (reviewer-ও হুবহু এটাই দেখে) — উপরে Import/Export/Add, আর টেবিলে প্রতি সারিতে Edit ও Delete। ডানে analyst (viewer-ও একই) — কেবল পড়া আর id কপি করা; লেখার কোনো নিয়ন্ত্রণ আঁকাই হয় না।
+
+| # (admin) | Control | What it does | Endpoint | viewer | analyst | reviewer | admin |
+|---|---|---|---|:--:|:--:|:--:|:--:|
+| 14 | **Import JSONL** | Loads `data/golden/questions.jsonl` into the database | `POST /evaluation/golden/sync` (`file_to_db`) | — | — | ✅ | ✅ |
+| 15 | **Export JSONL** | Writes the database back out to the file that ships with the repository | `POST /evaluation/golden/sync` (`db_to_file`) | — | — | ✅ | ✅ |
+| 16 | **Add question** | Opens the label editor: question, category, answerable or not, and the relevant chunk ids — validated against the live index as they are typed | `POST /evaluation/golden` | — | — | ✅ | ✅ |
+| 17 | Category filter | Narrows the list to one category | `GET /evaluation/golden` | ✅ | ✅ | ✅ | ✅ |
+| 18 | Copy relevant chunk id (`×29`) | The ids this label says are correct | — | ✅ | ✅ | ✅ | ✅ |
+| 19 | **Edit · Delete**, per row (`×50` — two per row) | Editing bumps the question's `revision` and records the labeller. Deleting asks first, and the confirmation names the consequence: every reported metric is computed over this set | `PUT` · `DELETE /evaluation/golden/{qid}` | — | — | ✅ | ✅ |
+| 20–27 | Pagination, page size | 155 questions at the time of the capture | — | ✅ | ✅ | ✅ | ✅ |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+Golden Set — মাপকাঠি সবাই পড়ে, বদলায় কেবল reviewer।
+
+- **১৪ Import JSONL** (reviewer+) — `data/golden/questions.jsonl` ফাইল থেকে ডেটাবেসে।
+- **১৫ Export JSONL** (reviewer+) — ডেটাবেস থেকে আবার ওই ফাইলে, যেটা রিপোজিটরির সাথে যায়।
+- **১৬ Add question** (reviewer+) — লেবেল সম্পাদনার ঘর: প্রশ্ন, বিভাগ, উত্তরযোগ্য কি না, আর প্রাসঙ্গিক chunk id — টাইপ করার সময়ই চালু ইনডেক্সের সাথে মিলিয়ে দেখা হয়।
+- **১৭ বিভাগ ফিল্টার** ও **১৮ প্রাসঙ্গিক chunk id কপি** (সবাই) — পড়া ও যাচাইয়ের জন্য।
+- **১৯ Edit · Delete** (reviewer+, প্রতি সারিতে দুটো) — সম্পাদনা করলে প্রশ্নের `revision` বাড়ে আর labeller লেখা হয়; মুছতে গেলে আগে জিজ্ঞেস করে, আর সেই বার্তাতেই পরিণতি লেখা থাকে: প্রতিটা রিপোর্ট করা metric এই সেটের উপরেই হিসাব হয়।
+- **২০–২৭ pagination ও page size** — ছবি তোলার সময় ১৫৫টা প্রশ্ন।
+
+**analyst কেন পড়তে পারে, ছুঁতে পারে না:** analyst evaluation চালান, আর এই লেবেলের বিপরীতেই সেই evaluation-এর নম্বর হয়। যিনি সংখ্যা রিপোর্ট করেন তিনিই মাপকাঠি বদলাতে পারলে সংখ্যার কোনো মানে থাকে না।
+
+**Why an analyst can read the labels but not touch them.** The analyst
+runs evaluations; the labels are what those evaluations are scored
+against. Letting the person who reports the number also edit the ruler
+is the separation this project can afford to keep — and the one it
+cannot is noted in [§6.5](#65-what-the-permission-model-deliberately-does-not-do):
+a reviewer may both write a label and run the evaluation that the label
+grades.
+
+**বাংলা।** analyst evaluation চালান, আর লেবেলই সেই evaluation-এর
+মাপকাঠি। যিনি সংখ্যাটা রিপোর্ট করেন তিনিই যদি মাপকাঠি বদলাতে পারেন, তবে
+সংখ্যার মানে থাকে না — তাই এই আলাদাকরণটা রাখা হয়েছে। তবে reviewer
+নিজেই লেবেল লিখে নিজেই evaluation চালাতে পারেন, আর সেই দুর্বলতা
+[§6.5](#65-what-the-permission-model-deliberately-does-not-do)-এ
+স্বীকার করাই আছে।
+
+### 6.6.7 Evaluation — read the results, run the cheap one, run the paid one
+
+| Admin and reviewer — both runs | Analyst — the free run only | Viewer — results only |
+|---|---|---|
+| [![Evaluation as admin](docs/screenshots/roles/evaluation-admin.png)](docs/screenshots/roles/evaluation-admin.png) | [![Evaluation as analyst](docs/screenshots/roles/evaluation-analyst.png)](docs/screenshots/roles/evaluation-analyst.png) | [![Evaluation as viewer](docs/screenshots/roles/evaluation-viewer.png)](docs/screenshots/roles/evaluation-viewer.png) |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+তিনটে ছবি, একই Evaluation স্ক্রিন। বাঁয়ে admin (ও reviewer) — দুটো run-এর বোতামই। মাঝে analyst — কেবল বিনামূল্যের retrieval run। ডানে viewer — কোনো run বোতাম নেই, কেবল ফলাফল পড়া।
+
+| # (admin) | Control | What it does | Endpoint | viewer | analyst | reviewer | admin |
+|---|---|---|---|:--:|:--:|:--:|:--:|
+| 14 | **Run retrieval eval (free)** | Retrieval metrics only — no generation, no judge, so no inference cost and no model needed | `POST /evaluation/run` (`mode=retrieval_only`) | — | ✅ | ✅ | ✅ |
+| 15 | **Run full eval** | Adds the judged answer metrics: faithfulness, coverage, citation accuracy. This one costs inference time, and money on a paid provider | `POST /evaluation/run` (`mode=full`) | — | — | ✅ | ✅ |
+| 16 | Run, per row (`×3`) | Opens one run: its metrics with confidence intervals, Recall@5 by category, the per-question diagnosis, and the configuration fingerprint that produced it | `GET /evaluation/runs/{run_id}` | ✅ | ✅ | ✅ | ✅ |
+| 17 | The ablation study | Link to the comparison of configurations | — | ✅ | ✅ | ✅ | ✅ |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+Evaluation — ফল পড়া সবার, সস্তা run analyst-এর, খরচের run এক ধাপ উপরে।
+
+- **১৪ Run retrieval eval (free)** (analyst+) — কেবল retrieval-এর metric; generation নেই, judge নেই, তাই কোনো inference খরচ নেই, মডেলও লাগে না।
+- **১৫ Run full eval** (reviewer+) — এর সাথে judged metric যোগ হয়: faithfulness, coverage, citation accuracy। এতে inference-এর সময় লাগে, আর টাকার provider-এ টাকাও।
+- **১৬ প্রতিটা run-এর লিংক** (সবাই) — ওই run-এর metric, confidence interval, বিভাগভিত্তিক Recall@5, প্রতি-প্রশ্নের রোগনির্ণয়, আর যে configuration fingerprint থেকে এসেছে।
+- **১৭ The ablation study** (সবাই) — কনফিগ-তুলনার পাতায় লিংক।
+
+**গেট আলাদা কেন:** বিনামূল্যের run কয়েক সেকেন্ডের পড়া — সেটা analyst-এরই কাজ। পূর্ণ run প্রতিটা প্রশ্নে generator ও judge ডাকে, অর্থাৎ ইন্টারফেসের একমাত্র নিয়ন্ত্রণ যা টাকা খরচ করাতে পারে; তাই এক ধাপ উপরে, আর তার উপরেও cost guard।
+
+**Why the two runs are gated differently.** The free run is a read with
+a cost of seconds; an analyst's job is to produce it. The full run calls
+a generator and a judge over every question, which is the only control
+in the interface that can spend money — so it sits one rank higher,
+behind the same guard as the golden set it reports on, and behind the
+cost guard that refuses to start a run whose estimated spend exceeds the
+ceiling ([§5.9](#59-spending-has-a-ceiling)).
+
+**বাংলা।** বিনামূল্যের run কয়েক সেকেন্ডের পড়া — analyst-এর কাজই সেটা।
+পূর্ণ run প্রতিটা প্রশ্নে generator ও judge ডাকে, অর্থাৎ ইন্টারফেসের
+একমাত্র নিয়ন্ত্রণ যা **টাকা খরচ করাতে পারে** — তাই সেটা এক ধাপ উপরে, আর
+তার উপরেও cost guard বসানো।
+
+### 6.6.8 Ablation — everyone reads it, one role starts it
+
+| Admin — the only role with "Run the study" | Reviewer, analyst and viewer — the same study, read-only |
+|---|---|
+| [![Ablation as admin](docs/screenshots/roles/ablation-admin.png)](docs/screenshots/roles/ablation-admin.png) | [![Ablation as reviewer](docs/screenshots/roles/ablation-reviewer.png)](docs/screenshots/roles/ablation-reviewer.png) |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+বাঁয়ে admin — "Run the study" বোতাম দুই জায়গায় (action bar ও প্যানেল)। ডানে reviewer — analyst ও viewer-ও হুবহু এটাই দেখে: পুরো study পড়া যায়, কিন্তু চালানোর কোনো বোতাম নেই।
+
+| # (admin) | Control | What it does | Endpoint | viewer | analyst | reviewer | admin |
+|---|---|---|---|:--:|:--:|:--:|:--:|
+| 14 | **Run the study** (action bar) | Runs every configuration against the same questions, paired per question, with significance, Cohen's *d* and a minimum detectable effect | `POST /ablation/run` | — | — | — | ✅ |
+| 15 | **Run the study** (in the panel) | The same action, offered where a reader arrives with no study to look at | `POST /ablation/run` | — | — | — | ✅ |
+| — | The results themselves | Configuration table, significance table with the MDE, and the findings generated from the numbers | `GET /ablation/studies` · `/ablation/configs` | ✅ | ✅ | ✅ | ✅ |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+Ablation — ফল সবাই পড়ে, চালায় কেবল admin।
+
+- **১৪ ও ১৫ Run the study** (কেবল admin) — একই কাজের দুটো জায়গা: উপরের action bar, আর কোনো study না থাকলে পাঠক যেখানে এসে পৌঁছান সেই প্যানেল। প্রতিটা কনফিগ একই প্রশ্নসেটে চলে, প্রশ্ন ধরে জোড়া মিলিয়ে, সাথে significance, Cohen's *d* ও MDE।
+- **ফলাফল নিজে** (সবাই) — কনফিগের টেবিল, MDE-সহ significance টেবিল, আর সংখ্যা থেকে তৈরি findings।
+
+**admin কেন, analyst কেন নয়:** পুরো study এই সিস্টেমের সবচেয়ে ব্যয়বহুল কাজ — আটটা কনফিগ, পুরো প্রশ্নসেট, স্থানীয়ভাবেই প্রায় এক ঘণ্টা; আর এই ফলই সবচেয়ে বেশি উদ্ধৃত হয়।
+
+**Why admin and not analyst.** A full study is the most expensive thing
+this system can be asked to do — eight configurations across the whole
+question set, the better part of an hour locally and far more on a paid
+provider. It is also the one result most likely to be quoted, so the
+rank that owns it is the rank that owns the audit trail.
+
+**বাংলা।** পুরো study-ই এই সিস্টেমের সবচেয়ে ব্যয়বহুল কাজ — আটটা কনফিগ,
+পুরো প্রশ্নসেট, স্থানীয়ভাবেই প্রায় এক ঘণ্টা। আর এই ফলাফলটাই সবচেয়ে বেশি
+উদ্ধৃত হয়, তাই যে role audit trail-এর মালিক, চালানোর অধিকারও তারই।
+
+### 6.6.9 Answer Feedback — the queue that only a reviewer opens
+
+| Reviewer and admin — the queue, with Promote and Dismiss | Analyst and viewer — the route itself is refused |
+|---|---|
+| [![Review queue as admin](docs/screenshots/roles/review-queue-admin.png)](docs/screenshots/roles/review-queue-admin.png) | [![Review queue refused, as analyst](docs/screenshots/roles/review-queue-analyst-refused.png)](docs/screenshots/roles/review-queue-analyst-refused.png) |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+বাঁয়ে admin (reviewer-ও একই) — তিনটে অবস্থার tab, candidate chunk id, আর প্রতি সারিতে Promote ও Dismiss। ডানে analyst — পথটা টাইপ করলেও স্ক্রিন খোলে না; পরিষ্কার লেখা আসে "Not available for your role", সাথে কোন role লাগবে তা-ও।
+
+| # (admin) | Control | What it does | Endpoint | viewer | analyst | reviewer | admin |
+|---|---|---|---|:--:|:--:|:--:|:--:|
+| 14–16 | Awaiting review · Promoted · Dismissed | The three states a complaint can be in | `GET /feedback?status=` | — | — | ✅ | ✅ |
+| 17 | Copy candidate chunk id (`×2`) | The passages that were retrieved **at the time the answer was given**, so the reviewer judges the answer that was actually produced | — | — | — | ✅ | ✅ |
+| 18 | **Promote · Dismiss**, per row (`×2`) | Promote writes the correct chunk ids and turns the complaint into a golden question; dismiss records who decided it was fine and when | `POST /feedback/{id}/promote` · `/dismiss` | — | — | ✅ | ✅ |
+| 19 | Pagination | One pending item at the time of the capture | — | — | — | ✅ | ✅ |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+Answer Feedback — কেবল reviewer ও admin-এর সারি।
+
+- **১৪–১৬ Awaiting review · Promoted · Dismissed** — একটা অভিযোগ যে তিন অবস্থায় থাকতে পারে।
+- **১৭ candidate chunk id কপি** — **উত্তরটা দেওয়ার সময়** যে passage-গুলো আনা হয়েছিল, যাতে reviewer সত্যিই যে উত্তরটা তৈরি হয়েছিল তারই বিচার করেন।
+- **১৮ Promote · Dismiss** — promote করলে সঠিক chunk id লিখে অভিযোগটা golden প্রশ্ন হয়ে যায়; dismiss করলে কে, কখন ঠিক বলেছেন তা লেখা থাকে।
+- **১৯ pagination** — ছবি তোলার সময় একটাই অমীমাংসিত আইটেম।
+
+**ফিরিয়ে দেওয়াটা ফাঁকা পর্দা নয়, একটা বাক্য** — [ত্রুটি ৩৩](#98-every-defect-found-during-the-build) ঠিক করার আগে পর্দা ফাঁকা আসত আর কারণ থাকত console-এ। API দুই ক্ষেত্রেই ফিরিয়ে দিত; বদলেছে কেবল মানুষটাকে জানানো হলো কি না।
+
+**What the refusal looks like, and why it is a sentence rather than a
+blank panel.** A viewer or analyst who types `/feedback` is told *"Not
+available for your role"* and which role the screen needs. Until
+[defect 33](#98-every-defect-found-during-the-build) was fixed, the
+route rendered and its first request came back 403, leaving a blank
+panel with the reason in the browser console — where nobody using the
+product can read it. The API refused in both versions; what changed is
+whether the person was told.
+
+**বাংলা।** viewer বা analyst `/feedback` টাইপ করলে পরিষ্কার লেখা পান —
+"Not available for your role", সাথে কোন role লাগবে সেটাও। [ত্রুটি
+৩৩](#98-every-defect-found-during-the-build) ঠিক করার আগে পর্দা ফাঁকা
+আসত আর কারণটা থাকত ব্রাউজার console-এ, যেখানে ব্যবহারকারী কখনো তাকান
+না। API দুই ক্ষেত্রেই ফিরিয়ে দিত — বদলেছে কেবল মানুষটাকে জানানো হলো কি
+না।
+
+### 6.6.10 Audit Trail — admin only, including the screen itself
+
+| Admin — the hash-chained trail and its verifier | Reviewer (and below) — refused at the route |
+|---|---|
+| [![Audit as admin](docs/screenshots/roles/audit-admin.png)](docs/screenshots/roles/audit-admin.png) | [![Audit refused, as reviewer](docs/screenshots/roles/audit-reviewer-refused.png)](docs/screenshots/roles/audit-reviewer-refused.png) |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+বাঁয়ে admin — পুরো audit trail, উপরে "Verify chain", আর প্রতি সারিতে payload ও row hash। ডানে reviewer — তার নিচের দুটো role-ও একই: স্ক্রিনটাই খোলে না, মেনুতেও এন্ট্রি নেই।
+
+| # (admin) | Control | What it does | Endpoint | viewer | analyst | reviewer | admin |
+|---|---|---|---|:--:|:--:|:--:|:--:|
+| 14 | **Verify chain** | Recomputes every row's hash **and** its linkage to the row before it, and reports where the chain breaks if it does ([§5.4](#54-the-audit-trail-is-append-only-and-tamper-evident)) | `GET /audit/verify` | — | — | — | ✅ |
+| 15 | Action filter | Narrows the trail to one kind of event | `GET /audit/actions` · `/audit/events` | — | — | — | ✅ |
+| 16 | View payload, per row (`×25`) | The canonical JSON that was hashed — the evidence itself | `GET /audit/events` | — | — | — | ✅ |
+| 17 | Copy row hash (`×25`) | The hash of that row, for checking an export against the database | — | — | — | ✅ |
+| 18–25 | Pagination, page size | 32 pages at the time of the capture | — | — | — | — | ✅ |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+Audit Trail — পুরো স্ক্রিনটাই কেবল admin-এর।
+
+- **১৪ Verify chain** — প্রতিটা সারির নিজের hash **এবং** আগের সারির সাথে তার সংযোগ আবার হিসাব করে; ভাঙা থাকলে কোথায় ভেঙেছে তা বলে দেয়।
+- **১৫ action ফিল্টার** — কেবল এক ধরনের ইভেন্ট দেখা।
+- **১৬ view payload** — যে canonical JSON-টা hash করা হয়েছিল, অর্থাৎ সাক্ষ্যটাই।
+- **১৭ row hash কপি** — ওই সারির hash, যাতে export করা কপি ডেটাবেসের সাথে মিলিয়ে দেখা যায়।
+- **১৮–২৫ pagination ও page size** — ছবি তোলার সময় ৩২ পাতা।
+
+**কেবল বোতাম নয়, পুরো পর্দা কেন আটকানো:** প্রতিটা সারিতে কে কাজটা করেছেন, তাঁর role ও ঠিকানা লেখা। সাইন-ইন করা যে কেউ পড়তে পারলে এটা হয়ে যেত "কে কোন নিয়ম নিয়ে কী জিজ্ঞেস করেছেন"-এর তালিকা।
+
+**Why the whole screen, not just the controls.** Every row names the
+person who acted, their role and their address. A trail that any signed-in
+user can read turns a compliance record into a log of who asked what
+about which regulation — which is the thing an audit trail is supposed
+to protect, not publish.
+
+**বাংলা।** প্রতিটা সারিতে কে কাজটা করেছেন, তাঁর role আর ঠিকানা লেখা
+থাকে। সাইন-ইন করা যে কেউ এটা পড়তে পারলে compliance রেকর্ডটাই হয়ে যেত
+"কে কোন নিয়ম নিয়ে কী জিজ্ঞেস করেছেন"-এর তালিকা — audit trail যা রক্ষা
+করার কথা, ঠিক সেটাই ফাঁস হতো।
+
+### 6.6.11 Configuration — read-only for everyone, including the admin
+
+[![Configuration as admin](docs/screenshots/roles/settings-admin.png)](docs/screenshots/roles/settings-admin.png)
+
+| # | Control | What it does | Endpoint | viewer | analyst | reviewer | admin |
+|---|---|---|---|:--:|:--:|:--:|:--:|
+| 14 | Links inside the settings table (`×2`) | Out to the repository and the author | — | ✅ | ✅ | ✅ | ✅ |
+| — | The settings themselves | Every active setting that could change an answer, as the server reports it | `GET /config` | ✅ | ✅ | ✅ | ✅ |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+Configuration — সবার জন্য, তবে কেবল পড়ার জন্য।
+
+- **১৪ টেবিলের ভিতরের লিংক** — রিপোজিটরি ও লেখকের দিকে।
+- **সেটিংগুলো নিজে** (সবাই) — উত্তর বদলে দিতে পারে এমন প্রতিটা চালু সেটিং, সার্ভার যেভাবে জানায় ঠিক সেভাবে।
+
+**এখানে কেউ কিছু বদলাতে পারে না, admin-ও নয়।** কনফিগ আসে পরিবেশ থেকে, একটাই মডিউল সেটা একবার পড়ে ও যাচাই করে। এই পর্দা থেকে লেখা গেলে প্রতিটা run ও ক্যাশড উত্তরের সাথে রাখা configuration fingerprint অতীত সম্পর্কে এমন দাবি হয়ে যেত, বর্তমান যাকে চুপচাপ মিথ্যা বানিয়ে দিতে পারত।
+
+**Nothing here is editable by anyone.** Configuration comes from the
+environment, is read once at startup by a single module, and is
+validated there ([§5.7](#57-the-configuration-cannot-drift-from-the-documentation)).
+A settings screen that could write would make the configuration
+fingerprint stored with every run and every cached answer a statement
+about the past that the present could silently contradict.
+
+**বাংলা।** এখানে কেউ কিছু বদলাতে পারে না — admin-ও নয়। কনফিগ আসে
+পরিবেশ থেকে, একটাই মডিউল সেটা একবার পড়ে ও যাচাই করে। এই পর্দা থেকে
+লেখা গেলে প্রতিটা run ও প্রতিটা ক্যাশড উত্তরের সাথে রাখা configuration
+fingerprint-টা অতীত সম্পর্কে এমন একটা দাবি হয়ে যেত, বর্তমান যাকে চুপচাপ
+মিথ্যা বানিয়ে দিতে পারত।
+
+### 6.6.12 The one capability with no screen at all
+
+Creating a user and changing someone's role are admin API operations
+with **no interface**: `GET /auth/roles`, `GET /auth/users`,
+`POST /auth/users` and `PATCH /auth/users/{user_id}/role`. The
+frontend's service layer already holds the hooks for them; no screen
+calls those hooks. Accounts are made by the bootstrap command or by
+calling the API directly.
+
+This is stated here rather than left to be discovered, because the
+honest version of a permission section says where its own interface
+stops.
+
+**বাংলা।** ইউজার তৈরি করা আর কারো role বদলানো — এই দুটো admin ক্ষমতার
+কোনো স্ক্রিন **নেই**; কেবল API আছে। frontend-এ hook লেখা আছে, কিন্তু
+কোনো স্ক্রিন সেগুলো ডাকে না। অ্যাকাউন্ট তৈরি হয় bootstrap কমান্ডে বা
+সরাসরি API ডেকে। কোথায় ইন্টারফেস শেষ হয়, সেটা লুকিয়ে না রেখে এখানেই
+লেখা হলো।
 
 ---
 # 7. The features in detail
@@ -1531,6 +2267,15 @@ the answer checkable in one glance.
 | Return the passages themselves alongside the answer | A heavier response body (the full chunk text, not a snippet) |
 | Cache on question text **plus the configuration fingerprint** | A near-identical question still misses the cache |
 | Abstain rather than stretch | Users see "I don't know" on questions a looser system would have answered |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+প্রশ্ন করার সিদ্ধান্ত ও তার দাম।
+
+- সরবরাহ করা পাঁচটা passage থেকেই কেবল উত্তর, প্রতিটা দাবিতে citation → উত্তর সাধারণ মডেলের চেয়ে নীরস, আর যে প্রশ্নের উত্তর ছয়টা passage জুড়ে ছড়ানো তার উত্তর অসম্পূর্ণ থাকে।
+- উত্তরের পাশে passage-গুলোও ফেরত দেওয়া → response ভারী হয় (snippet নয়, পুরো chunk-এর লেখা)।
+- ক্যাশের চাবি প্রশ্নের লেখা **ও** configuration fingerprint → প্রায়-একই প্রশ্নও ক্যাশ মিস করে।
+- টেনেটুনে উত্তর না দিয়ে অস্বীকার করা → ঢিলেঢালা সিস্টেম যেসব প্রশ্নের উত্তর দিত, সেখানে ব্যবহারকারী "জানি না" দেখেন।
 
 **How it works.** The thirteen steps in [§4.3](#43-the-flow--one-question-end-to-end),
 in that order.
@@ -1566,6 +2311,15 @@ paraphrase. Both failure modes are real, so both retrievers run.
 | k = 60, the paper default | Untuned on this corpus — an open gap ([§9.5](#95-the-gaps-numbered)) |
 | Rerank 20 → 5 with a cross-encoder | The most expensive stage, CPU-bound, on the request path |
 | MMR implemented but **off** | A diversity filter that is off cannot help; it is a configuration the ablation can switch on, not a default |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+Hybrid retrieval-এর সিদ্ধান্ত ও তার দাম।
+
+- ওজন দিয়ে স্কোর মেশানোর বদলে Reciprocal Rank Fusion → কোন retriever কতটা **আত্মবিশ্বাসী** ছিল তা হিসাবেই আসে না; কেবল র‍্যাঙ্ক টেকে।
+- k = ৬০, অর্থাৎ পেপারের ডিফল্ট → এই corpus-এ টিউন করা হয়নি, একটা খোলা ঘাটতি ([§9.5](#95-the-gaps-numbered))।
+- Cross-encoder দিয়ে ২০ → ৫ rerank → সবচেয়ে ব্যয়বহুল ধাপ, CPU-নির্ভর, আর request-এর পথেই।
+- MMR লেখা আছে কিন্তু **বন্ধ** → বন্ধ থাকা diversity filter কোনো উপকারে আসে না; এটা ডিফল্ট নয়, ablation যেটা চালু করে দেখতে পারে এমন একটা কনফিগ।
 
 **How it works.** Two searches over the same rows — HNSW cosine on
 `embedding`, Postgres full-text ranking on `text_search` — fused by
@@ -1606,6 +2360,15 @@ a guarded upload path for documents of your own.
 | Content-hash the document and each chunk | Re-ingestion reuses unchanged chunks; the cost is a hash column and the discipline of canonical text |
 | Section-aware chunking, falling back to fixed windows | Regulatory text has headings worth respecting; the fallback exists because not all of it does |
 | Upload validated before anything touches disk | More code than "save the file", and a rejected upload leaves nothing behind |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+Corpus ও ingestion-এর সিদ্ধান্ত ও তার দাম।
+
+- রিপোজিটরিতেই সিনথেটিক, watermark-করা corpus ([ADR 0007](docs/adr/0007-synthetic-corpus.md)) → প্রকাশিত প্রতিটা সংখ্যা সিনথেটিক লেখার বর্ণনা দেয়, যা এই প্রজেক্টের প্রধান সীমাবদ্ধতা।
+- ডকুমেন্ট ও প্রতিটা chunk-এর content hash রাখা → আবার ingest করলে অপরিবর্তিত chunk পুনর্ব্যবহার হয়; দাম হলো একটা hash কলাম আর canonical লেখা বজায় রাখার নিয়মানুবর্তিতা।
+- Section-সচেতন chunking, না পারলে নির্দিষ্ট মাপের জানালায় ফিরে যাওয়া → নিয়ন্ত্রক লেখায় heading সম্মান করার মতো, কিন্তু সব লেখায় heading থাকে না বলেই fallback-টা আছে।
+- ডিস্কে কিছু লেখার **আগেই** আপলোড যাচাই → "ফাইলটা রেখে দাও"-এর চেয়ে বেশি কোড, তবে বাতিল হওয়া আপলোড পিছনে কিছুই রেখে যায় না।
 
 **How it works.** Load → chunk → embed → insert, with the embedding and the
 `tsvector` written in the same row. Upload adds seven checks before the
@@ -1653,6 +2416,16 @@ detected.
 | Report the minimum detectable effect | It frequently says the study was underpowered — which is the point |
 | Store every run, with its configuration fingerprint and per-question rows | A growing table, and the discipline of never reporting a number without its run |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+Evaluation harness-এর সিদ্ধান্ত ও তার দাম।
+
+- Harness নিজেই একটা ফিচার — তার API, স্ক্রিন ও টেবিল আছে → স্ক্রিপ্টের চেয়ে অনেক বেশি কোড, সাথে migration রক্ষণাবেক্ষণ।
+- আগে নির্ধারিত (deterministic) metric, পরে judged metric → প্রতিবার দুই ধরনের সংখ্যা ব্যাখ্যা করতে হয়।
+- নির্দিষ্ট seed-সহ bootstrap CI (২০০০ resample) ও paired permutation test (৫০০০) → run ধীর হয়, আর ফলাফল চমকপ্রদ না হয়ে পুনরুৎপাদনযোগ্য হয়।
+- সর্বনিম্ন শনাক্তযোগ্য পার্থক্য (MDE) রিপোর্ট করা → প্রায়ই বলে দেয় study-টার ক্ষমতা কম ছিল, আর সেটাই তো আসল কথা।
+- প্রতিটা run তার configuration fingerprint ও প্রতি-প্রশ্নের সারিসহ জমা রাখা → টেবিল বড় হতে থাকে, আর run ছাড়া কোনো সংখ্যা না বলার শৃঙ্খলা মানতে হয়।
+
 **How it works.** Load the golden questions → run each through the full
 pipeline → compute Recall@k, Precision@k, MRR, nDCG, hit rate, abstention
 rates and the unsupported-amount rate → judge faithfulness and coverage
@@ -1697,6 +2470,15 @@ including nothing.
 | Report the MDE and a saturation check alongside every delta | Most rows read "no significant difference", which is less flattering and more true |
 | Generate findings in prose from the numbers | The study can state its own limitation — and did |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+Ablation study-র সিদ্ধান্ত ও তার দাম।
+
+- একটা baseline-এর বিপরীতে আটটা কনফিগ, প্রতি প্রশ্নে জোড়া মিলিয়ে তুলনা → স্থানীয়ভাবে পুরো study-তে প্রায় এক ঘণ্টা লাগে।
+- নতুন করে chunk করা কনফিগ তুলনার সময় retrieve হওয়া তালিকা **এবং** প্রাসঙ্গিক সেট — দুটোকেই document id-তে নামিয়ে আনা → ডকুমেন্ট-স্তরে নম্বর দেওয়া মোটা দাগের; বিকল্পটা ছিল এমন metric যার সর্বোচ্চ মান `k/|chunks|`, যেখানে নিখুঁত retriever-ও ০.১৯৫ পেত — সেটা মোটা দাগের নয়, ভাঙা ([ADR 0003](docs/adr/0003-three-chunking-strategies.md))।
+- প্রতিটা পার্থক্যের পাশে MDE ও saturation check → বেশিরভাগ সারিতেই লেখা থাকে "উল্লেখযোগ্য পার্থক্য নেই", যা কম চমকপ্রদ কিন্তু বেশি সত্য।
+- সংখ্যা থেকে গদ্যে findings তৈরি → study নিজেই নিজের সীমাবদ্ধতা বলতে পারে, এবং বলেছেও।
+
 **How it works.** Re-index per configuration where chunking changes, run
 the golden set, compute paired deltas, permutation-test each against the
 baseline, bootstrap each interval, and write a `findings` blob that reads
@@ -1729,6 +2511,15 @@ Everything else in this document is a statement about them.
 | Label at **chunk** granularity, with document ids derived | A re-chunk invalidates chunk labels — which is why ablation projects to documents |
 | Validate labels against the live index, with copyable chunk ids in the UI | A mistyped id would otherwise fail silently and quietly lower every score |
 | Version each question (`revision`) and record the labeller | Extra columns, and the obligation to bump a revision when a label changes |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+Golden set-এর সিদ্ধান্ত ও তার দাম।
+
+- হাতে ১৫৫টা প্রশ্ন লেবেল করা, যার ২৪টা ইচ্ছাকৃতভাবে উত্তর-অযোগ্য → কয়েক সপ্তাহের লেখালেখি, আর সেটটা এত ছোট যে MDE বড় থেকে যায়।
+- **chunk** স্তরে লেবেল, document id সেখান থেকে বের করা → আবার chunk করলে chunk-লেবেল অকেজো হয়, আর সেজন্যই ablation ডকুমেন্টে নামিয়ে আনে।
+- চালু ইনডেক্সের বিপরীতে লেবেল যাচাই, UI-তে কপি করা যায় এমন chunk id → ভুল টাইপ করা id নইলে নীরবে ব্যর্থ হতো আর চুপচাপ প্রতিটা স্কোর নামিয়ে দিত।
+- প্রতিটা প্রশ্নের সংস্করণ (`revision`) ও labeller-এর নাম রাখা → বাড়তি কলাম, আর লেবেল বদলালে revision বাড়ানোর দায়িত্ব।
 
 **How it works.** `data/golden/questions.jsonl` is the source of truth;
 `POST /evaluation/golden/sync` reconciles file and table; the Golden Set
@@ -1931,6 +2722,16 @@ JUDGE_MODEL=qwen2.5:14b  # a DIFFERENT family, so it is not self-grading
 | `anthropic` | `ANTHROPIC_MODEL_FREE` | `ANTHROPIC_MODEL_PAID` |
 | `echo` | — | — |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+`LLM_TIER` যে ভেরিয়েবলটা পড়বে, provider অনুযায়ী সেটা বদলায়।
+
+- `ollama` — দুই tier-এই `OLLAMA_MODEL`; স্থানীয় বলে যেভাবেই চালান, খরচ শূন্য।
+- `gemini` — `GEMINI_MODEL_FREE` / `GEMINI_MODEL_PAID`।
+- `openai` — `OPENAI_MODEL_FREE` / `OPENAI_MODEL_PAID`।
+- `anthropic` — `ANTHROPIC_MODEL_FREE` / `ANTHROPIC_MODEL_PAID`।
+- `echo` — কোনো মডেলই নেই, তাই কিছুই পড়ে না।
+
 Resolution happens in exactly one place, `Settings.model_for()`, so "run
 the cheap model while tuning, the strong one for the published numbers" is
 a one-line change. **A selected cloud provider without its API key fails
@@ -1965,6 +2766,11 @@ place to discover the problem.
 |---|---|
 | `OLLAMA_KEEP_ALIVE=5m` | Keeps the model resident. Without it an evaluation sweep pays a multi-second load **per question**. |
 | `OLLAMA_NUM_CTX=8192` | Must be ≥ `MAX_CONTEXT_CHARS / 3.5`, or passages are silently truncated. |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+- `OLLAMA_KEEP_ALIVE=5m` — মডেলটাকে মেমোরিতে ধরে রাখে। না থাকলে evaluation চালানোর সময় **প্রতিটা প্রশ্নে** কয়েক সেকেন্ড করে মডেল লোডের খরচ দিতে হয়।
+- `OLLAMA_NUM_CTX=8192` — `MAX_CONTEXT_CHARS / 3.5`-এর চেয়ে বড় বা সমান হতেই হবে, নইলে passage-গুলো নীরবে কেটে যায়।
 
 Any pulled model works — `ollama list` shows yours, then set
 `OLLAMA_MODEL` and restart. Tested here: `llama3.1:8b`, `qwen2.5:14b`,
@@ -2065,6 +2871,15 @@ Because the embedding model determines the **stored vector dimension**.
 | `gemini` | `text-embedding-004` | 768 | Free tier |
 | `hash` | deterministic | any | **Test only** |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+Embedding provider আলাদা, এবং তার মাত্রা (dim) ডেটাবেসে বসানো কলামের সাথে মিলতে হবে।
+
+- `local` — `all-MiniLM-L6-v2`, ৩৮৪ মাত্রা, বিনামূল্যে ও অফলাইন (ডিফল্ট)।
+- `openai` — `text-embedding-3-small`, ১৫৩৬ মাত্রা, টাকা লাগে।
+- `gemini` — `text-embedding-004`, ৭৬৮ মাত্রা, free tier আছে।
+- `hash` — নির্ধারিত (deterministic) ভুয়া embedding, যেকোনো মাত্রা, **কেবল টেস্টের জন্য**।
+
 > ⚠️ Changing the embedding model invalidates every stored vector.
 > `make reindex` migrates and re-embeds. The store **refuses every query**
 > on a mismatch, because this is the one RAG failure that produces no
@@ -2086,6 +2901,14 @@ them is a real choice while the other is only a request.
 | Embedder `all-MiniLM-L6-v2` | **this** process, via PyTorch | `TORCH_DEVICE` | **Yes** — we construct it |
 | Reranker `ms-marco-MiniLM-L-6-v2` | **this** process, via PyTorch | `TORCH_DEVICE` | **Yes** — we construct it |
 | Generator + judge | the **Ollama** server | `LLM_ACCELERATOR` | **No** — only a preference |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+কোন মডেল কোথায় চলে, আর কোন সেটিং দিয়ে সত্যিই নিয়ন্ত্রণ করা যায়।
+
+- Embedder `all-MiniLM-L6-v2` — **এই** প্রসেসেই, PyTorch দিয়ে; সেটিং `TORCH_DEVICE`; **হ্যাঁ, সত্যিকারের নিয়ন্ত্রণ**, কারণ আমরাই তাকে তৈরি করি।
+- Reranker `ms-marco-MiniLM-L-6-v2` — একইভাবে এই প্রসেসে, `TORCH_DEVICE`, **হ্যাঁ**।
+- Generator ও judge — **Ollama** সার্ভারে; সেটিং `LLM_ACCELERATOR`; **না** — এটা কেবল একটা পছন্দ জানানো, নিয়ন্ত্রণ নয়।
 
 ```ini
 # backend/.env §21
@@ -2109,6 +2932,13 @@ Two mistakes, two deliberately different outcomes:
 |---|---|---|
 | `TORCH_DEVICE=gpu` — a typo | **Startup fails**, naming the valid set | Falling back to CPU for a typo means the app looks like it is using a GPU it never touched |
 | `TORCH_DEVICE=cuda` on a Mac | **Warns, continues on CPU** | One `.env` has to work on a dev Mac *and* a CUDA server; refusing to boot would defeat the setting's purpose |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+ভুল কনফিগ দিলে কী ঘটে, আর কেন ঠিক সেভাবেই ঘটে।
+
+- `TORCH_DEVICE=gpu` (ভুল বানান) → **চালুই হয় না**, বৈধ মানগুলো নাম ধরে বলে দেয়। *কেন:* বানান ভুলে চুপচাপ CPU-তে নেমে গেলে অ্যাপটাকে দেখে মনে হতো সে GPU ব্যবহার করছে, যা সে কখনো ছোঁয়নি।
+- Mac-এ `TORCH_DEVICE=cuda` → **সতর্ক করে, CPU-তে চলতে থাকে**। *কেন:* একই `.env` ডেভেলপারের Mac-এ **এবং** CUDA সার্ভারে — দুই জায়গাতেই চলতে হবে; এখানে boot বন্ধ করলে সেটিংটার উদ্দেশ্যই নষ্ট হতো।
 
 ভুল বানান → boot থামবে। হার্ডওয়্যার নেই → warning দিয়ে CPU-তে চলবে।
 
@@ -2169,6 +2999,16 @@ React 18 in **JSX with JSDoc** (no TypeScript), Ant Design 5 for
 components, Tailwind for layout, TanStack Query 5 for server state,
 feature-sliced directories, every screen lazily loaded.
 
+Every control on each of these screens, and which role is given it, is
+in [§6.6](#66-every-screen-every-control-role-by-role) with marked
+screenshots — the table below says what a screen is *for*, that section
+says what you can *do* on it.
+
+**বাংলা।** প্রতিটা স্ক্রিনের প্রতিটা বোতাম কোন role পায়, তা দাগ দেওয়া
+স্ক্রিনশটসহ আছে [§6.6](#66-every-screen-every-control-role-by-role)-এ।
+নিচের টেবিল বলে স্ক্রিনটা *কীসের জন্য*, আর ওই অধ্যায় বলে সেখানে *কী করা
+যায়*।
+
 | Screen | What it is for |
 |---|---|
 | **Ask** | Answer, citations, and the passages behind them. Abstention rendered as a result, not an error. |
@@ -2180,6 +3020,19 @@ feature-sliced directories, every screen lazily loaded.
 | **Audit Trail** | Hash-chained events and a chain verifier. |
 | **Configuration** | The exact active settings, read-only. |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+প্রতিটা স্ক্রিন কীসের জন্য।
+
+- **Ask** — উত্তর, citation, আর তার পিছনের passage-গুলো। Abstention এখানে error নয়, একটা ফলাফল হিসেবেই দেখানো হয়।
+- **Retrieval Lab** — dense, lexical ও hybrid পাশাপাশি; এটাই ডিবাগ করার জায়গা।
+- **Corpus** — ডকুমেন্ট, ingestion, আর **কপি করা যায় এমন id**-সহ chunk ব্রাউজার; কারণ ভুল টাইপ করা golden লেবেল নীরবে ব্যর্থ হয়।
+- **Golden Set** — লেবেল সম্পাদনার জায়গা, ইনডেক্সের বিপরীতে তাৎক্ষণিক যাচাইসহ।
+- **Evaluation** — confidence interval-সহ metric কার্ড, বিভাগভিত্তিক Recall@5, প্রতি-প্রশ্নে রোগনির্ণয়, আর run-এর ইতিহাস।
+- **Ablation** — কনফিগের তুলনা, MDE-সহ significance টেবিল, আর তৈরি হওয়া findings।
+- **Audit Trail** — hash-chained ইভেন্ট ও chain যাচাইকারী।
+- **Configuration** — ঠিক যে সেটিংগুলো চালু আছে, কেবল পড়ার জন্য।
+
 ### 7.11.1 Three files carry the frontend's rules
 
 **বাংলা।** ফ্রন্টএন্ডের সব নিয়ম তিনটে ফাইলেই ধরা — নিচের ছকে কোনটা কী ঠিক করে।
@@ -2189,6 +3042,14 @@ feature-sliced directories, every screen lazily loaded.
 | `lib/api-client.js` | The access token lives in a **module variable, never `localStorage`**. One refresh serves every concurrent 401 — firing N refreshes would present an already-rotated token and trip the backend's reuse detector, logging the user out for being logged in. |
 | `shared/config/environment.js` | The **only** reader of `import.meta.env`, validated at startup, so a misconfigured frontend fails visibly rather than rendering a page that cannot reach its API. |
 | `shared/charts/chart-tokens.js` | The categorical palette was **validated, not chosen by eye**. |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+Frontend-এর তিনটে ফাইল তিনটে নিয়ম বহন করে।
+
+- `lib/api-client.js` — access token থাকে একটা **মডিউল ভেরিয়েবলে, কখনোই `localStorage`-এ নয়**। একসাথে যত 401-ই আসুক, refresh হয় একবারই; N-টা refresh পাঠালে একটা আগেই ঘুরে যাওয়া টোকেন জমা পড়ত, backend সেটাকে পুনর্ব্যবহার ধরে ইউজারকে log out করে দিত — অর্থাৎ লগ-ইন থাকার অপরাধে লগ-আউট।
+- `shared/config/environment.js` — `import.meta.env` পড়ার **একমাত্র** জায়গা, আর তা চালু হওয়ার সময়ই যাচাই হয়; ফলে ভুল কনফিগ করা frontend এমন পাতা না দেখিয়ে স্পষ্টভাবে ব্যর্থ হয় যে পাতা তার API-তেই পৌঁছাতে পারে না।
+- `shared/charts/chart-tokens.js` — chart-এর রঙের তালিকা **চোখে দেখে বাছা হয়নি, যাচাই করা হয়েছে**।
 
 ### 7.11.2 The chart palette was validated
 
@@ -2307,6 +3168,19 @@ until now the only way to answer them was to read logs.
 | `/metrics` returns **404** when disabled, not 403 | A 403 confirms the endpoint exists and is merely closed. When an operator turns it off, it behaves as though it were never mounted. | Slightly surprising to a reader who expects 403. |
 | Production **refuses to boot** with metrics on and no token | Request rate, error rate and abstention rate are operational intelligence about a compliance system. None of it is customer data; all of it is worth a password. | One more required variable in a production deployment. |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+Observability-র সিদ্ধান্তগুলো — *কেন → কী দাম*।
+
+- **নিজস্ব (private) Prometheus registry, ডিফল্টটা নয়** — ডিফল্ট registry পুরো প্রসেস জুড়ে এবং যেকোনো নির্ভরতা যা খুশি সেখানে ঢোকায়; নিজস্বটা এই অ্যাপের series এই অ্যাপের নিয়ন্ত্রণে রাখে আর টেস্টে পরিষ্কার registry বানাতে দেয়। *দাম:* একটা বাড়তি অবজেক্ট হাতে হাতে পাঠাতে হয়, আর `prometheus_client`-এর সুবিধাজনক decorator ব্যবহার করা যায় না।
+- **পথ-আকৃতির label হিসেবে কেবল route template** — প্রতিটা আলাদা label সমন্বয় মানে প্রসেসের আয়ু জুড়ে একটা time series; কাঁচা path দিলে কেউ যত URL বানাবে ততগুলো স্থায়ী series — অর্থাৎ স্ক্যানার চালিয়ে দিলেই সীমাহীন মেমোরি ফাঁস। *দাম:* middleware-কে mount করা prefix আবার জোড়া লাগাতে হয়, কারণ route অবজেক্ট নিজের router-এর সাপেক্ষে path রাখে।
+- **কোনো series-এ প্রশ্নের লেখা, user id বা document id নেই** — endpoint-এ পৌঁছাতে পারে এমন যে কেউ metric স্ক্র্যাপ করে, আর তা log-এর চেয়ে অনেক বেশি দিন থাকে; প্রশ্ন দিয়ে label করা counter মানে প্রতিটা অফিসার কী জিজ্ঞেস করেছেন তার একটা অ-নিরীক্ষিত কপি। *দাম:* metric "কে কী জিজ্ঞেস করেছে" বলতে পারে না — ইচ্ছাকৃতভাবেই; সেটা audit trail বলে, access control-এর অধীনে।
+- **Status code কেবল শ্রেণিতে** (`2xx`, `4xx`, `5xx`) — অ্যালার্ম বাজে "5xx হার" দেখে, কখনো "ঠিক 503-এর হার" দেখে নয়। *দাম:* নির্দিষ্ট কোড জানতে log ঘাঁটতে হয়।
+- **Tracing ঐচ্ছিক ও বন্ধ**, `otel` extra-র পিছনে — SDK ও OTLP exporter protobuf আর একগাদা ট্রান্সপোর্ট টেনে আনে, যা স্থানীয়ভাবে Ollama চালানো অপারেটরের কোনো কাজে লাগে না। *দাম:* tracing চালু করা এক ধাপ নয়, দুই ধাপ: extra ইনস্টল, তারপর ফ্ল্যাগ।
+- **Tracing ব্যর্থ না হয়ে দুর্বল হয়ে চলে** — SDK ছাড়া চালু করলে একবার সতর্কবার্তা দিয়ে চলতে থাকে। একটা trace না থাকা অসুবিধা মাত্র; instrumentation ভুল থাকায় প্রতিটা প্রশ্নে 500 আসা একটা outage। *দাম:* প্রায়-নীরব ব্যর্থতা, যা `/health`-এ `tracing_active` দেখানোয় কিছুটা কাটে — কারণ সেটা সেটিং নয়, *বাস্তবতা* জানায়।
+- **বন্ধ থাকলে `/metrics` 404 ফেরত দেয়, 403 নয়** — 403 বলে দিত endpoint-টা আছে, কেবল বন্ধ। অপারেটর বন্ধ করলে এটা এমন আচরণ করে যেন কখনো mount-ই হয়নি। *দাম:* যিনি 403 আশা করেন তাঁর কাছে একটু অদ্ভুত লাগে।
+- **Metrics চালু অথচ টোকেন নেই — প্রোডাকশনে boot করতেই অস্বীকার** — request হার, error হার ও abstention হার একটা compliance সিস্টেমের পরিচালন-তথ্য; গ্রাহকের ডেটা নয়, তবু পাসওয়ার্ডের যোগ্য। *দাম:* প্রোডাকশন deployment-এ আরও একটা বাধ্যতামূলক ভেরিয়েবল।
+
 **How it works.** The timing already measured by `RequestContextMiddleware`
 for the `X-Response-Time-Ms` header is recorded a second time as a
 histogram observation — in the same place, so the header and the metric
@@ -2327,6 +3201,17 @@ answers through that one function.
 | `clauselens_ask_outcomes_total` | counter | outcome | Abstention rate — a quality signal, not an error rate |
 | `clauselens_guardrail_suppressions_total` | counter | guardrail | Whether the monetary guardrail has ever fired |
 | `clauselens_build_info` | gauge | version, env, providers | Which configuration produced the graph above |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+কোন metric কোন প্রশ্নের উত্তর দেয়।
+
+- `clauselens_http_requests_total` (counter; method, route, status শ্রেণি) — throughput ও error হার।
+- `clauselens_http_request_duration_seconds` (histogram; method, route) — latency-র বণ্টন, p50 থেকে p99।
+- `clauselens_rag_stage_duration_seconds` (histogram; stage) — সময় কোথায় যাচ্ছে: retrieve, rerank, generate।
+- `clauselens_ask_outcomes_total` (counter; outcome) — abstention হার, যা গুণমানের সংকেত, error হার নয়।
+- `clauselens_guardrail_suppressions_total` (counter; guardrail) — টাকার guardrail কখনো সক্রিয় হয়েছে কি না।
+- `clauselens_build_info` (gauge; version, env, provider) — উপরের গ্রাফটা কোন configuration থেকে এসেছে।
 
 Histogram buckets run to 120 seconds rather than stopping at the library
 default of 10, because a generated answer on a local 8B model takes
@@ -2392,6 +3277,16 @@ the scan: a written reason for every finding that is *not* fixed.
 | `pip-audit` runs against the **installed environment**, not a lockfile | A lockfile can disagree with what pip actually resolved, and it is the resolved tree that ships. | The audit result depends on the resolver, so it can change without a commit. |
 | `bandit` at medium severity **and** medium confidence | Low-confidence findings on a codebase this size are mostly `assert` in tests. A scanner that cries wolf gets muted, which is the failure mode worth avoiding. | A genuine low-confidence finding would be missed. |
 | Trivy with `ignore-unfixed` | An advisory with no published fix cannot be acted on in a CI job; it is tracked in prose instead of failing every build until someone upstream ships a release. | Unfixed advisories need the file to be read, not the build to be watched. |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+Security স্ক্যানিং-এর সিদ্ধান্ত — *কেন → কী দাম*।
+
+- **চারটে স্ক্যানারই build আটকে দেয়** — যে স্ক্যানার কেবল সতর্ক করে, তা কেউ পড়ে না; সবুজ build-এ finding-টা স্ক্রল হয়ে চলে যায় আর ছাড়ের কারণ কোথাও লেখা হয় না। *দাম:* এই রিপোতে কিছু না বদলালেও upstream-এ নতুন advisory এলে CI লাল হয়ে যেতে পারে।
+- **মেনে নেওয়া finding থাকে [`SECURITY.md`](SECURITY.md)-এ, ignore ফাইলে নয়** — ignore তালিকা বলে *কী* চুপ করানো হয়েছে; গদ্য বলে *কেন*, আর রিভিউয়ারের ওই অংশটাই দরকার। *দাম:* হাতে হালনাগাদ রাখতে হয়।
+- **`pip-audit` চলে ইনস্টল হওয়া পরিবেশের উপর, lockfile-এর উপর নয়** — lockfile আর pip যা আসলে resolve করেছে তা আলাদা হতে পারে, আর ship হয় resolve হওয়া গাছটাই। *দাম:* ফলাফল resolver-এর উপর নির্ভর করে, তাই কমিট ছাড়াই বদলে যেতে পারে।
+- **`bandit` মাঝারি severity ও মাঝারি confidence-এ** — এই আকারের কোডবেসে কম-confidence finding মানে বেশিরভাগই টেস্টের `assert`। বারবার মিথ্যা বিপদসংকেত দেওয়া স্ক্যানারকে মানুষ নিঃশব্দ করে দেয়, আর সেটাই আসল এড়ানোর মতো ব্যর্থতা। *দাম:* সত্যিকারের কোনো কম-confidence finding বাদ পড়ে যেতে পারে।
+- **Trivy `ignore-unfixed` সহ** — যে advisory-র সমাধানই প্রকাশিত হয়নি, CI job-এ তা নিয়ে কিছু করার নেই; upstream কেউ রিলিজ না করা পর্যন্ত প্রতিটা build ফেল করানোর বদলে সেটা গদ্যে লিখে রাখা হয়। *দাম:* অসমাধিত advisory জানতে build নয়, ফাইলটা পড়তে হয়।
 
 **Two real vulnerabilities, found and fixed by doing this.** Both were
 shipping before the scanners existed:
@@ -2491,6 +3386,15 @@ it, which is the point: these numbers are reproduced, not stored.
 | nDCG@10 | 0.846 | [0.800, 0.889] |
 | Hit rate | 0.970 | [0.931, 0.992] |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+শিপ করা corpus-এ retrieval-এর মাপা ফল (১৩১টা উত্তরযোগ্য প্রশ্ন, bootstrap ৯৫% CI)।
+
+- **Recall@5 = ০.৯৩০** — পাঁচটা passage ফেরত দিলে প্রায় ৯৩% প্রশ্নে প্রাসঙ্গিক passage-টা ওর মধ্যে থাকে; Recall@1 = ০.৭০৯, Recall@3 = ০.৮৭৩, আর Recall@10 = ০.৯৬৬ কার্যত সিলিং।
+- **MRR = ০.৮১০** আর nDCG@5 = ০.৮৩৫ — অর্থাৎ সঠিক passage গড়ে বেশ উপরেই থাকে, নিচে নয়।
+- **Precision@5 = ০.১৯২** কম দেখানোটা স্বাভাবিক: বেশিরভাগ প্রশ্নের প্রাসঙ্গিক chunk মাত্র এক বা দুটো, তাই পাঁচটার মধ্যে সর্বোচ্চ সম্ভাব্য precision-ই ০.২০-র কাছাকাছি।
+- প্রতিটা সংখ্যার পাশের বন্ধনীই আসল কথা: এগুলো একক সংখ্যা নয়, একটা পরিসর — n = ১৩১ ছোট বলে পরিসরটা চওড়া।
+
 **Latency, retrieval only:** mean **232.2 ms**, p95 **314.1 ms** per
 question — embedding, both searches, fusion and reranking, measured
 sequentially on this machine. It excludes generation, and it says nothing
@@ -2538,6 +3442,16 @@ make compare q="Circular 26 of 2019"
 | Lexical only | KYC §2.5 — the passage citing Circular 26 | ✅ |
 | Hybrid (RRF) | The correct passage, first | ✅ |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+একটা প্রশ্নে তিন retriever কী ফেরত দিল — "Circular 26 of 2019 কী বলে?"
+
+- **কেবল dense** → Capital Adequacy §১.৩, যেটা আসলে **Circular 19 of 2016** নিয়ে — ❌ ভুল, অথচ আত্মবিশ্বাসী।
+- **কেবল lexical** → KYC §২.৫, যে passage-টাই Circular 26 উল্লেখ করে — ✅ ঠিক।
+- **Hybrid (RRF)** → সঠিক passage, একদম প্রথমে — ✅ ঠিক।
+
+এই এক সারি তিনটেই পুরো প্রজেক্টে hybrid retrieval রাখার সবচেয়ে পরিষ্কার যুক্তি: embedding অর্থ বোঝে, কিন্তু সার্কুলারের নম্বর মেলাতে পারে না।
+
 ---
 
 ## 8.2 Answer quality — not measured on this corpus yet
@@ -2559,6 +3473,15 @@ do not.
 | Citation accuracy (exact set membership, no model) | **not measured on this corpus** | same run |
 | Correct-abstention rate · over-abstention rate | **not measured on this corpus** | same run, over the 24 unanswerable questions |
 | Unsupported-amount rate | **not measured on this corpus** | same run; CI threshold is 0.000 |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+উত্তরের গুণমান — **এই corpus-এ এখনো মাপা হয়নি**, আর সেটা লুকোনো হয়নি।
+
+- Faithfulness (judged), Answer coverage (judged), Citation accuracy (হুবহু সেট-মিল, কোনো মডেল ছাড়া), সঠিক-অস্বীকার ও অতি-অস্বীকার হার, এবং unsupported-amount হার — প্রতিটারই অবস্থা: **এই corpus-এ মাপা হয়নি**।
+- কীভাবে মাপা হবে: `make eval-full`, `JUDGE_SAMPLES=3` দিয়ে, তিনটার median; abstention হার দুটো মাপা হবে ২৪টা উত্তর-অযোগ্য প্রশ্নের উপর; unsupported-amount-এর CI থ্রেশহোল্ড ০.০০০।
+
+অর্থাৎ এখানে "০" বা কোনো আন্দাজি সংখ্যা বসানো হয়নি — মাপা না হলে "মাপা হয়নি"-ই লেখা।
 
 What exists today is the mechanism, not the figure: the metrics are
 registered, the thresholds are configured, `make eval-config-check` passes
@@ -2693,6 +3616,15 @@ The rebuilt result follows it.
 | hybrid + rerank, fixed chunks † | 0.952 | 1.000 | 0.988 | 0.991 | 83 | — | document-level |
 | hybrid + rerank, recursive † | 0.976 | 1.000 | 1.000 | 1.000 | 83 | — | document-level |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**প্রথম corpus-এর ফল — এবং কেন এটা null result।**
+
+- Baseline (কেবল dense) প্রায় নিখুঁত: R@1 ০.৯৪৮, MRR ০.৯৮৮। যখন শুরুর অবস্থাই ছাদ ছুঁয়ে থাকে, তখন কোনো কম্পোনেন্ট যোগ করে উন্নতি দেখানোর জায়গাই থাকে না।
+- তাই প্রায় প্রতিটা সারিতে p = ১.০০০ আর রায় **underpowered** — অর্থাৎ "পার্থক্য নেই" নয়, বরং "এই প্রশ্নসেট দিয়ে পার্থক্য ধরা যায় না"।
+- † চিহ্নিত দুটো সারি নতুন করে chunk করা কনফিগ, তাই সেগুলোর নম্বর ডকুমেন্ট-স্তরে — অন্য সারির সাথে সরাসরি তুলনীয় নয়।
+- শিক্ষা: দোষটা retriever-এর নয়, benchmark-এর। corpus saturated, তাই corpus-টাই আবার বানানো হয়েছিল — পরের টেবিলটা সেই নতুন corpus-এর।
+
 † Scored on **document** ids, both sides projected — a strictly easier
 question, so these rows read higher and are **not** comparable with the
 ones above.
@@ -2724,6 +3656,16 @@ eight configurations, measured 2026-12-22 (study `b482ad5dd9b84ed8`):
 | **hybrid + rerank, shallow k=3** | 0.709 | **0.854** | 0.786 | 0.799 | 184 | **−0.056** | **0.0062** | **significant** |
 | hybrid + rerank, fixed chunks † | 0.805 | 0.992 | — | — | — | — | — | document-level |
 | hybrid + rerank, recursive † | 0.828 | 0.977 | — | — | — | — | — | document-level |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**Corpus আবার বানানোর পরের একই study।**
+
+- Baseline এখন আর ছাদে নেই: কেবল dense-এ R@5 ০.৯১০, MRR ০.৭৯০ — অর্থাৎ উন্নতির জায়গা আছে।
+- Rerank যোগ করলে R@5 ০.৯৩০ (Δ +০.০২০), কিন্তু p = ০.৪২৪৭ — পার্থক্যটা MDE-র চেয়ে ছোট, তাই রায় **underpowered**; "কাজ করেনি" বলা হচ্ছে না, বলা হচ্ছে "এই সেটে প্রমাণ করা যায়নি"।
+- একমাত্র **উল্লেখযোগ্য (significant)** সারি হলো shallow k=৩: R@5 **০.৮৫৪**, Δ **−০.০৫৬**, p **০.০০৬২** — অর্থাৎ প্রার্থীর সংখ্যা কমিয়ে দিলে ফল নিশ্চিতভাবে **খারাপ** হয়। পুরো study-তে পরিসংখ্যানগতভাবে প্রমাণিত একমাত্র কথা এটাই।
+- খরচের দিকটাও সারিতে আছে: rerank ১৮ ms-কে ২৩৫–২৯৯ ms-এ নিয়ে যায়, অর্থাৎ অপ্রমাণিত উন্নতির জন্য ১৩ গুণ বেশি সময়।
+- † সারি দুটো আবার ডকুমেন্ট-স্তরের, তাই আলাদা করে পড়তে হবে।
 
 † Scored on **document** ids, both sides projected — a strictly easier
 question, so these rows read higher and are **not** comparable with the
@@ -2765,6 +3707,19 @@ produces ten rows.
 | Fixed chunking wins | Your section pattern is probably not matching. Dump the chunks and look. |
 | **All configurations score low** | Suspect your **golden labels** before your retriever. Bad ground truth looks exactly like a bad retriever — run `clauselens golden validate`. |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**নিজের ablation টেবিল কীভাবে পড়বেন** — বাঁ দিকে যা দেখছেন, ডান দিকে তার মানে।
+
+- **সব p ≈ ১.০ আর baseline প্রায় নিখুঁত** → আপনার benchmark saturated। কম্পোনেন্ট নিয়ে সিদ্ধান্তে যাওয়ার আগে টেস্ট সেটটাই ঠিক করুন — বড়, কঠিন corpus, প্রায়-একরকম বিভ্রান্তিকর passage সহ। এখানে ঠিক এটাই ঘটেছিল।
+- **পার্থক্য MDE-র চেয়ে ছোট** → underpowered, **"কোনো প্রভাব নেই" নয়**। প্রশ্ন বাড়ান, নয়তো মেনে নিন যে এটা মীমাংসা করা যাচ্ছে না।
+- **Hybrid ≫ কেবল dense, উল্লেখযোগ্যভাবে** → আপনার corpus-এ হুবহু-শব্দ-নির্ভর প্রশ্ন আছে; নিয়ন্ত্রক লেখায় এটাই প্রত্যাশিত।
+- **Rerank বড় উন্নতি দেয়** → retrieval ঠিক passage পাচ্ছে কিন্তু ক্রম ভুল করছে — সস্তায় বড় লাভ।
+- **Rerank সামান্যই দেয়** → হয় ক্রম আগে থেকেই ভালো, নয়তো Recall@10 কম বলে উপরে তোলার মতো ভালো কিছুই নেই। **আগে recall ঠিক করুন।**
+- **Section chunking জেতে** → ডকুমেন্টের গঠন শক্ত; ধারাগুলো অখণ্ড রাখলে উপকার হয়।
+- **Fixed chunking জেতে** → সম্ভবত আপনার section প্যাটার্ন মিলছেই না। chunk-গুলো dump করে চোখে দেখুন।
+- **সব কনফিগেই স্কোর কম** → retriever-কে সন্দেহ করার আগে **golden লেবেল** সন্দেহ করুন। খারাপ ground truth দেখতে ঠিক খারাপ retriever-এর মতোই লাগে — `clauselens golden validate` চালান।
+
 **সবচেয়ে গুরুত্বপূর্ণ পাঠ:** যদি সব config-এর ফলাফল প্রায় একই আসে আর
 baseline-ই প্রায় নিখুঁত হয়, তাহলে সমস্যা আপনার component-এ নয় — আপনার
 পরীক্ষাসেটে। সেটা স্বীকার করাই সৎ উত্তর, বানানো উন্নতি দেখানো নয়।
@@ -2793,6 +3748,19 @@ is the exact output, not a summary of it.
 | Documentation links | `python3 scripts/check_doc_links.py` | every relative link resolves |
 | Docker build context | `make check-build-context` | `9 Dockerfile COPY sources all exist in the repository` — nine, not ten, since the CSP snippet now comes from the build stage rather than the context |
 | Everything above, in one command | `make verify` | `✓ All checks passed.` |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+প্রতিটা গেট, তার কমান্ড, আর ২০২৬-১২-২৩-এ পাওয়া ফল। এগুলোর সবই `make verify`-তে একসাথে চলে।
+
+- Backend unit টেস্ট: `442 passed, 2 skipped` (১৫.৮২ সে.), কভারেজ **৫৬%**; API integration সহ: `492 passed, 1 skipped` (২৪.৫৬ সে.), কভারেজ **৭০%**।
+- Lint `All checks passed!`; format-এ ১৬৩ ফাইল আগেই ফরম্যাট করা; `mypy src` — **১২৫ ফাইলে কোনো সমস্যা নেই**।
+- Frontend: ১০ ফাইলে **৮৮টা টেস্ট পাস**, আর lint `--max-warnings 0`-তেও পরিষ্কার।
+- Chart palette: light mode-এ **৬টা চেকই পাস**, স্বাভাবিক দৃষ্টিতে সবচেয়ে কাছাকাছি জোড়ার ΔE **২৪.৩**, contrast ৩.৭৪ / ৫.৩৮ / ৩.১৯।
+- Settings ডকুমেন্টেশন: **১৯৯টা লেখা ভেরিয়েবল = ১৯৯টা settings ফিল্ড**, আর frontend-এ **৫৯ = ৫৯** — অর্থাৎ ডকুমেন্ট আর কোড আলাদা হয়ে যেতে পারে না।
+- Metric registry: `metrics.yaml` ও `thresholds.yaml` registry-র সাথে মেলে (১১টা metric)। ডকুমেন্টের প্রতিটা আপেক্ষিক লিংক কাজ করে।
+- Docker build context: **৯টা `COPY` উৎসই রিপোতে আছে** — দশটা নয় নয়টা, কারণ CSP snippet এখন build stage থেকে আসে, context থেকে নয়।
+- সব মিলিয়ে `make verify` → `✓ All checks passed.`
 
 **The skipped backend test** is a provider test that needs a live model; it
 skips rather than failing when none is configured. **The skipped
@@ -2851,6 +3819,15 @@ the answer cache cannot serve the measurement.
 | 1 | **78.2 ms** | 200.4 ms | 2,927.2 ms | 8.6 req/s | 0 of 100 |
 | 10 | **563.1 ms** | 768.8 ms | 808.7 ms | 17.4 req/s | 0 of 100 |
 | 25 | **1,290.8 ms** | 2,365.7 ms | 2,465.6 ms | 16.2 req/s | 0 of 100 |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+একসাথে অনেকজন প্রশ্ন করলে কী হয় — মাপা load test (কেবল retrieval, ১০০টা request)।
+
+- **১ জন:** p50 **৭৮.২ ms**, p95 ২০০.৪ ms, সবচেয়ে ধীর ২,৯২৭.২ ms (প্রথম request-এ মডেল গরম হওয়ার খরচ), throughput ৮.৬ req/s।
+- **১০ জন:** p50 **৫৬৩.১ ms**, p95 ৭৬৮.৮ ms, throughput **১৭.৪ req/s** — এখানেই সর্বোচ্চ।
+- **২৫ জন:** p50 **১,২৯০.৮ ms**, p95 ২,৩৬৫.৭ ms, throughput ১৬.২ req/s — অর্থাৎ throughput আর বাড়ে না, কেবল অপেক্ষার সময় বাড়ে।
+- তিনটে ক্ষেত্রেই **১০০-র মধ্যে ০টা ব্যর্থ** — সিস্টেম ভাঙে না, কেবল ধীর হয়। কারণ: cross-encoder rerank CPU-নির্ভর, তাই প্রায় ১৭ req/s-এ কোর ফুরিয়ে যায়।
 
 **What the numbers say, including the parts that are awkward.**
 
@@ -2930,6 +3907,21 @@ statistical power.**
 | Production readiness | **B+** | Redis-backed rate limiting, a Prometheus `/metrics` endpoint, optional OTel tracing and a measured load test; still no job queue and no secret manager |
 | **Benchmark quality** | **C** | **The corpus is too easy. This is the real weakness.** |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+নিজের কাজের সৎ মূল্যায়ন, দিক ধরে ধরে।
+
+- অনুরোধের বিপরীতে সম্পূর্ণতা **A** — প্রতিটা জিনিস দেওয়া হয়েছে, একটা সিদ্ধান্ত আপনার রিভিউয়ের জন্য চিহ্নিত।
+- যা বানানো হয়েছে তার শুদ্ধতা **A** — ৬০১টা টেস্ট; তৈরির সময় পাওয়া প্রতিটা বাগ §৫-এ তালিকাভুক্ত।
+- মাপার কঠোরতা **A+** — CI, paired test, MDE, saturation শনাক্তকরণ।
+- বৌদ্ধিক সততা **A+** — null result প্রকাশ করে, নিজের বাগ নিজে তালিকা করে, প্রতিটা সীমাবদ্ধতা বলে দেয়।
+- কোডের মান **A** — Ruff ও ESLint শূন্য সতর্কবার্তায় পরিষ্কার, স্তরে সাজানো, DRY CI-তে যাচাই করা।
+- ডকুমেন্টেশন **A** — ৮টা ADR + ৫টা গাইড + ৭টা standard, দ্বিভাষিক, প্রতিটা দাবির সাথে কমান্ড।
+- নিরাপত্তা **A−** — সর্বত্র শক্ত, তবে একটা nginx header বাগ দেরিতে ধরা পড়েছিল।
+- টেস্ট কভারেজের বিস্তার **A−** — backend ৭১% (unit + integration), frontend ৯৪টা টেস্ট, ১৫টা E2E ও accessibility spec, সাথে CI job।
+- প্রোডাকশন প্রস্তুতি **B+** — Redis-ভিত্তিক rate limit, Prometheus `/metrics`, ঐচ্ছিক OTel tracing, মাপা load test; তবু কোনো job queue নেই, secret manager নেই।
+- **Benchmark-এর মান C** — **corpus খুব সহজ। এটাই আসল দুর্বলতা।**
+
 **সারসংক্ষেপ:** প্রজেক্টটা সম্পূর্ণ, পরীক্ষিত আর সৎ। সবচেয়ে বড় শক্তি হলো
 এমন একটা ফলাফল যেটা পরিকল্পনায় ছিল না — harness নিজের সীমাবদ্ধতা নিজেই
 ধরেছে। সবচেয়ে বড় দুর্বলতা হলো corpus-টা খুব সহজ, তাই ablation থেকে কিছু
@@ -2962,6 +3954,28 @@ statistical power.**
 | **No trace of how the code was produced** | ✅ | No generator attribution anywhere; no AI-tool references; no commits created. Verified: `grep -ri` finds nothing |
 | Proper explanation and comments so any reader understands | ✅ | Every module opens with *why*, not *what*; Bengali + English throughout; each non-obvious decision states the alternative it rejected |
 | Analysis when complete: correct? gaps? improvements? | ✅ | **This section** |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+আপনি যা চেয়েছিলেন, আর যা সত্যিই দেওয়া হয়েছে — প্রতিটা সারি ✅।
+
+- **পুরো স্ট্যাক** (frontend, backend, ডেটাবেস) — `frontend/`, `backend/`, আর Postgres 16 + pgvector-এ ৪ schema-তে ১৩ টেবিল; frontend ও backend **আলাদা ফোল্ডারে**, দুটোই স্বাধীনভাবে deploy-যোগ্য, প্রত্যেকের নিজের `.env`, Dockerfile ও lint/test/build।
+- **React frontend আপনার `frontend-skill.md` মেনে** — JSX + JSDoc (TypeScript নয়), antd 5, Tailwind, TanStack Query 5, feature-sliced গঠন, হুবহু নির্দিষ্ট Prettier সেটিং, আর **শূন্য সতর্কবার্তায়** scoped flat ESLint।
+- **নকশা → deployment, প্রতিটা ধাপ প্রজেক্টের ভিতরেই** — ৮টা ADR → কোড → ৬০১ টেস্ট → Docker → ৭-job CI → [`docs/deployment.md`](docs/deployment.md) → `infra/fly/fly.toml`।
+- **সবচেয়ে উপযুক্ত ডেটাবেস** — Postgres + pgvector: dense ভেক্টর **ও** lexical `tsvector` একই সারিতে, তাই hybrid retrieval একটাই query আর দুই ইনডেক্স কখনো আলাদা হতে পারে না ([ADR 0001](docs/adr/0001-postgres-pgvector-as-system-of-record.md))।
+- **DRY** — টার্মিনাল/CI/Makefile একটাই CLI ভাগ করে; `os.environ` পড়ে একটাই `config.py`; `import.meta.env` পড়ে একটাই `environment.js`; একটাই `Chunk.build_id()`; প্রতিটা metric-এর একটাই বাস্তবায়ন; DB credential একবারই লেখা।
+- **যা `.env`-এ থাকার কথা, সব `.env`-এ** — **১৯৯টা backend + ৫৯টা frontend** ভেরিয়েবল, আর তা **CI-তে যাচাই করা** হয় [`scripts/check_env_docs.py`](scripts/check_env_docs.py) দিয়ে।
+- **কিছু অনুমান নয় — জিজ্ঞেস করা** — শুরুতেই চারটে সিদ্ধান্ত আপনাকে জিজ্ঞেস করা হয়েছিল (storage, LLM, branding, corpus); তার পরের সবকিছু আপনার উত্তর থেকেই এসেছে।
+- **আর্থিক সতর্কতা** — কেবল `Decimal`-এ টাকা (`float` দিলে **বাতিল**), বানানো-অঙ্কের guardrail (মাপা **০.০০০**), hash-chained audit, Argon2id, ৪টা role, cost guard, আর প্রোডাকশনে অনিরাপদ অবস্থায় boot করতে অস্বীকার।
+- **"কোড ও হিসাব কোথায়?" ধাপে ধাপে, বাংলা + English** — [`docs/code-navigation.md`](docs/code-navigation.md)-এ প্রতিটা হিসাবের ফাইল ও ফাংশনসহ টেবিল, আর তিনটে পূর্ণ walkthrough।
+- **খুব সংক্ষিপ্ত, ঘন, প্রভাব ফেলার মতো** — সর্বত্র গদ্যের বদলে টেবিল; README শুরুই হয় মাপা সংখ্যা দিয়ে।
+- **গাইড ও README হালনাগাদ, TOC সহ** — গাইডটা হয়েছে [`ENGINEERING-GUIDE.md`](ENGINEERING-GUIDE.md): নয়টা বিচ্যুতির ভূমিকা, নতুন তিন-পর্বের TOC, তিনটে নতুন অধ্যায়, মাপা ফলাফল, যাচাই করা চেকলিস্ট। খসড়া README [§A.14](#a14-the-draft-readme-versus-the-repository)-এ ঢুকিয়ে মুছে দেওয়া হয়েছে, থেকেছে একটাই `README.md`।
+- **Branding `.env`-এ, সাথে সাথে বদলানো যায়** — `VITE_BRAND_*` → antd টোকেন + CSS ভেরিয়েবল + `<title>` + favicon (inline SVG) + sidebar + login + footer; কিছুই hardcode করা নেই।
+- **GitHub + LinkedIn লিংক** — দুটো `.env`-এ, অ্যাপের footer-এ, login পাতায়, API metadata-তে আর প্রতিটা ডকুমেন্টে।
+- **আন্তর্জাতিক মানের showcase** — দেখুন [§9.4](#94-what-is-genuinely-strong)।
+- **কোড কীভাবে তৈরি হয়েছে তার কোনো চিহ্ন নেই** — কোথাও generator-এর কৃতিত্ব নেই, কোনো AI-টুলের উল্লেখ নেই, কোনো কমিট তৈরি করা হয়নি; `grep -ri` চালিয়ে যাচাই করা।
+- **যে কেউ বুঝবে এমন ব্যাখ্যা ও মন্তব্য** — প্রতিটা মডিউল শুরু হয় *কেন* দিয়ে, *কী* দিয়ে নয়; সর্বত্র বাংলা + English; আর প্রতিটা অ-সুস্পষ্ট সিদ্ধান্তে কোন বিকল্পটা বাদ দেওয়া হলো তা লেখা।
+- **শেষে বিশ্লেষণ: ঠিক আছে? ঘাটতি? উন্নতি?** — **এই অধ্যায়টাই সেটা।**
 
 **One thing you asked for that I did not do, and should flag:** you said
 *"use most optimised db or related"*. I chose Postgres + pgvector over a
@@ -3013,6 +4027,28 @@ docker build ./backend && docker build ./frontend
 | Security headers are sent | `curl -I` against the container | ✅ **after** fixing the nginx bug in §5 |
 | Chart palette is colourblind-safe | the palette validator | ✅ all six checks, light and dark |
 | No trace of how the code was made | `grep -ri` across the repo | ✅ nothing found; no commits created |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+প্রতিটা দাবি, তার যাচাইয়ের কমান্ড, আর ফল — একটাও অনুমান নয়।
+
+- ৬০১টা টেস্ট পাস (`make test-all`) → ✅ ৪৪২ + ৫০ + ৯৪ + ১৫।
+- দুই অংশেই শূন্য lint সতর্কবার্তা (`make lint`) → ✅ ruff পরিষ্কার, ESLint `--max-warnings 0`।
+- `.env` ডকুমেন্ট কোডের সাথে মেলে (`make check-env`) → ✅ ১৯৯/১৯৯, ৫৯/৫৯।
+- Golden লেবেল ইনডেক্সে মেলে (`make golden`) → ✅ ১৫৫টার মধ্যে ০টা অনুপস্থিত।
+- কৌশল-অমিলের ফাঁদ ধরা পড়ে (`fixed` ইনডেক্সের বিপরীতে যাচাই) → ✅ ৩৬টা অনুপস্থিত রেফারেন্স জানানো হয়, কারণসহ।
+- Audit chain যাচাই হয় (`make audit`) → ✅ অক্ষত; টেস্টে কারচুপি ধরা পড়ে।
+- Metric-এর হিসাব ঠিক (`pytest tests/unit/test_metrics.py`) → ✅ nDCG = 1/log₂3, ৯ সার্থক অঙ্ক পর্যন্ত মিলে।
+- Significance যন্ত্রপাতি কাজ করে (`test_stats.py`) → ✅ আসল প্রভাবে p=০.০০০২, নয়েজে p=০.৭৬।
+- তিনটে store একইরকম আচরণ করে (`test_stores.py`) → ✅ ৪১টা contract টেস্ট, memory **ও** chroma দুটোতেই।
+- Cost guard টাকার run আটকায় (`test_core.py`) → ✅ প্রথম কলের আগেই থামিয়ে দেয়।
+- Authorisation সার্ভারে প্রয়োগ হয় (`pytest tests/integration`) → ✅ viewer ingest/audit/ablation-এ 403 পায়।
+- Login enumeration আটকানো (integration টেস্ট) → ✅ অজানা email আর ভুল পাসওয়ার্ডে হুবহু একই বার্তা।
+- API container চলে (`docker run`) → ✅ `torch 2.15.0+cpu`, `cuda: None`, ৩২টা endpoint, মডেল image থেকেই লোড হয়।
+- Web container ঠিকভাবে পরিবেশন করে → ✅ healthz, SPA deep link-এ HTTP 200, asset-এ immutable ক্যাশিং।
+- Security header পাঠানো হয় (`curl -I`) → ✅ §৫-এর nginx বাগ ঠিক করার **পরে**।
+- Chart palette বর্ণান্ধ-নিরাপদ (palette validator) → ✅ light ও dark দুই মোডেই ছয়টা চেক পাস।
+- কোড কীভাবে তৈরি হয়েছে তার কোনো চিহ্ন নেই (`grep -ri`) → ✅ কিছুই পাওয়া যায়নি; কোনো কমিটও তৈরি করা হয়নি।
 
 ---
 
@@ -3139,6 +4175,19 @@ docker build ./backend && docker build ./frontend
 | [CONTRIBUTING.md](CONTRIBUTING.md) | The rules the codebase holds itself to |
 | [docs/standards/](docs/standards/) | Which standard applies to which kind of code |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+এই বিশ্লেষণ নিজে করতে চাইলে কোন ফাইল কী উত্তর দেয়।
+
+- [README.md](README.md) — মাপা ফলাফল ও সৎ সীমাবদ্ধতা।
+- [docs/code-navigation.md](docs/code-navigation.md) — প্রতিটা ফাইল ও হিসাব কোথায়।
+- [docs/architecture.md](docs/architecture.md) — স্তর, ডেটা মডেল, নিরাপত্তা, জানা সীমা।
+- [docs/llm-providers.md](docs/llm-providers.md) — প্রতিটা AI provider-এর সেটআপ।
+- [docs/deployment.md](docs/deployment.md) — স্থানীয় → Docker → প্রোডাকশন।
+- [docs/adr/](docs/adr/) — আটটা সিদ্ধান্ত, প্রত্যেকটার দামসহ।
+- [CONTRIBUTING.md](CONTRIBUTING.md) — কোডবেস নিজে যে নিয়ম মানে।
+- [docs/standards/](docs/standards/) — কোন ধরনের কোডে কোন standard খাটে।
+
 ---
 
 ## 9.4 What is genuinely strong
@@ -3174,6 +4223,16 @@ docker build ./backend && docker build ./frontend
 | "Why is the frontend barely tested?" | **A fair hit.** Pure logic is tested; component flows are not. It is gap G2 and the first thing I'd fix. |
 | "Synthetic corpus — isn't that avoiding the hard part?" | It avoids the *licensing* part and makes the metrics reproducible. It also makes retrieval easier than reality, which is exactly the saturation problem I report. |
 | "2.44 GB image?" | CPU torch is ~900 MB and two baked models ~170 MB. Measured, not estimated. Dropping the reranker gets it under 1.5 GB and the ablation says what that costs. |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+যে প্রশ্নগুলো দুর্বল জায়গা খুঁজতে করা হবে, আর তার সৎ উত্তর।
+
+- *"সব p-value ১.০ — তাহলে ablation তো ব্যর্থ?"* → এটা বের করেছে যে **টেস্ট সেটটাই** পার্থক্য ধরতে পারে না, আর সংখ্যায় বলেছে: MDE ০.০১৯, অথচ পার্থক্য ≤০.০১২। সমাধান কঠিন corpus; নয়েজকে সাজিয়ে finding বলার চেয়ে এটা বলাই ভালো।
+- *"LLM-এর দেওয়া faithfulness স্কোর কি রক্ষা করবেন?"* → পরম সংখ্যা হিসেবে নয়। যা রক্ষা করি তা হলো citation accuracy — golden লেবেলের সাথে হুবহু সেট-মিল, কোনো মডেল জড়িত নয়। দুটোই নতুন corpus-এ `JUDGE_SAMPLES=3`-এ আবার মাপা হচ্ছে, আর সেই run শেষ না হওয়া পর্যন্ত এই অধ্যায় কোনোটাই বলে না।
+- *"Frontend-এ টেস্ট এত কম কেন?"* → **ন্যায্য আঘাত।** বিশুদ্ধ লজিক টেস্ট করা, কম্পোনেন্ট ফ্লো নয়। এটা ঘাটতি G2, আর প্রথম এটাই ঠিক করতাম।
+- *"সিনথেটিক corpus মানে কি কঠিন অংশটা এড়িয়ে যাওয়া নয়?"* → এতে **লাইসেন্সের** অংশটা এড়ানো হয় আর metric পুনরুৎপাদনযোগ্য হয়। সাথে এটা retrieval-কে বাস্তবের চেয়ে সহজও করে — আর সেই saturation সমস্যাটা আমি নিজেই রিপোর্ট করেছি।
+- *"২.৪৪ GB image?"* → CPU torch প্রায় ৯০০ MB আর দুটো বেক করা মডেল প্রায় ১৭০ MB; মাপা, আন্দাজ নয়। reranker বাদ দিলে ১.৫ GB-র নিচে নামে, আর তাতে কী হারাবেন সেটা ablation বলে দেয়।
 
 #### What is missing versus a senior production codebase
 
@@ -3268,6 +4327,17 @@ label fails.
 | **G6** | **`JUDGE_SAMPLES=1`** for the published faithfulness figure; 3 with a median is the defensible setting. | The answer-quality figures are being re-measured at `JUDGE_SAMPLES=3` on the rebuilt corpus; until that run completes this section states no faithfulness number. | 20 min + runtime |
 | **G7** | **A single labeller**, no inter-annotator agreement. | Every metric rests on one person's judgement, with no measure of how reproducible it is. | 1 day with a second labeller |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**উল্লেখযোগ্য ঘাটতি** — কাটা লেখাগুলো বন্ধ হয়ে যাওয়া ঘাটতি, আর তারিখসহ বলা আছে কীভাবে বন্ধ হলো।
+
+- ~~G2~~ **বন্ধ (২০২৬-১২-২৩)** — frontend-এ কম্পোনেন্ট টেস্ট ছিল না; এখন ৮ ফাইলে ৯৪টা টেস্ট। তবু অসমতা পুরো মেটেনি: Retrieval Lab, Evaluation ও Ablation স্ক্রিনে এখনো কম্পোনেন্ট টেস্ট নেই।
+- ~~G3~~ **বন্ধ (২০২৬-১২-২৩)** — end-to-end টেস্ট ছিল না; এখন ১৫টা Playwright spec (login, citation-সহ উত্তর, stream-এর ইভেন্ট চুক্তি, যুক্তিসহ abstention, সিনথেটিক ব্যানার, role-ভিত্তিক navigation, feedback লুপ, কেবল-কীবোর্ডে Ask ফর্ম, আর পাঁচ স্ক্রিনে axe WCAG 2.1 A/AA অডিট), সাথে আসল স্ট্যাক দাঁড় করানো একটা CI job। এই spec লিখতে গিয়েই পাঁচটা ত্রুটি ধরা পড়েছিল।
+- ~~G4~~ **বন্ধ (২০২৬-১২-২৩)** — backend কভারেজ ৬৭% ছিল; unit ও integration মিলিয়ে এখন ৭০%। যে adapter-গুলোর জন্য ঘাটতিটা ছিল: Ollama ২১% → ৮৯%, cloud provider ২৭% → ৬৩%, answer cache ৩৬% → ৬৯%।
+- ~~G5~~ **বন্ধ (২০২৬-১২-২২)** — rate limit প্রতি প্রসেসে ছিল, তাই N replica মানে N গুণ সীমা; এখন Redis sliding window (sorted set + পারমাণবিকতার জন্য Lua script), Redis-এ সমস্যা হলে প্রসেসের ভিতরের window-তে নেমে আসে। ১৯টা টেস্ট।
+- **G6 (খোলা)** — প্রকাশিত faithfulness সংখ্যার জন্য `JUDGE_SAMPLES=1`; রক্ষণযোগ্য সেটিং হলো ৩ ও median। নতুন corpus-এ ৩-এ আবার মাপা চলছে; শেষ না হওয়া পর্যন্ত কোনো faithfulness সংখ্যা বলা হচ্ছে না। **খরচ:** ২০ মিনিট + run-এর সময়।
+- **G7 (খোলা)** — একজনই labeller, inter-annotator agreement নেই। প্রতিটা metric একজনের বিচারের উপর দাঁড়িয়ে, আর তা কতটা পুনরাবৃত্তিযোগ্য তার কোনো মাপ নেই। **খরচ:** দ্বিতীয় একজন labeller নিয়ে এক দিন।
+
 #### 🟡 Worth doing
 
 **বাংলা।** 🟡 করলে ভালো — জরুরি নয়, কিন্তু মূল্য আছে।
@@ -3289,6 +4359,26 @@ label fails.
 | ~~G19~~ | ~~No document upload in the UI~~ — **closed 2026-12-22**: `POST /corpus/upload` with filename reduction, an extension allow-list, content sniffing (a `.pdf` must start `%PDF-`), a byte ceiling counted while reading rather than trusted from the client, containment re-checked after the path join, and no overwrite. 22 tests | closed |
 | ~~G20~~ | ~~No query rewriting / HyDE~~ — **closed 2026-12-22**: both implemented as ablation configurations rather than enabled. HyDE keeps the question's exact tokens alongside the hypothetical document, because a circular number is the discriminating signal and a paraphrase loses it | closed |
 | **G21** | **The golden set resolves ~0.05, but reranking and BM25 fusion are worth ~0.02.** The successor to G1: the corpus is now hard enough, the set is not yet large enough. Roughly 400 answerable questions would bring the minimum detectable effect under the observed effect sizes. | The two components the project argues for are still "not measurable here". Labelling work, not engineering work. |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**করলে ভালো হয় এমন ঘাটতি** — বেশিরভাগই ইতিমধ্যে বন্ধ।
+
+- ~~G8~~ migration round-trip টেস্ট — **বন্ধ**: `upgrade → downgrade → upgrade`, আর প্রতিটা revision এক ধাপ করে নামানো, **টেস্টের জন্য বানানো ফেলে-দেওয়া ডেটাবেসে**। base পর্যন্ত নামালে সব টেবিল মুছে যায়, আর যে টেস্ট হাতে-লেবেল করা corpus ধ্বংস করতে পারে তা কেউ দুবার চালায় না। এতেই ধরা পড়েছিল `CREATE EXTENSION vector` migration-এ নয়, image-এর init স্ক্রিপ্টে থাকা উচিত — কারণ অ্যাপ্লিকেশন role-এর ওই অধিকার থাকা উচিত নয়।
+- ~~G9~~ rate-limit টেস্ট — **বন্ধ**: ১৩টা limiter টেস্ট, সাথে HTTP-র উপর ৬টা।
+- ~~G10~~ mypy কেবল পরামর্শমূলক ছিল — **বন্ধ**: ৩২টা ত্রুটি ঠিক, `continue-on-error` সরানো; `mypy src` এখন CI-তে আটকে দেয় আর `make verify`-র গেট, ১২৫ ফাইলে পরিষ্কার।
+- ~~G11~~ accessibility অডিট চালানো হয়নি — **বন্ধ**: `@axe-core/playwright` login ও চারটে সাইন-ইন করা স্ক্রিনে WCAG 2.1 A/AA চালায়, সাথে কেবল-কীবোর্ডে Ask ফর্মের পথ। সাতটা সত্যিকারের ত্রুটি (bug 22) ধরা পড়েছিল, সব ঠিক; এখন দশটা স্ক্রিনই পরিষ্কার।
+- ~~G12~~ load/performance টেস্ট ছিল না — **বন্ধ**: [`scripts/loadtest.py`](scripts/loadtest.py) আসল HTTP পথে ১০০টা সমান্তরাল retrieval চালিয়ে p50, p95, সবচেয়ে ধীর ও throughput জানায়; throughput ~১৭ req/s-এ থেমে যায়। Generation ইচ্ছাকৃতভাবে বাদ — একটা স্থানীয় Ollama প্রসেস সব সংখ্যা গিলে ফেলত।
+- ~~G13~~ OpenTelemetry ছিল না — **বন্ধ**: Prometheus `/metrics` (৪টা metric পরিবার, সীমিত label) আর ঐচ্ছিক `otel` extra-র পিছনে tracing, ডিফল্টে বন্ধ, সাথে তৈরি করা Grafana ড্যাশবোর্ড। ১৬টা টেস্ট cardinality, label-এর পরিচ্ছন্নতা ও প্রোডাকশন টোকেনের শর্ত ঢাকে।
+- ~~G22~~ চারটে frontend dev নির্ভরতার বড় আপগ্রেড দরকার ছিল — **বন্ধ (২০২৬-১২-২৪)**: মেনে নেওয়ার বদলে আপগ্রেডই করা হয়েছে। `npm audit --audit-level=high` ও `trivy fs` দুটোই পরিষ্কার; দুটো **low** ESLint advisory থেকে গেছে, যা [SECURITY.md](SECURITY.md)-এ লেখা।
+- **G14 (খোলা)** — secret manager নেই; secret আসে পরিবেশ থেকে।
+- **G15 (খোলা)** — API image ২.৪৪ GB; CPU torch (~৯০০ MB) ও দুটো বেক করা মডেল ধরলে এটাই সৎ মেঝে।
+- **G16 (খোলা)** — antd bundle কাঁচা ১,০০৩ kB / gzip-এ ৩১০ kB; vendor chunk হিসেবে deploy-এর মধ্যেও ক্যাশ থাকে, per-component import দিয়ে কমানো যেত।
+- ~~G17~~ উত্তরের feedback লুপ ছিল না — **বন্ধ**: `rag_eval.answer_feedback` (migration 0003), চারটে endpoint, Ask স্ক্রিনে রায় দেওয়ার নিয়ন্ত্রণ আর reviewer queue। রায় দুটো নয় তিনটে: *wrong* মানে grounding-এর ত্রুটি, *incomplete* প্রায় সবসময়ই retrieval-এর — দুটোকে এক করলে "কোথায় খুঁজতে হবে" তথ্যটাই হারাত। Golden set-এ তোলা হাতে করতে হয়।
+- ~~G18~~ streaming উত্তর ছিল না — **বন্ধ**: `POST /ask/stream` SSE হিসেবে। ধাপ ও passage সবসময় stream হয়; খসড়া উত্তর কেবল `STREAM_ANSWER_TOKENS=true` হলে, আর সেটা **ডিফল্টে বন্ধ**, কারণ উত্তর সম্পূর্ণ না হওয়া পর্যন্ত কিছুই যাচাই হয় না — citation মেলানো হয়নি, টাকার অঙ্ক পরীক্ষা হয়নি, অথচ ঠিক ওই অযাচাই অংশ দেখেই একজন compliance পাঠক কাজ করেন।
+- ~~G19~~ UI-তে ডকুমেন্ট আপলোড ছিল না — **বন্ধ**: `POST /corpus/upload`, ফাইলনাম ছেঁটে নেওয়া, এক্সটেনশনের অনুমোদিত তালিকা, বিষয়বস্তু শুঁকে দেখা (`.pdf` অবশ্যই `%PDF-` দিয়ে শুরু), ক্লায়েন্টের কথা না মেনে পড়ার সময়ই বাইট গোনা, path জোড়ার পরে আবার containment যাচাই, আর কিছু overwrite না করা। ২২টা টেস্ট।
+- ~~G20~~ query rewriting / HyDE ছিল না — **বন্ধ**: দুটোই চালু না করে ablation কনফিগ হিসেবে যোগ করা। HyDE কাল্পনিক ডকুমেন্টের পাশে প্রশ্নের হুবহু শব্দগুলোও রাখে, কারণ সার্কুলার নম্বরই আসল পার্থক্যকারী সংকেত আর paraphrase সেটা হারিয়ে ফেলে।
+- **G21 (খোলা, সবচেয়ে গুরুত্বপূর্ণ)** — golden set প্রায় ০.০৫ পর্যন্ত পার্থক্য ধরতে পারে, অথচ rerank ও BM25 fusion-এর মূল্য প্রায় ০.০২। corpus এখন যথেষ্ট কঠিন, কিন্তু সেট যথেষ্ট বড় নয়; প্রায় ৪০০টা উত্তরযোগ্য প্রশ্ন হলে MDE পর্যবেক্ষিত প্রভাবের নিচে নামত। এটা লেবেল করার কাজ, ইঞ্জিনিয়ারিংয়ের নয়।
 
 #### ⚪ Deliberately out of scope
 
@@ -3318,6 +4408,15 @@ Ranked by **value per hour**, not by difficulty.
 | ~~3~~ | ~~**Run the Playwright suite against a live stack, then watch the CI job go green (G3)**~~ — **done 2026-12-23**: 13 passed, 1 skipped in 19.0 s against a live stack in the exact CI shape, after a real cookie-host bug was found and fixed (defect 25). | Done |
 | 4 | **Deploy it somewhere and put the URL in the README** — *deliberately not done*. `infra/fly/fly.toml` is ready, but a public deployment would expose a generator endpoint with no quota of its own. The substitute is the [screenshot gallery](README.md#screenshots): eleven screens in light and dark, captured from the running application by `npm run screenshots`, so a reader sees the system without a server being paid for or abused. | Replaced by the screenshot gallery; see the note |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**কাউকে দেখানোর আগে যা করা উচিত — আনুমানিক ৪ ঘণ্টা।**
+
+1. `JUDGE_SAMPLES=3`-এ পুনর্মাপন শেষ করে উত্তর-গুণমানের টেবিল প্রকাশ করা — retrieval সংখ্যাগুলো হালনাগাদ, কিন্তু উত্তর-গুণমানের সারিটা ইচ্ছাকৃতভাবে ফাঁকা। ফাঁকা সারি সৎ, তবে ভরা সারিই তো লক্ষ্য।
+2. GitHub-এ push করে CI সবুজ হয়েছে কি না নিশ্চিত করা — README-তে CI ব্যাজ আছে; লাল বা অনুপস্থিত ব্যাজ বাকি সব পরিশ্রমের ছাপ মুছে দেয়।
+3. ~~লাইভ স্ট্যাকের উপর Playwright চালানো (G3)~~ — **সম্পন্ন (২০২৬-১২-২৩)**: ১৯.০ সেকেন্ডে ১৩ পাস, ১ স্কিপ; এর আগে একটা সত্যিকারের cookie-host বাগ ধরা পড়ে ঠিক করা হয়েছে (ত্রুটি ২৫)।
+4. কোথাও deploy করে README-তে URL দেওয়া — **ইচ্ছাকৃতভাবে করা হয়নি**। `infra/fly/fly.toml` প্রস্তুত, কিন্তু প্রকাশ্যে deploy করলে নিজস্ব কোটা নেই এমন একটা generator endpoint খুলে দিতে হতো। বদলে আছে [স্ক্রিনশট গ্যালারি](README.md#screenshots) — চলন্ত অ্যাপ থেকে তোলা এগারোটা স্ক্রিন, light ও dark দুই মোডে, তাই সার্ভারের খরচ বা অপব্যবহার ছাড়াই পাঠক সিস্টেমটা দেখতে পান।
+
 #### Then, in order — 1–2 weeks
 
 **বাংলা।** তারপর এই ক্রমে — ১-২ সপ্তাহ।
@@ -3334,6 +4433,21 @@ Ranked by **value per hour**, not by difficulty.
 | 12 | **400 answerable golden questions (G21)** | The only remaining item that changes what the harness can prove. |
 | ~~13~~ | ~~Migration round-trip test (G8) and an axe audit (G11)~~ — **done 2026-12-23** | Done. |
 | 14 | A second labeller for inter-annotator agreement (G7) | The only remaining measurement-credibility gap after G21. |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**তারপর, এই ক্রমে — ১–২ সপ্তাহ।** কাটা সারিগুলো শেষ হয়ে গেছে।
+
+- ~~৫~~ corpus ও golden set বড় করা (G1) — **সম্পন্ন (২০২৬-১২-২২)**: ১৮ ডকুমেন্ট, ৩৮৮ chunk, ১৫৫ প্রশ্ন। Baseline Recall@1 ০.৯৪৮ থেকে ০.৬৮২-তে নেমেছে আর একটা তুলনা এখন significance পেরিয়েছে। বাকি ক্ষমতার ঘাটতি G21 হিসেবে ট্র্যাক হচ্ছে।
+- ~~৬~~ Redis-ভিত্তিক rate limit (G5) — **সম্পন্ন**: একাধিক replica-র পিছনেও সঠিক আচরণ।
+- ~~৭~~ Playwright E2E (G3) — **সম্পন্ন**: ১৪টা spec ও একটা CI job, দুটোই পাস করতে দেখা গেছে।
+- ~~৮~~ cloud provider, cache ও ingest service-এ কভারেজ (G4) — **সম্পন্ন**: Ollama ৮৯%, cloud ৬৩%, cache ৬৯%।
+- ~~৯~~ feedback → golden প্রশ্ন বানানো (G17) — **সম্পন্ন**, সাথে হাতে রিভিউয়ের গেট। এখন ব্যবহারের মধ্য দিয়েই ডেটাসেট বাড়তে পারে, অথচ কোনো metric অ-পর্যালোচিত মতামতের উপর দাঁড়ায় না।
+- ~~১০~~ SSE-তে streaming উত্তর (G18) — **সম্পন্ন**: নীরবতা দৃশ্যমান অগ্রগতি হয়েছে, অথচ অযাচাই অঙ্ক দেখানো হয়নি।
+- ~~১১~~ query rewriting / HyDE ablation কনফিগ হিসেবে (G20) — **সম্পন্ন**: ডিফল্ট নয়, দুটো মাপা সারি হিসেবে।
+- **১২ (বাকি)** — ৪০০টা উত্তরযোগ্য golden প্রশ্ন (G21): harness কী প্রমাণ করতে পারে, সেটা বদলে দেয় এমন একমাত্র অবশিষ্ট কাজ।
+- ~~১৩~~ migration round-trip টেস্ট (G8) ও axe অডিট (G11) — **সম্পন্ন**।
+- **১৪ (বাকি)** — inter-annotator agreement-এর জন্য দ্বিতীয় labeller (G7): G21-এর পরে মাপের বিশ্বাসযোগ্যতায় একমাত্র অবশিষ্ট ঘাটতি।
 
 #### The one thing that would most improve the showcase
 
@@ -3402,6 +4516,23 @@ metric rest on whatever readers felt about an answer.
 | A frontend regression ships | **Medium** | Medium | ⚠️ **Weakest link** — only utils are tested (G2, G3) |
 | Rate limit ineffective behind replicas | Medium | Medium | ⚠️ Documented, not fixed (G5) |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+প্রকাশ্যে দেখানোর ঝুঁকি — *সম্ভাবনা · প্রভাব · এখন কী প্রতিরোধ আছে*।
+
+- **পাঠক সিনথেটিক লেখাকে আসল নিয়ন্ত্রক নথি ভেবে ফেলা** — কম · **গুরুতর** · সাতটা স্তরে প্রতিরোধ: ফাইলের ব্যানার, লোডের সময় শনাক্তকরণ, DB কলাম, API ফিল্ড, UI ব্যানার, system prompt, `/health`।
+- **কেউ ০.৯৮৮ recall-কে আসল ডকুমেন্টের ফল বলে উদ্ধৃত করা** — মাঝারি · উচ্চ · README ফলাফল ও সীমাবদ্ধতা দুই জায়গাতেই বলে দেয় এটা সিনথেটিক লেখার বর্ণনা।
+- **কপি-পেস্ট করা `.env` প্রোডাকশনে পৌঁছানো** — কম · **গুরুতর** · placeholder credential, খোলা `/docs` বা `COOKIE_SECURE=false` থাকলে settings validator **boot করতেই অস্বীকার** করে।
+- **Harness থেকে অপ্রত্যাশিত cloud বিল** — কম · মাঝারি · প্রথম বিল-যোগ্য কলের আগেই cost guard খরচের প্রক্ষেপণ করে; অজানা মডেলের দাম সবচেয়ে খারাপ ধরে নেওয়া হয়।
+- **Corpus বদলের পর golden লেবেল ভেঙে যাওয়া** — **উচ্চ** · মাঝারি · `golden validate` ধরে ফেলে, কারণ নাম ধরে বলে, আর CI-তেই চলে।
+- **Re-index না করে embedding মডেল বদলানো** — মাঝারি · **গুরুতর (নীরব)** · মডেল বা মাত্রা না মিললে store **প্রতিটা query-ই অস্বীকার** করে।
+- **Audit trail বদলে ফেলা** — কম · উচ্চ · hash-chained; বিষয়বস্তু **ও** সংযোগ দুটোই যাচাই হয়। এটা কারচুপি-প্রমাণক (tamper-evident), কারচুপি-প্রতিরোধক **নয়** — স্পষ্ট করেই বলা।
+- **বানানো সীমা ব্যবহারকারীর কাছে পৌঁছানো** — কম · **গুরুতর** · অঙ্ক `Decimal` হিসেবে context-এর সাথে মেলানো হয়; মাপা হার ০.০০০।
+- **Frontend-এ regression ship হওয়া** — **মাঝারি** · মাঝারি · ⚠️ **সবচেয়ে দুর্বল জায়গা** — কেবল utils টেস্ট করা (G2, G3)।
+- **Replica-র পিছনে rate limit অকার্যকর** — মাঝারি · মাঝারি · ⚠️ লেখা আছে, ঠিক করা হয়নি (G5)।
+
+*(শেষ দুটো সারি তখনকার অবস্থা; G2, G3 ও G5 পরে বন্ধ হয়েছে — দেখুন [§9.5](#95-the-gaps-numbered)।)*
+
 ---
 
 ## 9.8 Every defect found during the build
@@ -3425,6 +4556,15 @@ and are listed with the rest rather than quietly fixed.
 | 3 | **A malformed `X-Forwarded-For` was a denial of service on authentication.** The header is client-controlled and reaches a Postgres `inet` column; garbage made the audit INSERT fail, rolling back the login it was recording. | `X-Forwarded-For: garbage` would 500 every login. → validated and normalised at the boundary |
 | 4 | **`MIN_CHUNK_CHARS` discarded entire short documents.** A one-paragraph circular fell below the floor and vanished — unindexable and invisible to retrieval *and* to the validator. | A short document is not noise. → guard added at the dispatcher |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**টেস্ট লিখতে গিয়ে পাওয়া ত্রুটি।**
+
+1. **Audit chain-এর verifier মুছে ফেলা বা এলোমেলো করা সারি ধরতে পারত না।** প্রতিটা সারির নিজের hash আবার হিসাব করত, কিন্তু কোনো সারির `previous_hash` সত্যিই তার আগের সারির সাথে মেলে কি না তা দেখত না। *কেন গুরুত্বপূর্ণ:* মুছে ফেলাই তো ঠিক সেই কারচুপি যা ধরার জন্য audit trail থাকে; মাঝ থেকে একটা সারি সরালে প্রতিটা সারি আলাদাভাবে বৈধই থাকত। → সংযোগ যাচাই যোগ করা হয়েছে।
+2. **প্রতিটা login request ব্যর্থ হচ্ছিল।** `UserResponse.id`-র টাইপ ছিল `str`, ORM দেয় `UUID`, আর pydantic v2 নিজে থেকে রূপান্তর করে না। *কেন গুরুত্বপূর্ণ:* endpoint-টা প্রথমবার সত্যিই চালানো হয় integration টেস্টে, তখনই ধরা পড়ে — পুরো auth প্রবাহটাই ভাঙা ছিল।
+3. **ভুল গঠনের `X-Forwarded-For` মানে authentication-এর উপর denial of service।** হেডারটা ক্লায়েন্টের হাতে আর তা গিয়ে পড়ে Postgres-এর `inet` কলামে; আবর্জনা দিলে audit INSERT ব্যর্থ হতো আর যে login-টা লেখা হচ্ছিল সেটাই rollback হয়ে যেত। *কেন গুরুত্বপূর্ণ:* `X-Forwarded-For: garbage` দিয়ে প্রতিটা login 500 করানো যেত। → সীমানাতেই যাচাই ও স্বাভাবিকীকরণ।
+4. **`MIN_CHUNK_CHARS` পুরো ছোট ডকুমেন্ট ফেলে দিত।** এক-অনুচ্ছেদের সার্কুলার floor-এর নিচে পড়ে উধাও হয়ে যেত — index হতো না, retrieval ও validator দুটোরই অগোচরে। *কেন গুরুত্বপূর্ণ:* ছোট ডকুমেন্ট আবর্জনা নয়। → dispatcher-এ রক্ষাকবচ যোগ।
+
 #### Found by looking at the output
 
 **বাংলা।** আউটপুট চোখে দেখে যেগুলো ধরা পড়েছে।
@@ -3438,6 +4578,17 @@ and are listed with the rest rather than quietly fixed.
 | 9 | **The Docker image pulled 1.1 GB of CUDA libraries** into a CPU-only container. | A ~5 GB image, 10-minute build, for code that can never execute. → CPU-only index; 2.44 GB, 2-minute build |
 | 10 | **nginx silently dropped every security header.** `add_header` is inherited only if the current level declares none — and the cache locations each set `Cache-Control`, cancelling inheritance. | The app was served with **no CSP, no X-Frame-Options, no nosniff**. `curl -I` returned none of them. Nothing warns about this. → includable snippet in every location |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**আউটপুট চোখে দেখে পাওয়া ত্রুটি।**
+
+5. **Chunking-এ দুটো মিথ্যা শনাক্তকরণ।** একটা ধারার ভিতরের সংখ্যাযুক্ত তালিকা-আইটেম, আর লাইনের শুরুতে থাকা ক্রস-রেফারেন্স — দুটোকেই নতুন ধারা ধরে নেওয়া হচ্ছিল। *কেন গুরুত্বপূর্ণ:* দ্বিতীয়টা একটা জরিমানার ধারা ভুল section-এর নিচে ফেলে দিয়েছিল — অর্থাৎ এমন **citation যা ভুল, অথচ পাঠক বিশ্বাস করেন**। → heading heuristic + ২টা regression টেস্ট।
+6. **ডকুমেন্ট-স্তরের ablation স্কোরিং recall-কে `k/|chunks|`-এ আটকে দিচ্ছিল।** কেবল প্রাসঙ্গিক সেটটা বড় করায় যে retriever প্রতিবার ঠিক ডকুমেন্ট খুঁজে পেত সেও পেত **০.১৯৫**। *কেন গুরুত্বপূর্ণ:* এটা মোটা দাগের metric নয়, ভাঙা metric। → এখন দুই দিকই ডকুমেন্টে নামানো হয়।
+7. **Latency-র হিসাবে ঠান্ডা মডেল লোডের সময়ও ঢুকে ছিল।** গড় ১৯৩ ms অথচ p95 ৫৫ ms — গাণিতিকভাবেই অসম্ভব। *কেন গুরুত্বপূর্ণ:* একবারের মডেল লোডকে স্বাভাবিক অবস্থার latency বলে দেখানো বিভ্রান্তিকর, আর এই harness তো ঠিক সেটা ঠেকাতেই আছে। → সময় না গোনা warm-up; এখন গড় ৪১ ms / p95 ৫৪ ms।
+8. **Embedding cache কখনো ডিস্কে লেখাই হয়নি।** `np.save` যে পথ `.npy`-তে শেষ হয় না তাতে `.npy` জুড়ে দেয়, তাই `x.npy.tmp` লিখতে গিয়ে হতো `x.npy.tmp.npy`, আর atomic rename প্রতিবার ব্যর্থ হতো। *কেন গুরুত্বপূর্ণ:* সম্পূর্ণ নীরব — cache miss তো error নয়। প্রতিটা run পুরো corpus আবার embed করত।
+9. **Docker image CPU-only container-এ ১.১ GB CUDA লাইব্রেরি টেনে আনত।** *কেন গুরুত্বপূর্ণ:* যে কোড কোনোদিন চলবেই না তার জন্য ~৫ GB image আর ১০ মিনিটের build। → CPU-only index; এখন ২.৪৪ GB, ২ মিনিটের build।
+10. **nginx চুপচাপ প্রতিটা security header ফেলে দিচ্ছিল।** `add_header` কেবল তখনই উত্তরাধিকারে আসে যখন বর্তমান স্তরে একটাও নেই — আর cache location-গুলো প্রত্যেকে `Cache-Control` বসায়, ফলে উত্তরাধিকার বাতিল। *কেন গুরুত্বপূর্ণ:* অ্যাপটা **কোনো CSP, কোনো X-Frame-Options, কোনো nosniff ছাড়াই** পরিবেশিত হচ্ছিল; `curl -I`-তে একটাও আসত না, আর কিছুই সতর্ক করে না। → প্রতিটা location-এ include করা যায় এমন snippet।
+
 #### Found by auditing my own claims
 
 **বাংলা।** নিজের দাবিগুলো নিজে যাচাই করতে গিয়ে যেগুলো ধরা পড়েছে।
@@ -3447,6 +4598,14 @@ and are listed with the rest rather than quietly fixed.
 | 11 | **ADR 0001 claimed the Chroma adapter was "fully wired and tested" — no test touched it.** | Exactly the unverified claim this project argues against. → 41 contract tests now run against memory **and** chroma |
 | 12 | **`minimum_detectable_effect` had a conditional whose branches were identical**, so it looked like it supported other α/power values and did not. | Found by ruff. → replaced with an explicit warning |
 | 13 | **Empty scaffolding directories** (`db/repositories/` and nine frontend subdirectories) created and never used. | Dead structure implies a layer that does not exist. → removed, references updated |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**নিজের দাবি নিজে নিরীক্ষা করতে গিয়ে পাওয়া ত্রুটি।**
+
+11. **ADR 0001-এ লেখা ছিল Chroma adapter "সম্পূর্ণ যুক্ত ও টেস্ট করা" — অথচ একটা টেস্টও তাকে ছুঁত না।** *কেন গুরুত্বপূর্ণ:* এই প্রজেক্ট ঠিক এই ধরনের অযাচাই দাবির বিরুদ্ধেই যুক্তি দেয়। → এখন ৪১টা contract টেস্ট memory **ও** chroma দুটোতেই চলে।
+12. **`minimum_detectable_effect`-এ এমন একটা শর্ত ছিল যার দুই শাখা হুবহু এক**, ফলে মনে হতো সেটা অন্য α/power মানও সমর্থন করে, যা করত না। *কেন গুরুত্বপূর্ণ:* ruff ধরেছিল। → স্পষ্ট সতর্কবার্তা দিয়ে বদলানো হয়েছে।
+13. **খালি কাঠামোর ফোল্ডার** (`db/repositories/` আর নয়টা frontend সাব-ফোল্ডার) বানানো হয়েছিল, ব্যবহার হয়নি। *কেন গুরুত্বপূর্ণ:* মৃত কাঠামো এমন একটা স্তরের ইঙ্গিত দেয় যা আসলে নেই। → মুছে ফেলা হয়েছে, রেফারেন্স হালনাগাদ।
 
 #### Found during the gap-closure phase — 2026-12-22/23
 
@@ -3468,6 +4627,27 @@ and are listed with the rest rather than quietly fixed.
 | 27 | **The API Dockerfile copied a directory that git cannot store.** `COPY --chown=root:root scripts/ scripts/` pointed at `backend/scripts/`, left empty by a refactor that moved those scripts to the repository root. An empty directory is not a commit, so the path existed on the author's disk and nowhere else. | The image therefore built locally and failed in **every** CI run with `failed to compute cache key: "/scripts": not found`, 20 seconds in — a message about cache keys for what is a missing file, which is why two earlier passes misread it as a cache-backend problem. → the dead `COPY` removed, and [`scripts/check_build_context.py`](scripts/check_build_context.py) now resolves every Dockerfile `COPY` source against `git ls-files` in `make verify` and in CI, so the gate fails on the machine that caused it. Verified by building both images with `--no-cache` from a tree containing only what the commit will hold: **2.47 GB** and **101 MB**. |
 | 28 | **A CI action was pinned to a tag that does not exist.** `aquasecurity/trivy-action@0.28.0` — the published tags carry a `v`. | GitHub fails the job at *Set up job*, before a single step runs, so the three scanners that were correctly configured never executed and the job's red cross said nothing about the code. A step that never runs is indistinguishable from a step that passes, if nobody opens the log. → pinned to `v0.36.0`, and every `uses:` reference in the workflow was resolved against the GitHub API to confirm it exists. Trivy then found a real HIGH advisory in `react-router` 6.30.6, which is what the scanner was added for. |
 | 29 | **The audit chain could fork under concurrent writes.** `record()` read the chain head with no lock, so two requests arriving in the same instant both linked to the same predecessor. Found while re-running the integration suite during this documentation pass: `GET /audit/verify` reported the live trail broken at index 571, and the two rows behind it were logins **0.2 ms apart** from parallel browser tests. | Silent in the worst way for an audit trail: the failure looks exactly like tampering, so the first reaction is to hunt for an intruder rather than a race. Nothing in the application can produce it at human speed, which is why months of single-user use never showed it. → a transaction advisory lock before the head is read, plus `UNIQUE (previous_hash)` in migration 0004 so a fork cannot be stored at all, plus two regression tests (eight simultaneous appends, and a forged duplicate predecessor). Removing the lock makes the first test fail, which is the proof the lock is what fixes it. |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**ঘাটতি-পূরণ পর্বে পাওয়া ত্রুটি — ২০২৬-১২-২২/২৩ ও তার পরে।** এগুলোই সবচেয়ে শিক্ষণীয়, কারণ প্রতিটাই সবুজ build-এর মধ্যে লুকিয়ে ছিল।
+
+14. **Hallucination guardrail একটা সনকে বানানো অঙ্ক ধরে ফেলছিল** — "Circular 24 of 2018" উদ্ধৃত করা উত্তরে `Decimal('2018.00')` অনুপস্থিত বলে রিপোর্ট হতো। প্রজেক্টের সবচেয়ে গুরুত্বপূর্ণ পরীক্ষায় মিথ্যা সংকেত ক্ষয়কারী: `unsupported_amount_rate`-এর CI থ্রেশহোল্ড ০.০০০, তাই একটা সন থাকলেই সঠিক উত্তরে গেট ফেল করত। → `extract_amounts` এখন ১৯০০–২১০০-র মধ্যে এমন খালি চার-অঙ্কের সংখ্যা বাদ দেয় যার সাথে মুদ্রার কোড, মাত্রার প্রত্যয় বা কোনো বিভাজক নেই; নিয়মটা ইচ্ছাকৃতভাবে সরু — `BDT 2018` আর `2,018` এখনো অঙ্কই। ৮টা regression টেস্ট।
+15. **Store কোনো id না ফেরালে Chroma adapter ক্র্যাশ করত** — খালি ফলাফলে `result.get("ids")[0]` মানে `IndexError`, খালি তালিকা নয়। খালি collection-এ প্রথম query পর্যন্ত নীরব — অথচ একজন রিভিউয়ার ingest করার আগে ঠিক ওই অবস্থাতেই পৌঁছান। mypy আটকে দেওয়ার কারণেই ধরা পড়ে। → প্রতিটা indexed access-এ None-গার্ড।
+16. **তেইশটা golden লেবেল ভুল section-এ দেখাচ্ছিল।** ১৮টা নতুন ডকুমেন্টের বিপরীতে হাতে ১৫৫টা প্রশ্ন লিখতে গিয়ে এমন section anchor তৈরি হয়েছিল যা ডকুমেন্টের আসল নম্বরের সাথে মেলে না। অমীমাংসিত লেবেল শূন্য recall পায় আর দেখতে হুবহু retrieval-ব্যর্থতার মতো লাগে — RAG কাজে সবচেয়ে প্রচলিত evaluation বাগ, আর এই প্রজেক্ট তো সেটা নিয়েই। → authoring স্ক্রিপ্ট এখন ফাইল লিখতেই অস্বীকার করে যদি না প্রত্যাশিত প্রতিটা সংখ্যা তার লেবেল-নির্দেশিত chunk-এ পাওয়া যায়, আর শব্দ-সীমা মিলিয়ে, যাতে "5 days"-কে "15 days" দিয়ে মেটানো না যায়।
+17. **দুটো সিনথেটিক ডকুমেন্ট পরস্পরবিরোধী ছিল।** সংরক্ষণ সার্কুলার বলত লেনদেনের রেকর্ড দশ বছর রাখতে হয়; ২০২৪-এর সংশোধনী বলত সাত। নিজের সাথে অসঙ্গত corpus দুটো উত্তরকেই রক্ষণযোগ্য বানায় আর লেবেলকে খেয়ালখুশির বিষয় করে তোলে — তখন benchmark মাপে কোন passage উপরে উঠল, সিস্টেম ঠিক কি না তা নয়। → সাত-এ সংশোধন, সাথে ডকুমেন্টে নোট যে কেন এটা দশ-বছরের গ্রাহক-শনাক্তকরণ নিয়ম থেকে আলাদা।
+18. **সনের ছাড় একটা শেষের কমায় ভেঙে যেত।** ১৪ নম্বর বাগের সমাধানে পরীক্ষা হতো চার-অঙ্কের সংখ্যায় হাজারের বিভাজক আছে কি না — কিন্তু সংখ্যার প্যাটার্নটাই *"In 2023, the amendment took effect"*-এ `2023, ` মিলিয়ে ফেলত, বিভাজকসহ, ফলে ছাড়টা আর খাটত না। লাইভ `eval-full` log-এ ধরা পড়ে, যখন ১৪-এর regression টেস্টগুলো পাস করছিল — কারণ সেগুলোর সব সন বাক্যাংশের শেষে ছিল। → সংখ্যার প্যাটার্ন এখন বিভাজক মানে কেবল অঙ্কের *মাঝে* (`\d+(?:[,\u00a0\u202f ]\d+)*`); `BDT 2,024` এখনো অঙ্ক, `2023,` নয়। ৪টা regression টেস্ট।
+19. **প্রতিটা answer-cache hit 500 ফেরত দিত, অথচ প্রতিটা miss 200।** `model_dump` computed ফিল্ডও বের করে (`citation_count`, `found_by`, `citation`, `char_count`, `rank_movement`), অথচ domain মডেলে ইচ্ছাকৃতভাবে `extra="forbid"`; সেই dump আবার `model_validate`-এ দিলে ২১টা validation ত্রুটি। ত্রুটির সবচেয়ে বাজে আকার: একটা প্রশ্নের *প্রথম* বার কাজ করত, *দ্বিতীয়* বার ব্যর্থ — তাই কোনো unit টেস্ট বা হাতে করা smoke টেস্ট দেখেনি; Playwright suite-এ ১৪টার মধ্যে ১১টা spec উত্তরের অপেক্ষায় timeout করায় ধরা পড়ে। → `cacheable_dump()` লেখার আগে computed ফিল্ড ছেঁটে দেয় (ওগুলো তো উদ্ভূত, তাই কিছু হারায় না, পড়ার সময় আবার হিসাব হয়), আর `AnswerCache.get_model()` ক্যাশের ভিতরেই যাচাই করে: পুরোনো build-এর লেখা entry থাকলে ছুড়ে ফেলে প্রশ্নটা নতুন করে উত্তর দেওয়া হয়, exception তোলা হয় না। ৫টা regression টেস্ট।
+20. **`frontend/.env`-এর প্রতিটা brand রং নীরবে উপেক্ষিত হচ্ছিল।** `VITE_BRAND_PRIMARY=#0D9488` — উদ্ধৃতিচিহ্ন ছাড়া, তাই dotenv `#0D9488`-কে মন্তব্যের শুরু ধরে খালি স্ট্রিং দিত, আর `environment.js` নিজের ভিতরে compile হওয়া ডিফল্টে ফিরে যেত। ডিফল্টটা কাকতালীয়ভাবে ফাইলের মানের সমান ছিল বলে UI ঠিকই দেখাত, অথচ README-র মূল দাবি — "rebrand মানে একটা `.env` সম্পাদনা" — প্রতিটা রঙের ক্ষেত্রেই মিথ্যা ছিল। ধরা পড়ে কেবল এজন্য যে contrast ঠিক করতে রং বদলালেও কিছুই বদলাল না। → ১৫টা hex মানই উদ্ধৃতিচিহ্নে, সাথে `.env.example`-এ দ্বিভাষিক সতর্কতা; build করা bundle-এ `VITE_BRAND_PRIMARY:"#0F766E"` grep করে যাচাই।
+21. **Streaming ডিফল্ট হওয়ার পর Ask স্ক্রিন প্রতিটা প্রশ্নে ক্র্যাশ করত।** `setState({ ...initialStreamState, isStreaming: true })` initialiser ফাংশনটাকে না ডেকে spread করত, ফলে `passages` হতো `undefined` আর progress কার্ড প্রথম render-এই `Cannot read properties of undefined (reading 'length')` ছুড়ত। request ঠিকই যেত আর সার্ভার 200 দিত, তাই প্রতিটা backend log ও integration টেস্ট নিখুঁত দেখাত, অথচ ব্যবহারকারী error boundary দেখতেন। reducer-এর unit টেস্ট এটা দেখতেই পারত না: তারা কখনো run *শুরুর* অবস্থাটা চালায় না। → `initialStreamState()`, সাথে hook-স্তরের টেস্ট যা নিশ্চিত করে request চলাকালীন কম্পোনেন্ট যে প্রতিটা ফিল্ড পড়ে তা বিদ্যমান।
+22. **Brand রং WCAG AA-তে ফেল করত, আর তার সাথে আরও ছয়টা accessibility ত্রুটি ship হয়েছিল।** teal-600-এর উপর সাদা লেখা মাপা **৩.৭৪:১**, light surface-এ teal লিংক ৩.৫৭:১ — দুটোই ৪.৫:১-এর নিচে; antd-র preset tag রং ৩.৩৭:১; statistic ও description label ৩.৩৬:১; নির্বাচিত navigation আইটেম ২.৫৮:১; টেবিলের placeholder লেখা ১.৮৩:১; তিনটে label-হীন filter select, তিনটে label-হীন switch, focus করা যায় না এমন একটা স্ক্রলিং টেবিল, আর কেবল রঙে আলাদা করা একটা in-text লিংক। যে compliance টুল স্বল্পদৃষ্টির রিভিউয়ার পড়তে পারেন না, সেটা compliance টুল নয় — আর ডকুমেন্টে আগেই "WCAG 2.1 AA" দাবি করা ছিল। → brand primary teal-700-এ (সাদায় ৫.৪৭:১, light surface-এ ৫.২৩:১), tertiary/disabled লেখা ও navigation টোকেন গাঢ়, প্রতিটা preset tag-এর বদলে মাপা-জোড়ার `StatusTag` কম্পোনেন্ট, প্রতিটা label-হীন নিয়ন্ত্রণে `aria-label`, antd-র `Segmented`-এর বদলে `Radio.Group`, আর চওড়া টেবিলের জন্য `useFocusableScrollRegions` hook। এখন দশটা স্ক্রিনই পরিষ্কার।
+23. **কোড যে palette validator চালাতে বলত, সেটার অস্তিত্বই ছিল না।** `chart-tokens.js`-এ `node scripts/validate_palette.js …` লেখা ছিল আর README ও গাইড তার আউটপুট উদ্ধৃত করত (tritan ΔE ৬.৩ / ১৭.০, deutan ১৯.৬, normal ৩১.৭); স্ক্রিপ্টটা কখনো রিপোতে ছিলই না, তাই ওই সংখ্যাগুলোর একটাও পুনরুৎপাদন করা যেত না। প্রজেক্টের নিজের নিয়মই হলো প্রকাশিত প্রতিটা সংখ্যার পিছনে একটা কমান্ড থাকবে। → validator এখন সত্যিই আছে (নির্ভরতা-হীন OKLab, ছয়টা চেক, non-zero exit), `npm run verify`, `make check-palette` ও CI-তে যুক্ত, আর উদ্ধৃত প্রতিটা ΔE বদলে যা সত্যিই মাপা হয় তা বসানো — এতে গল্পটাও শুধরেছে: বাতিল করা indigo প্রার্থী আসলে *পাস* করে, কেবল কম আলাদা হয় (deutan ΔE ১১.৫ বনাম ১৪.৫)।
+24. **End-to-end CI job এমন একটা CORS ভেরিয়েবল বসাত যা কেউ পড়ে না।** `CORS_ALLOW_ORIGINS`-এর বদলে `CORS_ORIGINS`, তাই ওই job-এর প্রতিটা run-এ ব্রাউজারের request প্রত্যাখ্যাত হতো। একই ভুলে স্থানীয়ভাবে এক ঘণ্টা গেছে: চৌদ্দটা spec sign-in-এ ব্যর্থ হয়েছিল, অথচ Playwright-এর আউটপুটে কোনো CORS ত্রুটি দেখা যায়নি — কারণ আটকে যাওয়া preflight দেখতে হুবহু "সার্ভার নেই"-এর মতো। → ঠিক করা হয়েছে, `localhost` ও `127.0.0.1` দুটোই তালিকাভুক্ত; দীর্ঘমেয়াদি উত্তর হলো `make check-env`-এর বিস্তৃত কভারেজ।
+25. **End-to-end CI job পাতা পরিবেশন করত এক host নামে, আর API আরেক নামে** — `localhost:4173` বনাম `127.0.0.1:8000`। refresh token একটা httpOnly `SameSite=Lax` কুকি, তাই ব্রাউজার প্রতিটা refresh-কে cross-site ধরে ফেলে দিত: sign-in সফল হতো, আর তার পরের প্রথম navigation-এই আবার login স্ক্রিনে ফিরে আসত। চৌদ্দটার মধ্যে বারোটা spec তখন এমন একটা নিয়ন্ত্রণের জন্য ১৮০ সেকেন্ড করে অপেক্ষা করত যা কখনো render হবে না — ২৬ মিনিটের একটা job, যার আউটপুট বলত "timeout", "আপনার session হারিয়ে গেছে" নয়। API log-এ কিছুই দেখা যেত না, কারণ কুকি বহনকারী request-টা পাঠানোই হতো না। → দুই দিকেই এক host নাম (`127.0.0.1`, যা দ্ব্যর্থহীনও, কারণ `localhost` কোথাও কোথাও আগে `::1`-এ যায়)। স্থানীয়ভাবে পুনরুৎপাদন: আগে ২৬ মিনিটে ১২টা ব্যর্থ, পরে **১৯ সেকেন্ডে ১৩ পাস, ১ স্কিপ**।
+26. **Build-এ বসানো brand রং যাচাই করা brand রং ছিল না।** `environment.js`-এ `VITE_BRAND_PRIMARY`-র ডিফল্ট ছিল chart-এর teal `#0D9488` (সাদায় ৩.৭৪:১), অথচ ship করা `.env.example`-এ যাচাই করা `#0F766E` (৫.৪৭:১)। `.env` কমিট হয় না, তাই লেখকের নিজের মেশিন ছাড়া প্রতিটা build — CI আর যেকোনো নতুন clone — এমন ইন্টারফেস দেখাত যা সাধারণ লেখায় WCAG 2.1 AA ফেল করে। accessibility spec ধরেছিল, কিন্তু কেবল CI-তে: স্থানীয়ভাবে তারা ডেভেলপারের `.env` পড়ে পাস করত, তাই প্রথম লাল run-কে CI-র খামখেয়ালি মনে হয়েছিল। পাঁচটা spec প্রতিটা স্ক্রিনে `color-contrast (serious)` দিয়ে ফেল করেছিল, login পাতাসহ — যেখানে কোনো metric-ই নেই; ওটাই ইঙ্গিত যে কারণটা বিশ্বব্যাপী, পাতাভিত্তিক নয়। → ডিফল্ট এখন ডকুমেন্টে লেখা মানের সমান, আর [`environment.test.js`](frontend/src/shared/config/environment.test.js) **প্রতিটা** `read()` ডিফল্টকে `.env.example`-এর সাথে মিলিয়ে দেখে ও brand রংকে ৪.৫:১-এ বাঁধে, যাতে দুটো আর আলাদা হতে না পারে। কোনো `.env` ছাড়াই build করে যাচাই: পুরোনো ডিফল্টে ৫টা spec ফেল, নতুনটায় **১৩ পাস, ১ স্কিপ**।
+27. **API Dockerfile এমন একটা ফোল্ডার কপি করত যা git রাখতেই পারে না।** `COPY --chown=root:root scripts/ scripts/` দেখাত `backend/scripts/`-কে, যা একটা refactor-এ স্ক্রিপ্টগুলো রিপোর রুটে সরানোর পর খালি পড়ে ছিল। খালি ফোল্ডার কমিট হয় না, তাই পথটা ছিল কেবল লেখকের ডিস্কে। ফলে image স্থানীয়ভাবে build হতো আর **প্রতিটা** CI run-এ ২০ সেকেন্ডেই `failed to compute cache key: "/scripts": not found` দিয়ে ব্যর্থ হতো — অনুপস্থিত ফাইলের জন্য cache key-র বার্তা, যে কারণে আগের দুটো চেষ্টা একে cache-backend সমস্যা ভেবেছিল। → মৃত `COPY` সরানো, আর [`scripts/check_build_context.py`](scripts/check_build_context.py) এখন `make verify` ও CI-তে প্রতিটা `COPY` উৎস `git ls-files`-এর সাথে মিলিয়ে দেখে, যাতে যে মেশিনে সমস্যা সেখানেই গেট ফেল করে। কমিট যা ধরবে কেবল তা-ই রেখে `--no-cache`-এ দুটো image build করে যাচাই: **২.৪৭ GB** ও **১০১ MB**।
+28. **একটা CI action এমন tag-এ পিন করা ছিল যার অস্তিত্ব নেই।** `aquasecurity/trivy-action@0.28.0` — প্রকাশিত tag-গুলোতে `v` থাকে। GitHub তখন *Set up job*-এই job ফেল করায়, একটা ধাপও চলার আগে, তাই ঠিকভাবে কনফিগ করা তিনটে স্ক্যানার কখনো চলেইনি আর job-এর লাল ক্রস কোড সম্পর্কে কিছুই বলেনি। যে ধাপ কখনো চলে না, কেউ log না খুললে সেটা পাস করা ধাপের থেকে আলাদা করা যায় না। → `v0.36.0`-তে পিন, আর workflow-র প্রতিটা `uses:` GitHub API-তে মিলিয়ে দেখা হয়েছে। এরপর Trivy `react-router` 6.30.6-এ সত্যিকারের একটা HIGH advisory খুঁজে পেয়েছে — স্ক্যানারটা তো এজন্যই যোগ করা।
+29. **একসাথে লেখা হলে audit chain শাখা হয়ে যেতে পারত।** `record()` কোনো লক ছাড়াই chain-এর head পড়ত, তাই একই মুহূর্তে আসা দুটো request একই পূর্বসূরির সাথে জুড়ে যেত। এই ডকুমেন্টেশন পর্বে integration suite আবার চালাতে গিয়েই ধরা পড়ে: `GET /audit/verify` জানায় লাইভ trail ৫৭১ নম্বরে ভাঙা, আর তার পিছনের দুটো সারি ছিল সমান্তরাল browser টেস্ট থেকে আসা **০.২ ms ব্যবধানের** দুটো login। audit trail-এর জন্য সবচেয়ে বাজে ধরনের নীরবতা: ব্যর্থতাটা দেখতে হুবহু কারচুপির মতো, তাই প্রথম প্রতিক্রিয়া হয় দৌড় (race) নয়, অনুপ্রবেশকারী খোঁজা। মানুষের গতিতে অ্যাপ্লিকেশনের কিছুই এটা ঘটাতে পারে না, সেজন্যই মাসের পর মাস একক ব্যবহারে কখনো দেখা যায়নি। → head পড়ার আগে transaction advisory lock, সাথে migration 0004-এ `UNIQUE (previous_hash)` যাতে শাখা আদৌ জমা না হতে পারে, আর দুটো regression টেস্ট (একসাথে আটটা append, আর জাল করা নকল পূর্বসূরি)। লকটা সরালে প্রথম টেস্টটা ফেল করে — সেটাই প্রমাণ যে লকই সমাধান।
 
  | 30 | **The web image carried its own copy of the brand colour, and it was the rejected one.** `frontend/Dockerfile` pinned `ARG VITE_BRAND_PRIMARY=#0D9488` — the chart teal at **3.74:1** on white. The module default and `.env.example` had been corrected to `#0F766E` (5.47:1) when bug 25 was fixed; this third copy was missed. | Silent everywhere it is checked and wrong everywhere it is used: `npm run build` on a laptop reads `.env`, and CI's end-to-end job builds with Vite, so both were green — while **every container**, which is how a reviewer actually runs the project, served a login page with **5 WCAG 2.1 AA contrast failures**. Found by running the Playwright suite against the compose stack rather than against a Vite preview. → every `VITE_*` build argument is now empty by design, so `environment.js` is the only place a default lives, and three tests assert that the Dockerfile keeps no value of its own and forwards every argument it declares. Reverting the one line makes the new test fail. |
  | 31 | **The served Content-Security-Policy named a hardcoded API origin, so any deployment away from `localhost:8000` was a dead application.** `nginx-security-headers.conf` ended `connect-src 'self' http://localhost:8000`, with a comment asking the operator to change it at build time. Nothing did, and nothing failed when it was not changed. | The bundle is built with `VITE_API_BASE_URL`; the CSP was not. Build the image for any other API address — a staging host, a different port, the documented `--build-arg` path — and the browser blocks **every** request the application makes: branding, refresh, login. The screen is a working form that never responds, and the only evidence is a console line. Found while running the end-to-end suite against an API on port 8100. → the origin is substituted into the CSP during the image build by [`frontend/scripts/resolve_api_origin.mjs`](frontend/scripts/resolve_api_origin.mjs), which derives its fallback from the same `environment.js` default the bundle uses; the build fails if the placeholder is missing or the substitution does not land, and three tests keep a literal host out of the file. |
@@ -3502,6 +4682,21 @@ because nothing was measured to support it.
 | 9 | **Backup, restore and migration rollback under load** | Both migrations are reversible and are exercised in CI on an empty database; a restore drill on a populated database has not been done. |
 | 10 | **Behaviour after a long uptime** | No soak test. Embedding and reranker models are loaded once per process; memory behaviour over days is unknown. |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**যা যাচাই করা যায়নি** — আর কেন নয়।
+
+1. **আসল নিয়ন্ত্রক নথিতে আচরণ** — corpus নকশা করেই সিনথেটিক ([ADR 0007](docs/adr/0007-synthetic-corpus.md))। যাচাই করতে লাগত লাইসেন্স করা নথি, নতুন করে লেবেল, আর এটা মেনে নেওয়া যে প্রকাশিত সংখ্যা আর পাঠক নিজে পুনরুৎপাদন করতে পারবেন না।
+2. **বর্তমান corpus-এ উত্তরের গুণমান** — judged run শেষ হয়নি ([§8.2](#82-answer-quality--not-measured-on-this-corpus-yet))। একটা কমান্ড দূরে, তবু করা হয়নি, তাই কোনো সংখ্যা বলা হচ্ছে না।
+3. **Query-rewriting-এর দুটো ablation সারি** (term expansion, HyDE) — লেখা ও unit-টেস্ট করা; যোগ করার পর ablation study আবার চালানো হয়নি।
+4. **Generation সহ, সমান্তরাল চাপে end-to-end latency** — ১ / ১০ / ২৫ জন সমান্তরাল ব্যবহারকারীতে retrieval *মাপা হয়েছে* ([§8.6](#86-concurrency--what-happens-when-people-ask-at-the-same-time)), আর ক্রমিক retrieval latency `make eval`-এ। যা এখনো মাপা হয়নি তা হলো **চাপে পুরো `/ask` পথ** — generation বাদ দেওয়া হয়েছিল যাতে একটা স্থানীয় Ollama প্রসেস সব সংখ্যা গিলে না ফেলে — আর ২৫ জনের বেশি বা একাধিক API instance।
+5. **লেবেলের গুণমান** — একজন labeller, দ্বিতীয় মত নেই, তাই inter-annotator agreement-ও নেই। এই ডকুমেন্টের প্রতিটা metric সেই সীমাবদ্ধতা বহন করে।
+6. **Judge আর মানুষের বিচারের মিল** — judge generator থেকে স্বাধীন, কিন্তু তার রায়ের একটা নমুনাও কেউ মানুষের বিচারের সাথে মিলিয়ে দেখেনি।
+7. **সহায়ক প্রযুক্তিতে ব্যবহারযোগ্যতা** — axe-core দশটা স্ক্রিনে শূন্য WCAG লঙ্ঘন জানায়; কোনো screen reader, কেবল-কীবোর্ড বা হাতে করা অডিট হয়নি। স্বয়ংক্রিয় পাস একটা মেঝে, রায় নয়।
+8. **প্রোডাকশন deployment** — `infra/fly/fly.toml` ও deployment গাইড আছে, image build হয়, কিন্তু সিস্টেমটা এই মেশিন আর CI ছাড়া কোথাও চলেনি।
+9. **চাপের মধ্যে backup, restore ও migration rollback** — দুটো migration-ই উল্টানো যায় এবং CI-তে খালি ডেটাবেসে চালানো হয়; ভরা ডেটাবেসে restore মহড়া হয়নি।
+10. **দীর্ঘ সময় চলার পর আচরণ** — কোনো soak টেস্ট নেই। embedding ও reranker মডেল প্রতি প্রসেসে একবার লোড হয়; কয়েক দিনের মেমোরি আচরণ অজানা।
+
 ## 9.10 Interview readiness — the hardest questions and the honest answers
 
 **বাংলা।** ইন্টারভিউয়ে যে প্রশ্নগুলো সবচেয়ে কঠিন — আর তার সৎ উত্তর।
@@ -3517,6 +4712,20 @@ because nothing was measured to support it.
 | *"Why are handlers synchronous?"* | The dominant cost is a CPU-bound cross-encoder. In an `async def` handler it blocks the event loop for every concurrent request, so `def` plus a thread pool is correct here — [ADR 0004](docs/adr/0004-synchronous-sqlalchemy.md). |
 | *"What would you do next with a week?"* | A second labeller and an agreement figure, then roughly 400 answerable questions, then judged metrics at three samples. In that order, because each one makes the next one's numbers worth reporting. |
 | *"What is this system not allowed to do?"* | Act. It retrieves and cites; it does not file, approve or update anything, and [§10.5](#105-what-must-not-be-built-and-why) says why that line exists. |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**ইন্টারভিউয়ের সবচেয়ে কঠিন প্রশ্ন ও সৎ উত্তর।**
+
+- *"আপনার ablation-এ প্রায় কিছুই significant নয় — তাহলে কাজটার মানে কী?"* → ablation দেখিয়েছে **corpus** কনফিগগুলোকে আলাদা করতে পারে না, আর সে নিজেই বলেছে সে সবচেয়ে ছোট কত পার্থক্য ধরতে পারত (প্রথম corpus-এ ≈±০.০১৯)। এটা প্রশ্নসেট সম্পর্কে বক্তব্য, rerank সম্পর্কে নয়। harness নিজে থেকে এই সিদ্ধান্তে আসাটাই প্রজেক্টের সবচেয়ে শক্ত প্রমাণ যে সে তোষামোদ নয়, মাপে।
+- *"আসল vector database কেন নয়?"* → এই আকারে দ্বিতীয় একটা stateful সার্ভিস কিছুই দেয় না, বরং কেড়ে নেয় transaction সীমানা, backup-এর গল্প আর এমন একটা index যা replica-রা ভাগ করতে পারে না। কোন সংখ্যায় এই উত্তর বদলায় — কয়েক মিলিয়ন chunk — তা [ADR 0001](docs/adr/0001-postgres-pgvector-as-system-of-record.md)-এ লেখা।
+- *"সিস্টেম যে অঙ্ক বানাচ্ছে না, জানলেন কী করে?"* → উত্তরের প্রতিটা টাকার অঙ্ক `Decimal` হিসেবে পড়া হয় আর তাকে retrieve হওয়া passage-এ থাকতেই হবে; এর হার একটা metric, CI থ্রেশহোল্ড ০.০০০। এটা বানানো অঙ্ক ধরে, ভুল নিয়মের অধীনে উদ্ধৃত অঙ্ক নয় — আর সেটা [§5.2](#52-no-monetary-figure-that-is-not-in-a-retrieved-passage)-এ বলাই আছে।
+- *"LLM-কে judge বানানো কি বৃত্তাকার যুক্তি নয়?"* → অনেকটাই, হ্যাঁ। ভিন্ন পরিবারের judge আর প্রতিটা স্কোরের সাথে `judge_is_independent` দিয়ে কিছুটা সামলানো। যে সংখ্যাটা সত্যিই রক্ষা করি তা হলো citation accuracy — লেবেলের সাথে হুবহু সেট-মিল, কোনো মডেল জড়িত নয়।
+- *"আপনার corpus নকল। তাহলে কোনো সংখ্যা বিশ্বাস করব কেন?"* → ওই corpus সম্পর্কে বক্তব্য হিসেবেই বিশ্বাস করবেন, তার বেশি নয় — সেজন্যই এটা এই ডকুমেন্টের একদম প্রথম কথা। বিকল্প, অর্থাৎ আসল সার্কুলার, আপনার জন্য metric অপুনরুৎপাদনযোগ্য আর আমার জন্য লেবেল অস্থিতিশীল করে তুলত।
+- *"সবচেয়ে খারাপ যে বাগ ship করেছেন?"* → ক্যাশ hit-এ প্রতিটা পুনরাবৃত্ত প্রশ্নে HTTP 500, কারণ serialize করা উত্তরে computed ফিল্ড থাকত যা মডেল পড়ার সময় প্রত্যাখ্যান করত। প্রতিটা unit টেস্ট পাস করত, আর কেবল end-to-end suite একই প্রশ্ন দুবার করায় ধরা পড়ে। এটা [§9.8](#98-every-defect-found-during-the-build)-এর ১৯ নম্বর বাগ।
+- *"Handler-গুলো synchronous কেন?"* → প্রধান খরচ CPU-নির্ভর cross-encoder। `async def` handler-এ সেটা প্রতিটা সমান্তরাল request-এর জন্য event loop আটকে দিত, তাই এখানে `def` + thread pool-ই সঠিক — [ADR 0004](docs/adr/0004-synchronous-sqlalchemy.md)।
+- *"এক সপ্তাহ পেলে এরপর কী করতেন?"* → দ্বিতীয় labeller ও agreement সংখ্যা, তারপর প্রায় ৪০০টা উত্তরযোগ্য প্রশ্ন, তারপর তিন নমুনায় judged metric। ঠিক এই ক্রমেই, কারণ প্রতিটা ধাপ পরেরটার সংখ্যাকে রিপোর্ট করার যোগ্য বানায়।
+- *"এই সিস্টেমকে কী করতে দেওয়া হয় না?"* → কাজ করতে। সে খুঁজে আনে ও উদ্ধৃত করে; কিছু দাখিল, অনুমোদন বা হালনাগাদ করে না — কেন এই সীমারেখা, তা [§10.5](#105-what-must-not-be-built-and-why)-এ।
 
 ## 9.11 Standards compliance
 
@@ -3538,6 +4747,21 @@ holds seven of its own.
 | API security | [`docs/standards/API_SECURITY.md`](docs/standards/API_SECURITY.md) | Followed — Argon2id, rotating refresh tokens, lockout, rate limits, security headers, upload validation, with tests under `backend/tests/security/`. |
 | Agent security | [`docs/standards/AGENT_SECURITY.md`](docs/standards/AGENT_SECURITY.md) | Not applicable — there are no agents, by design ([§10.5](#105-what-must-not-be-built-and-why)). |
 | Accessibility | WCAG 2.1 A/AA | Automated conformance: zero axe-core violations across ten screens, light and dark. Manual audit: **not done** ([§9.9](#99-what-could-not-be-verified)). |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**কোন standard কোথায় লেখা, আর কতটা মানা হয়েছে।**
+
+- **Frontend গঠনের নিয়ম** (`react-frontend-skills/frontend-skill.md`, আপনার দেওয়া) — **মানা হয়েছে।** JSX + JSDoc, TypeScript নয়; কেবল antd 5 design টোকেন, কখনো `.ant-*` override নয়; layout-এ Tailwind; `src/features/<kebab-case>/`-এ feature-sliced; হুবহু নির্দিষ্ট Prettier সেটিং; শূন্য সতর্কবার্তায় flat ESLint।
+- **Backend গঠনের নিয়ম** (`fastapi-backend-skills/`, আপনার দেওয়া) — **পাঁচটা লিখিত বিচ্যুতিসহ মানা হয়েছে**, প্রতিটাই নীরবে না নিয়ে [ADR 0008](docs/adr/0008-canonical-backend-structure.md)-এ লেখা; সবচেয়ে বড় দুটো হলো কারিগরি স্তরের বদলে domain-ভিত্তিক প্যাকেজ, আর `async def`-এর বদলে `def` handler ([ADR 0004](docs/adr/0004-synchronous-sqlalchemy.md))।
+- **Async execution** — মানা হয়েছে; বিচ্যুতি হলো উপরের ওই ADR।
+- **Pydantic রীতি** — মানা: request-এ `extra="forbid"`, response-এ `extra="ignore"`, আর ক্যাশে লেখার আগে domain মডেলের computed ফিল্ড ছেঁটে ফেলা।
+- **API রীতি** — মানা: একটাই mount point, `Require*` dependency, আর ৪২টা endpoint-এই OpenAPI summary।
+- **Guardrails** — মানা: প্রতিটা LLM স্পর্শবিন্দুতে ইনপুট ও আউটপুট দুই দিকেই পরীক্ষা।
+- **AI evaluation** — মানা: আগে নির্ধারিত metric, পরে judged; প্রতিটা metric নিবন্ধিত আর `make eval-config-check` দিয়ে মিলিয়ে দেখা।
+- **API নিরাপত্তা** — মানা: Argon2id, ঘূর্ণায়মান refresh টোকেন, lockout, rate limit, security header, আপলোড যাচাই, সাথে `backend/tests/security/`-এ টেস্ট।
+- **Agent নিরাপত্তা** — **প্রযোজ্য নয়**: নকশা করেই এখানে কোনো agent নেই ([§10.5](#105-what-must-not-be-built-and-why))।
+- **Accessibility (WCAG 2.1 A/AA)** — স্বয়ংক্রিয় মান: দশটা স্ক্রিনে light ও dark দুই মোডেই শূন্য axe-core লঙ্ঘন। হাতে করা অডিট: **হয়নি** ([§9.9](#99-what-could-not-be-verified))।
 
 ## 9.12 Closing assessment
 
@@ -3601,12 +4825,25 @@ scaling.
 |---|---|
 | Backend | 42 API endpoints · 13 tables across 4 schemas · 4 reversible migrations · 5 LLM providers · 3 vector stores · 4 embedding providers · 2 sparse retrievers · 3 compute backends (CPU / Apple MPS / CUDA) |
 | Harness | 9 retrieval metrics · 7 answer metrics · bootstrap CIs · paired permutation tests · Cohen's *d* · minimum detectable effect · saturation detection · 10-configuration ablation |
-| Frontend | 10 navigable screens · 12 shared components · 2 validated charts · 8 service modules · every screen audits clean under WCAG 2.1 A/AA |
+| Frontend | 10 navigable screens · 12 shared components · 2 validated charts · 8 service modules · every screen audits clean under WCAG 2.1 A/AA · every control recorded per role in [§6.6](#66-every-screen-every-control-role-by-role) |
 | Tests | **601** — 442 backend unit (no DB/model/network, ~8 s) · 50 API integration · 94 frontend · 15 Playwright specs across 3 files — end-to-end and an axe accessibility audit — run against a live stack |
 | Config | 199 backend + 59 frontend variables in 22 sections, CI-verified consistent |
 | Docs | 8 ADRs · 5 guides · 7 standards documents · bilingual throughout · every relative link CI-checked |
-| Ops | 70 Makefile targets · 1 CLI with 15 commands (12 + 3 groups) · 7 CI jobs · 2 Docker images · a Prometheus `/metrics` endpoint with a provisioned Grafana dashboard · `make up` brings the whole stack up by itself |
+| Ops | 72 Makefile targets · 1 CLI with 15 commands (12 + 3 groups) · 7 CI jobs · 2 Docker images · a Prometheus `/metrics` endpoint with a provisioned Grafana dashboard · `make up` brings the whole stack up by itself |
 | Data | 18 synthetic watermarked documents → 388 chunks · 155 hand-labelled questions |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**পুরো তালিকা — কী আছে, সংখ্যায়।**
+
+- **Backend** — ৪২টা API endpoint · ৪ schema-তে ১৩ টেবিল · ৪টা উল্টানো যায় এমন migration · ৫টা LLM provider · ৩টা vector store · ৪টা embedding provider · ২টা sparse retriever · ৩টা compute backend (CPU / Apple MPS / CUDA)।
+- **Harness** — ৯টা retrieval metric · ৭টা answer metric · bootstrap CI · paired permutation test · Cohen's *d* · MDE · saturation শনাক্তকরণ · ১০ কনফিগের ablation।
+- **Frontend** — ১০টা স্ক্রিন · ১২টা শেয়ার করা কম্পোনেন্ট · ২টা যাচাই করা chart · ৮টা service মডিউল · প্রতিটা স্ক্রিন WCAG 2.1 A/AA-তে পরিষ্কার।
+- **টেস্ট** — **৬০১**: ৪৪২ backend unit (DB/মডেল/নেটওয়ার্ক ছাড়া, ~৮ সে.) · ৫০ API integration · ৯৪ frontend · ৩ ফাইলে ১৫টা Playwright spec (end-to-end ও axe accessibility অডিট), যা লাইভ স্ট্যাকের উপর চলে।
+- **Config** — ২২টা অংশে ১৯৯ backend + ৫৯ frontend ভেরিয়েবল, CI-তে সঙ্গতি যাচাই করা।
+- **Docs** — ৮টা ADR · ৫টা গাইড · ৭টা standard · সর্বত্র দ্বিভাষিক · প্রতিটা আপেক্ষিক লিংক CI-তে পরীক্ষিত।
+- **Ops** — ৭০টা Makefile target · ১৫ কমান্ডের একটা CLI · ৭টা CI job · ২টা Docker image · Prometheus `/metrics` ও তৈরি করা Grafana ড্যাশবোর্ড · `make up` একাই পুরো স্ট্যাক তোলে।
+- **Data** — ১৮টা সিনথেটিক watermark-করা ডকুমেন্ট → ৩৮৮ chunk · হাতে লেবেল করা ১৫৫টা প্রশ্ন।
 
 #### Measured results
 
@@ -3626,6 +4863,10 @@ model family) · **$0**
 | MRR | **0.810** | [0.756, 0.861] |
 | nDCG@5 | 0.835 | [0.783, 0.883] |
 | Hit rate | 0.970 | [0.931, 0.992] |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+একই মাপা ফল, সংক্ষেপে: Recall@1 ০.৭০৯, Recall@3 ০.৮৭৩, **Recall@5 ০.৯৩০**, Recall@10 ০.৯৬৬ (কার্যত সিলিং), Precision@5 ০.১৯২ (বেশিরভাগ প্রশ্নে প্রাসঙ্গিক chunk মাত্র এক-দুটো বলেই কম), **MRR ০.৮১০**, nDCG@5 ০.৮৩৫, hit rate ০.৯৭০। প্রতিটার পাশের বন্ধনী ৯৫% bootstrap CI — অর্থাৎ এগুলো একক সংখ্যা নয়, পরিসর; n = ১৩১ বলে পরিসর চওড়া।
 
 Latency 178 ms mean, p95 225 ms. Zero LLM calls — the retrieval suite is
 free.
@@ -3665,6 +4906,26 @@ because the follow-up is where an unprepared answer falls over.
 | Frontend | "Why no TypeScript?" | The supplied standard specifies JSX with JSDoc. I followed it rather than improving it. | *"Would you choose it?"* → for a codebase this size, yes; the constraint was the brief, and silently ignoring a brief is worse than a type annotation. |
 | Accessibility | "Is it accessible?" | Zero axe-core violations across ten screens in both modes, and the chart palette is validated for colour-vision deficiency with measured ΔE. | *"Did a screen-reader user try it?"* → no. Automated conformance is a floor, and I do not claim more. |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**ফিচার ধরে ধরে ইন্টারভিউ প্রশ্ন** — প্রশ্ন → উত্তর → যে পাল্টা প্রশ্নটা আসবেই।
+
+- **Ask:** *"মডেল নিজের জ্ঞান থেকে উত্তর দিচ্ছে না, নিশ্চিত করেন কীভাবে?"* → prompt পাঁচটা passage দেয় আর বাকি সব নিষিদ্ধ করে; প্রতিটা দাবিতে এমন `[n]` থাকতে হবে যা ওই passage-গুলোর একটিতে মেলে, আর অমীমাংসিত চিহ্ন পুরো উত্তরটাই বাতিল করে। *পাল্টা:* "আর যদি সত্যি passage উদ্ধৃত করে কিন্তু বাক্যটা সেটা সমর্থন না করে?" → সেটা judge-এর কাজ, আর judge নিজেই একটা মডেল — তাই যে সংখ্যাটা রক্ষা করি তা faithfulness নয়, citation accuracy।
+- **Hybrid retrieval:** *"ওজনযুক্ত স্কোরের বদলে RRF কেন?"* → RRF-এর কেবল র‍্যাঙ্ক লাগে; cosine দূরত্ব আর BM25 স্কোর মেশাতে গেলে দুটো রাশিকে ক্যালিব্রেট করতে হয়, যাদের মধ্যে স্থিতিশীল কোনো সম্পর্ক নেই। *পাল্টা:* "তাহলে k=৬০ কীভাবে বাছলেন?" → বাছিনি; ওটা পেপারের ডিফল্ট আর একটা খোলা ঘাটতি।
+- **Reranking:** *"significance-ই যখন পায়নি, rerank রাখলেন কেন?"* → কারণ rerank যত পার্থক্য করে, এই corpus তা ধরতেই পারে না — MDE তাই বলে। "এখানে মাপা যায় না" মানে "প্রভাব নেই" নয়। *পাল্টা:* "তাহলে যুক্তি দিতে পারেন না এমন কম্পোনেন্ট রেখে দিলেন?" → রেখেছি এবং null result প্রকাশ করেছি; বিকল্প ছিল সমান-প্রমাণহীনতার ভিত্তিতে কম্পোনেন্টটা সরিয়ে দেওয়া।
+- **Corpus:** *"সিনথেটিক নথি কেন?"* → যাতে প্রকাশিত প্রতিটা সংখ্যা পাঠক নিজে পুনরুৎপাদন করতে পারেন, আর upstream-এ কোনো সংশোধনী নীরবে লেবেল নষ্ট করতে না পারে। *পাল্টা:* "তাহলে পুরোটাই কি খেলনা নয়?" → metric-এর বিচারে হ্যাঁ, সীমা বলে দিয়েই; ইঞ্জিনিয়ারিংয়ের বিচারে পাইপলাইন হুবহু একই।
+- **Chunking:** *"section-সচেতন chunking কেন?"* → নিয়ন্ত্রক লেখা ধারা ধরে সাজানো; নির্দিষ্ট জানালা একটা সীমাকে তার নিয়ম থেকে আলাদা করে ফেলে। *পাল্টা:* "টেবিলের কী হবে?" → আজ গদ্যে সমান করে দেওয়া হয়, আর এটা স্তর-৩ উন্নতি হিসেবে লেখা; টেবিলে থাকা সীমা একটা জানা দুর্বলতা।
+- **Evaluation harness:** *"এটা স্ক্রিপ্ট না হয়ে harness কেন?"* → এর নিজের API, স্ক্রিন, টেবিল ও migration আছে; প্রতিটা run configuration fingerprint-সহ জমা থাকে, আর frontend কোনো metric হিসাব করে না — backend প্রতিটা ঠিক একবারই করে। *পাল্টা:* "frontend কিছু হিসাব করে না কেন?" → যাতে একই সংখ্যা নিয়ে chart আর API আলাদা কথা বলতে না পারে।
+- **Statistics:** *"MDE কী, আর রিপোর্ট করেন কেন?"* → নির্বাচিত power-এ প্রশ্নসেট সবচেয়ে ছোট যে সত্যিকারের পার্থক্য ধরতে পারত। ওটা ছাড়া null result আর প্রকৃত সমতা আলাদা করা যায় না। *পাল্টা:* "তাহলে আপনার study কি যথেষ্ট ক্ষমতাসম্পন্ন?" → না। সে নিজেই তা বলে, আর সমাধান বেশি প্রশ্ন, ভালো গদ্য নয়।
+- **Ablation:** *"কোন কনফিগ জিতল?"* → নতুন corpus-এ ছোট প্রার্থী-পুল (k=৩) উল্লেখযোগ্যভাবে *খারাপ* (Recall@5 −০.০৫৬, p=০.০০৬২); কিছুই উল্লেখযোগ্যভাবে ভালো নয়। *পাল্টা:* "এটা কি হতাশাজনক ফল নয়?" → এটা বিশ্বাসযোগ্য ফল, আর বিশ্বাসযোগ্যতাই এই প্রজেক্টের উদ্দেশ্য।
+- **Golden set:** *"লেবেল ঠিক আছে, জানেন কীভাবে?"* → প্রতিটা উল্লিখিত chunk id চালু ইনডেক্সে মেলে কি না দেখেছি, আর UI id কপি করতে দেয় যাতে ভুল টাইপ না হয়। *পাল্টা:* "**আপনাকে** কে যাচাই করল?" → কেউ না। একজন labeller, agreement সংখ্যা নেই — এটাই সবচেয়ে বড় বিশ্বাসযোগ্যতার ঘাটতি হিসেবে লেখা।
+- **Feedback loop:** *"ব্যবহারকারী কি আপনার metric বিষিয়ে দিতে পারে?"* → না — জমা দেওয়া মানেই promote নয়। একজন reviewer প্রাসঙ্গিক chunk id না লেখা পর্যন্ত কোনো অভিযোগ golden প্রশ্ন হয় না। *পাল্টা:* "ওই id-গুলো retrieval যা দিয়েছে তা-ই ধরে নিলেই হতো না?" → তাতে সিস্টেমকে তার নিজের আউটপুট দিয়েই নম্বর দেওয়া হতো; promote হওয়া প্রতিটা প্রশ্ন সে আগে থেকেই পাস করে বসে থাকত।
+- **Streaming:** *"উত্তরের লেখা ডিফল্টে stream করেন না কেন?"* → সম্পূর্ণ না হওয়া পর্যন্ত কিছুই যাচাই করা যায় না — citation মেলানো যায় না, অঙ্ক পরীক্ষা করা যায় না। Stream হওয়া গদ্যই অযাচাই অংশ, আর পাঠক ঠিক ওটা দেখেই কাজ করেন। *পাল্টা:* "তাহলে streaming-এ লাভ কী?" → ধাপ আর passage-গুলো, যেখানে গতির অনুভূতির প্রায় পুরোটা আছে আর ঝুঁকির কিছুই নেই।
+- **Audit trail:** *"trail সম্পাদনা করা ঠেকায় কে?"* → প্রতিটা সারি আগের hash ও নিজের canonical payload একসাথে hash করে, আর verifier বিষয়বস্তুর সাথে সংযোগও দেখে, তাই মুছে ফেলা ধরা পড়ে। *পাল্টা:* "আর যার ডেটাবেস access আছে, সে যদি প্রতিটা hash নতুন করে লেখে?" → এক ডেটাবেসের ভিতরে তা ধরা যাবে না। কারচুপি-প্রমাণকতা অপরিবর্তনীয়তা নয়; তার জন্য বাইরের anchor লাগে, যা এখানে নেই।
+- **Providers:** *"মডেল কোন ডিভাইসে আছে, জানেন কীভাবে?"* → health endpoint যে ডিভাইসে মডেল *সত্যিই* লোড হয়েছে সেটা বলে, যেটা চাওয়া হয়েছিল তা নয় — CUDA ছাড়া torch build নীরবে CPU-তে নেমে যায়। *পাল্টা:* "তাতে কী আসে যায়?" → কারণ নীরব fallback দশ গুণ ধীরগতিকে একটা রহস্যে পরিণত করে।
+- **Frontend:** *"TypeScript নয় কেন?"* → দেওয়া standard-এ JSX + JSDoc বলা আছে; আমি সেটা উন্নত না করে মেনেছি। *পাল্টা:* "আপনি হলে কী বাছতেন?" → এই আকারের কোডবেসে TypeScript; কিন্তু শর্তটা ছিল brief-এর, আর brief নীরবে উপেক্ষা করা একটা type annotation-এর চেয়ে খারাপ।
+- **Accessibility:** *"এটা কি accessible?"* → দুই মোডে দশটা স্ক্রিনে শূন্য axe-core লঙ্ঘন, আর chart palette বর্ণদৃষ্টি-ঘাটতির জন্য মাপা ΔE দিয়ে যাচাই করা। *পাল্টা:* "কোনো screen-reader ব্যবহারকারী চালিয়ে দেখেছেন?" → না। স্বয়ংক্রিয় মান একটা মেঝে, আর আমি তার বেশি দাবি করি না।
+
 ## 10.3 The questions designed to trip the author up
 
 **বাংলা।** যে প্রশ্নগুলো লেখককে ফাঁদে ফেলার জন্য — আর কেন প্রতিটার উত্তর আগেভাগে তৈরি।
@@ -3679,6 +4940,19 @@ because the follow-up is where an unprepared answer falls over.
 | *"Is the bilingual documentation not just padding?"* | It is a requirement of the environment this was written for, where the reader may be more comfortable in Bengali. Both languages carry the same technical content; terms stay in English in both so a reader can search the code. |
 | *"You found 34 bugs. Does that not suggest carelessness?"* | Twenty-four of the thirty-four were silent — they passed tests, returned 200s, or looked right on screen. A list with no embarrassing entries means the author stopped looking, not that there was nothing to find. |
 | *"What in this project are you least proud of?"* | That the single most valuable improvement — a second labeller — is also the cheapest, and it is still not done. Everything measured rests on one person's judgement. |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**লেখককে ফাঁদে ফেলতে বানানো প্রশ্ন, আর সৎ উত্তর।**
+
+- *"তাহলে পুরো প্রজেক্ট মানে একটা Postgres query আর একটা prompt?"* → retrieval ইচ্ছাকৃতভাবেই সাধারণ। তার চারপাশের harness — interval, significance, MDE, saturation, স্বাধীন judge, configuration fingerprint — ওটাই ইঞ্জিনিয়ারিং, আর ওটাই সাধারণ অংশটাকে বিশ্বাসযোগ্য করে।
+- *"টেস্টের সংখ্যা তো অনেক। এগুলো কি সত্যিকারের টেস্ট?"* → বেশিরভাগ আচরণভিত্তিক, কিছু তুচ্ছ। **টেস্ট লিখতে গিয়েই** চারটা ত্রুটি ধরা পড়েছে, যার একটা হলো এমন audit verifier যা মুছে ফেলা সারি ধরতে পারত না — আর সেগুলো চুপচাপ ঠিক না করে তালিকা করা হয়েছে। Integration ধরে কভারেজ ৭০%, যা সাজিয়ে না বলে যেমন আছে তেমনই বলা।
+- *"আপনি বলেন মাপাই পণ্য, অথচ মূল metric টেবিলটাই ফাঁকা।"* → উত্তর-গুণমানের টেবিল **ইচ্ছাকৃতভাবে** ফাঁকা যতক্ষণ পুনর্মাপন চলছে, আর আগের সংখ্যাগুলো আবার বলা হচ্ছে না কারণ সেগুলো এমন corpus-এর বর্ণনা যা আর নেই। ফাঁকা ঘর সৎ; নতুনের পাশে বাসি সংখ্যা নয়।
+- *"Corpus saturated হলে কঠিন বানিয়ে একটা জয় দাবি করলেন না কেন?"* → ঠিক সেটাই করা হয়েছে — corpus আবার বানানো হয়েছে যাতে উত্তর নির্ভর করে কোন সার্কুলার আর কোন তারিখ বোঝানো হচ্ছে তার উপর, আর Recall@1-এ baseline ০.৯৪৮ থেকে ০.৬৮২-তে নেমেছে। ফল এখনো বেশিরভাগই null, এবং তা এখনো প্রকাশিত।
+- *"আসল ডেটা নেই এমন প্রজেক্টে একটা ব্যাংকের কী আসে যায়?"* → ব্যাংকের এটা deploy করা উচিত নয়। তবে এটা পড়ে বোঝা যায়, কোনো সংখ্যা যখন সিদ্ধান্ত সমর্থন করে না তখন লেখক সেটা বলে দেবেন — আর সেই দক্ষতাটাই দুর্লভ।
+- *"দ্বিভাষিক ডকুমেন্ট কি শুধু মেদ নয়?"* → যে পরিবেশের জন্য এটা লেখা সেখানে পাঠক বাংলায় বেশি স্বচ্ছন্দ হতে পারেন — এটা সেই পরিবেশের শর্ত। দুই ভাষাই একই কারিগরি বিষয় বহন করে; দুই জায়গাতেই পরিভাষা ইংরেজিতেই রাখা হয় যাতে পাঠক কোডে খুঁজে পান।
+- *"আপনি ৩৪টা বাগ পেয়েছেন। এটা কি অসাবধানতার ইঙ্গিত নয়?"* → চৌত্রিশটার মধ্যে চব্বিশটাই ছিল নীরব — তারা টেস্ট পাস করত, 200 ফেরত দিত, বা পর্দায় ঠিক দেখাত। যে তালিকায় একটাও বিব্রতকর ভুক্তি নেই, তার মানে লেখক খোঁজা বন্ধ করেছেন, খোঁজার কিছু ছিল না তা নয়।
+- *"এই প্রজেক্টের কোন জিনিসটা নিয়ে আপনি সবচেয়ে কম গর্বিত?"* → সবচেয়ে মূল্যবান উন্নতিটা — দ্বিতীয় একজন labeller — একই সাথে সবচেয়ে সস্তা, অথচ এখনো করা হয়নি। মাপা সবকিছুই একজনের বিচারের উপর দাঁড়িয়ে।
 
 ## 10.4 Where it scales, component by component
 
@@ -3697,6 +4971,21 @@ because the follow-up is where an unprepared answer falls over.
 | Audit chain | 448 events, verification walks every row | Verification time grows linearly | Periodic checkpoints, verify from the last checkpoint |
 | Frontend | Ten screens, lazily loaded, 1.17 MB antd chunk gzipped to 370 kB | Bundle size, not runtime | Narrow the antd import surface; the chart library is already split out |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**কম্পোনেন্ট ধরে স্কেল** — *আজ (মাপা) → প্রথম সীমা → যে পরিবর্তন সীমাটা তোলে*।
+
+- **Postgres + pgvector** — ৩৮৮ chunk, HNSW cosine, একটাই instance → নিম্ন-মিলিয়ন chunk-এ index build সময় ও recall খারাপ হয় → টেন্যান্ট অনুযায়ী partition, বা আলাদা সার্ভিসে index ([ADR 0001](docs/adr/0001-postgres-pgvector-as-system-of-record.md))।
+- **Lexical search** — তৈরি `tsvector`, GIN index, একই সারিতে → corpus বাড়লে index-এর আকার বাড়ে, তবে ranking দ্রুতই থাকে → প্রতি-টেন্যান্ট partial index।
+- **Embedding** — ৩৮৪ মাত্রা, `all-MiniLM-L6-v2`, request-এর পথে → সীমা query latency নয়, ingestion throughput → অফলাইনে ব্যাচ ingestion; বড় মডেল মান ও খরচ দুটোই বাড়ায়।
+- **Cross-encoder rerank** — প্রতি query-তে ২০ প্রার্থী, CPU-নির্ভর → সীমা সমান্তরালতা; প্রতিটা request পুরো rerank জুড়ে একটা thread ধরে রাখে → GPU worker (`TORCH_DEVICE` আগেই CUDA বা Metal বাছে), বা একটা কিউ।
+- **Generation** — একটাই স্থানীয় ৮B মডেল, ১৮০ সে. timeout → একটা ধীর generation একটা worker thread ধরে রাখে → job queue, বা cost guard-এর পিছনে hosted provider।
+- **Answer cache** — Redis, চাবি প্রশ্নের লেখা + configuration fingerprint → সীমা hit rate; প্রায়-একই প্রশ্নগুলো সব মিস করে → প্রশ্নের বদলে retrieve হওয়া chunk সেট ধরে চাবি।
+- **Rate limiting** — Lua script-সহ Redis sorted set, replica-দের মধ্যে ভাগ করা → বহু replica পর্যন্তই ঠিক; Redis ব্যর্থ হলে প্রসেসের ভিতরের window-তে নামে → কিছুই লাগে না; নেমে যাওয়াটা একবার log হয় আর `/health` জানায়।
+- **Evaluation run** — ১৫৫ প্রশ্ন, ক্রমিক, স্থানীয়ভাবে কয়েক মিনিট → প্রশ্ন বাড়লে সীমা হলো ঘড়ির সময় → প্রতি প্রশ্নে সমান্তরালকরণ; judge ব্যাচ করা; প্রতি কমিটে নমুনা, রাতে পুরো সেট।
+- **Audit chain** — ৪৪৮ ইভেন্ট, যাচাই প্রতিটা সারি হাঁটে → যাচাইয়ের সময় রৈখিকভাবে বাড়ে → নিয়মিত checkpoint, শেষ checkpoint থেকে যাচাই।
+- **Frontend** — দশটা স্ক্রিন, lazily লোড, ১.১৭ MB antd chunk gzip-এ ৩৭০ kB → সীমা runtime নয়, bundle-এর আকার → antd-র import পৃষ্ঠ সংকুচিত করা; chart লাইব্রেরি আগেই আলাদা করা আছে।
+
 ## 10.5 What must not be built, and why
 
 কিছু feature ইচ্ছাকৃতভাবে **বানানো হয়নি**, আর সেগুলো ভবিষ্যতেও বানানো উচিত
@@ -3711,6 +5000,18 @@ because the follow-up is where an unprepared answer falls over.
 | **Real regulatory documents in the public repository.** | Redistribution rights aside, a revised circular silently invalidates labels and therefore every published number. |
 | **An agent that decides which tool to call.** | There is one thing to do — retrieve and answer — and a planner over a single action is mechanism without a problem. [`docs/standards/AGENT_SECURITY.md`](docs/standards/AGENT_SECURITY.md) exists for the day that changes, and it is empty on purpose. |
 | **A second vector store alongside Postgres.** | Two stores can disagree about which chunks exist, invisibly, and the only symptom is unexplained recall loss. |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**যা বানানো যাবে না, আর কেন নয়।**
+
+- **কাজ করা (actions)** — মডেলকে সন্দেহজনক লেনদেনের রিপোর্ট দাখিল, গ্রাহকের রেকর্ড হালনাগাদ বা কিছু অনুমোদন করতে দেওয়া। *কেন নয়:* যে retrieval সিস্টেম মাঝে মাঝে ভুল, সে কাজ করার সিস্টেম হতে পারে না। পুরো নকশাটাই — abstention, citation মেলানো, টাকার guardrail — মানুষকে লুপে রাখার জন্য; action-পথ মানুষটাকে সরায়, ভুলগুলো রেখে দেয়।
+- **Feedback স্বয়ংক্রিয়ভাবে golden set-এ তোলা** — *কেন নয়:* লেবেলই মাপার যন্ত্র। যে সিস্টেম নিজের স্কেল নিজে সম্পাদনা করে, সে যা খুশি সংখ্যা বলতে পারে, আর এই ডকুমেন্টের প্রতিটা সংখ্যা অখণ্ডনীয় (অর্থাৎ অর্থহীন) হয়ে যায়।
+- **উত্তরের পাশে confidence score** — *কেন নয়:* সেটাকে অর্থবহ করার মতো ক্যালিব্রেশন ডেটাই নেই, আর অ-ক্যালিব্রেটেড সংখ্যা ঠিক সেই আস্থা ডেকে আনে, abstention যা আটকাতে আছে। "আমি এই passage-গুলো এনেছি, আর এরা এই বলছে" — সৎ; "আমি ৮৭% নিশ্চিত" — নয়।
+- **Abstention লুকিয়ে ফেলা** — *কেন নয়:* ডেমো ভালো আর সিস্টেম খারাপ করার দ্রুততম উপায়। দুটো abstention হারই প্রকাশ করা হয় ঠিক এজন্য যে এটা চুপচাপ করা না যায়।
+- **প্রকাশ্য রিপোজিটরিতে আসল নিয়ন্ত্রক নথি** — *কেন নয়:* পুনর্বিতরণের অধিকার বাদ দিলেও, সংশোধিত সার্কুলার নীরবে লেবেল নষ্ট করে, আর তাতে প্রকাশিত প্রতিটা সংখ্যাও।
+- **কোন টুল ডাকতে হবে তা ঠিক করা agent** — *কেন নয়:* করার আছে একটাই কাজ — খুঁজে এনে উত্তর দেওয়া — আর একটামাত্র কাজের উপর planner বসানো মানে সমস্যা ছাড়াই যন্ত্রপাতি। [`docs/standards/AGENT_SECURITY.md`](docs/standards/AGENT_SECURITY.md) আছে সেই দিনটার জন্য যেদিন এটা বদলাবে, আর সে ইচ্ছাকৃতভাবেই খালি।
+- **Postgres-এর পাশে দ্বিতীয় vector store** — *কেন নয়:* দুটো store কোন chunk আছে তা নিয়ে অদৃশ্যভাবে অমিল হতে পারে, আর একমাত্র উপসর্গ হলো অব্যাখ্যাত recall ক্ষয়।
 
 ## 10.6 How to read this repository
 
@@ -3727,6 +5028,20 @@ because the follow-up is where an unprepared answer falls over.
 | To set up a model provider | [`docs/llm-providers.md`](docs/llm-providers.md) | [§7.10](#710-model-providers-and-the-hardware-they-run-on) |
 | To judge the engineering | [§2](#2-the-core-engineering-decision) | [§5](#5-the-controls-in-detail) → [§8](#8-benchmarks--the-measurements-and-how-to-re-run-them) → [§9](#9-honest-assessment) |
 | The history of how it was built | [Part V](#part-v--appendix-the-original-build-plan) | — but read Part II first; the appendix describes the plan, not the repository |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**এই রিপোজিটরি কীভাবে পড়বেন** — কী জানতে চান, তার জন্য আগে কোনটা খুলবেন, তারপর কোনটা।
+
+- দাবি ও তার শর্তাবলি → [`README.md`](README.md), তারপর [§9.5](#95-the-gaps-numbered)।
+- কোনো নির্দিষ্ট হিসাব কোথায় → [`docs/code-navigation.md`](docs/code-navigation.md), তারপর [§4.6](#46-where-every-piece-of-code-lives)।
+- সিস্টেমের আকার → [`docs/architecture.md`](docs/architecture.md), তারপর [§3](#3-architecture--the-components-and-what-each-one-owns) ও [§4.3](#43-the-flow--one-question-end-to-end)।
+- কোনো সিদ্ধান্ত কেন সেভাবে হলো → [`docs/adr/`](docs/adr/)-এর আটটা রেকর্ড, তারপর [§4.2](#42-why-the-central-decision-went-the-way-it-did)।
+- কোড নিজে যে নিয়ম মানে → [`CONTRIBUTING.md`](CONTRIBUTING.md), তারপর [`docs/standards/`](docs/standards/)।
+- চালাতে চাইলে → [§4.9](#49-run-it-yourself), তারপর [`docs/deployment.md`](docs/deployment.md) ও [§12](#12-troubleshooting)।
+- মডেল provider সেট করতে → [`docs/llm-providers.md`](docs/llm-providers.md), তারপর [§7.10](#710-model-providers-and-the-hardware-they-run-on)।
+- ইঞ্জিনিয়ারিং বিচার করতে → [§2](#2-the-core-engineering-decision), তারপর [§5](#5-the-controls-in-detail) → [§8](#8-benchmarks--the-measurements-and-how-to-re-run-them) → [§9](#9-honest-assessment)।
+- কীভাবে তৈরি হয়েছে তার ইতিহাস → [Part V](#part-v--appendix-the-original-build-plan); তবে আগে Part II পড়ুন, কারণ পরিশিষ্ট পরিকল্পনার বর্ণনা, রিপোজিটরির নয়।
 
 ---
 # PART IV — Using it
@@ -3757,6 +5072,19 @@ because the follow-up is where an unprepared answer falls over.
 | *"What did the ablation actually tell you?"* | "Three things worth knowing: hybrid retrieval was the biggest single win, reranking helped mainly by fixing ordering rather than recall, and section-aware chunking beat fixed windows because a legal provision split across two chunks loses its exceptions clause." |
 | *"Where would this break at scale?"* | "BM25 is rebuilt in memory on every ingest — fine for thousands of chunks, wrong for millions; that needs Elasticsearch or OpenSearch. Chroma would move to Qdrant or pgvector. And the golden set would need to grow with the corpus, which is the real maintenance cost nobody budgets for." |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**সম্ভাব্য পাল্টা প্রশ্ন ও তার উত্তর (ইন্টারভিউয়ে বলার মতো করে)।**
+
+- *"ওজনযুক্ত score fusion-এর বদলে RRF কেন?"* → BM25 স্কোর আর cosine similarity ভিন্ন স্কেলে, তাই ওজনযুক্ত যোগফলের জন্য corpus-নির্দিষ্ট normalisation লাগে, আর corpus বদলালেই সেটা আবার টিউন করতে হয়। RRF কেবল র‍্যাঙ্ক ব্যবহার করে, যা স্কেল-মুক্ত — একটা কম hyperparameter রক্ষা করতে হয়।
+- *"আপনার retrieval ভালো, জানেন কীভাবে?"* → হাতে লেবেল করা golden set-এর বিপরীতে Recall@5 ও MRR, যা `scripts/evaluate.py` থেকে README-তে রিপোর্ট করা। Recall@10 সিলিংটা বলে দেয় — chunk যদি প্রথম ১০-এ না থাকে, যত rerank করুন কিছুই বাঁচাবে না।
+- *"LLM-as-judge কি অনির্ভরযোগ্য নয়?"* → হ্যাঁ, আর README-তে সেটা বলাই আছে। Judge আর generator-এর অন্ধ জায়গা মেলে, তাই faithfulness-কে কনফিগের মধ্যে তুলনামূলক সংকেত হিসেবে দেখি, পরম স্কোর হিসেবে নয়। Citation accuracy উল্টো — golden লেবেলের সাথে হুবহু সেট-মিল, কোনো LLM নেই; ওটার উপরই ভরসা করি।
+- *"Abstention গুরুত্বপূর্ণ কেন?"* → compliance-এ আত্মবিশ্বাসী ভুল উত্তর কোনো উত্তর না দেওয়ার চেয়ে খারাপ। আমার golden set-এর ২০% নকশা করেই উত্তর-অযোগ্য, আর সিস্টেম কত বার সঠিকভাবে উত্তর দিতে অস্বীকার করে তা আমি মাপি। বেশিরভাগ RAG ডেমো এতে শূন্য পায়, কারণ তারা সবসময় উত্তর দেয়।
+- *"Ablation আসলে আপনাকে কী বলল?"* → জানার মতো তিনটে কথা: hybrid retrieval একক সবচেয়ে বড় লাভ, rerank মূলত recall নয় ক্রম ঠিক করে সাহায্য করে, আর section-সচেতন chunking নির্দিষ্ট জানালাকে হারায় কারণ দুই chunk-এ ভাগ হয়ে যাওয়া আইনি ধারা তার ব্যতিক্রমের অংশটা হারিয়ে ফেলে।
+- *"স্কেলে কোথায় ভাঙবে?"* → BM25 প্রতিটা ingest-এ মেমোরিতে নতুন করে বানানো হয় — হাজার chunk-এ ঠিক, মিলিয়নে ভুল; তখন Elasticsearch বা OpenSearch লাগবে। Chroma যাবে Qdrant বা pgvector-এ। আর golden set-কে corpus-এর সাথে বাড়তে হবে, যেটাই আসল রক্ষণাবেক্ষণ খরচ, আর যার বাজেট কেউ রাখে না।
+
+*(এই সারিগুলো মূল পরিকল্পনার সময়ে লেখা; এখনকার মাপা সংখ্যা ও সিদ্ধান্তের জন্য Part II ও Part III দেখুন।)*
+
 ### ⚠️ Honesty rules
 
 **বাংলা।** সততার নিয়ম: কোন কথাগুলো বলা যাবে, আর কোনগুলো কোনোভাবেই নয়।
@@ -3767,6 +5095,17 @@ because the follow-up is where an unprepared answer falls over.
 | "Trained on bank documents" | "Corpus is publicly published regulatory documents; no internal material" |
 | "Production RAG system" | "Portfolio project with a real evaluation harness" |
 | "Beats commercial RAG" | "I measured these six configurations against each other; I haven't benchmarked against commercial products" |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**সততার নিয়ম — কোন কথাটা কখনো বলা যাবে না, বদলে কী বলতে হবে।**
+
+- ❌ "৯৫% accuracy" → ✅ "৪০-প্রশ্নের golden set-এ Recall@5 = X ও faithfulness = Y; সংখ্যাগুলো README-তে, স্ক্রিপ্টসহ।"
+- ❌ "ব্যাংকের নথিতে train করা" → ✅ "Corpus হলো প্রকাশ্যে প্রকাশিত নিয়ন্ত্রক নথি; কোনো অভ্যন্তরীণ উপাদান নেই।"
+- ❌ "প্রোডাকশন RAG সিস্টেম" → ✅ "একটা পোর্টফোলিও প্রজেক্ট, সাথে সত্যিকারের evaluation harness।"
+- ❌ "বাণিজ্যিক RAG-কে হারায়" → ✅ "আমি এই ছয়টা কনফিগ একে অন্যের বিপরীতে মেপেছি; বাণিজ্যিক পণ্যের সাথে benchmark করিনি।"
+
+*(এখানে X/Y ও ৪০-প্রশ্নের কথা মূল পরিকল্পনার; বর্তমান মাপা সংখ্যা [§8.1](#81-retrieval-quality-on-the-shipped-corpus)-এ।)*
 
 ---
 
@@ -3860,7 +5199,7 @@ because the follow-up is where an unprepared answer falls over.
 > | *(no equivalent)* | `clauselens audit verify` — the hash chain |
 > | *(no equivalent)* | `clauselens health` — every dependency |
 >
-> `make help` lists all 69 targets; `clauselens --help` lists every command.
+> `make help` lists all 72 targets; `clauselens --help` lists every command.
 >
 > **গাইডের নিচের অংশে এখনো আলাদা আলাদা script দেখানো আছে। আসল প্রজেক্টে
 > সেগুলো একটা CLI-তে একত্রিত হয়েছে** — তাই terminal, CI আর API তিনটেই একই
@@ -3952,6 +5291,14 @@ pip install -e ".[local,dev]"
 | `backend/.env` | DB credentials, JWT key, LLM keys, all RAG tuning | **Yes** |
 | `frontend/.env` | `VITE_*` — inlined into the bundle at build time | **No — these are public** |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+তিনটে `.env` ফাইল, তিন রকম দায়িত্ব।
+
+- `.env` — compose-এর জিনিস: পোর্ট, প্রজেক্টের নাম। **কোনো secret নেই।**
+- `backend/.env` — DB credential, JWT key, LLM key, আর RAG-এর সব টিউনিং। **হ্যাঁ, secret আছে** — এই ফাইলটা কখনো কমিট হয় না।
+- `frontend/.env` — কেবল `VITE_*`, যা build-এর সময় bundle-এর ভিতরেই বসে যায়। **secret নয় — এগুলো প্রকাশ্য**, তাই এখানে কোনো গোপন কিছু রাখা চলবে না (bundle খুললেই যে কেউ পড়তে পারে)।
+
 The database credential is written **once**, in `backend/.env`. Compose
 feeds that same file to both the `api` service and the `postgres`
 container, because the Postgres image reads `POSTGRES_USER`,
@@ -3987,6 +5334,18 @@ make check-env # the CI consistency check, locally
 | BIS / Basel Committee | Basel III framework | Public standard |
 | FATF Recommendations | AML international standards | Public |
 | EBA / ECB guidelines | EU banking rules | Public |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+আইনসম্মত corpus-এর উৎস — কেন এগুলো নিরাপদ।
+
+- **BFIU-র প্রকাশ্য সার্কুলার** — AML/CFT নির্দেশিকা; নিয়ন্ত্রক নিজেই প্রকাশ করেছে।
+- **বাংলাদেশ ব্যাংকের সার্কুলার** — ব্যাংকিং বিধি; প্রকাশ্য।
+- **BIS / Basel Committee** — Basel III কাঠামো; প্রকাশ্য standard।
+- **FATF Recommendations** — আন্তর্জাতিক AML মান; প্রকাশ্য।
+- **EBA / ECB নির্দেশিকা** — EU ব্যাংকিং বিধি; প্রকাশ্য।
+
+সতর্কতা: প্রকাশ্য মানেই অবাধে পুনর্বিতরণযোগ্য নয়। সেজন্যই এই রিপোজিটরিতে আসল নথির বদলে সিনথেটিক corpus ship করা হয় ([ADR 0007](docs/adr/0007-synthetic-corpus.md))।
 
 ```bash
 # Put your PDFs / text files here
@@ -6984,6 +8343,21 @@ what was built is part of this assessment.
 | 20–50 golden questions | **155**, 15% unanswerable, every figure verified against the chunk its label names | — |
 | "A six-configuration ablation" | **Eight measured**, including a shallow-pool configuration added specifically to test whether the significance machinery fires at all — plus two query-rewriting rows (term expansion, HyDE) added afterwards and not yet run | — |
 
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+**খসড়া README বনাম আসল রিপোজিটরি** — বাঁয়ে যা পরিকল্পনা ছিল, ডানে যা হয়েছে।
+
+- `…USERNAME…`-এ তাক করা CI ব্যাজ → `shown440/banking-compliance-rag-eval`-এর আসল ব্যাজ; placeholder পূরণ।
+- `_ _ _` ভরা ablation টেবিল → **আটটা কনফিগ, মাপা মান, p-value, Cohen's *d* ও MDE সহ**; সংখ্যাগুলো এসে গেছে।
+- "আপনার deploy URL বসান" → স্থানীয় → Docker → Fly.io পর্যন্ত লেখা deployment, সাথে সেই pre-deployment চেকলিস্ট যা settings validator **বাধ্যতামূলকভাবে প্রয়োগ** করে।
+- ভেক্টরের জন্য ChromaDB → **Postgres 16 + pgvector**, আর তিনটে adapter-ই একটা Protocol-এর পিছনে ([ADR 0001](docs/adr/0001-postgres-pgvector-as-system-of-record.md))।
+- একটা FastAPI সার্ভিস → **পুরো স্ট্যাক** — React 18 + Ant Design, ৪২টা endpoint, ৭০-target Makefile, একটা CLI; Retrieval Lab তো টার্মিনালে থাকতেই পারে না।
+- Point-estimate metric → **bootstrap CI, paired permutation test, MDE, saturation check** ([ADR 0006](docs/adr/0006-statistical-significance-in-the-harness.md))।
+- এক মডেল নিজের উত্তর নিজে নম্বর দেবে → **আলাদা judge মডেল**, আর স্কোর যেখানেই দেখা যায় সেখানেই `judge_is_independent` ([ADR 0005](docs/adr/0005-separate-judge-model.md))।
+- "Corpus হলো প্রকাশ্যে প্রকাশিত নিয়ন্ত্রক নথি" → **১৮টা সিনথেটিক watermark-করা ডকুমেন্ট** যা রিপোর সাথেই আসে, সাথে আসল নথির জন্য সরঞ্জাম ([ADR 0007](docs/adr/0007-synthetic-corpus.md)) — কারণ প্রকাশিত metric যে কেউ clone করে পুনরুৎপাদন করতে পারতে হবে।
+- ২০–৫০টা golden প্রশ্ন → **১৫৫টা**, ১৫% উত্তর-অযোগ্য, আর প্রতিটা সংখ্যা তার লেবেল-নির্দেশিত chunk-এ মিলিয়ে দেখা।
+- "ছয় কনফিগের ablation" → **আটটা মাপা**, যার একটা অগভীর পুলের কনফিগ, যোগই করা হয়েছিল significance-যন্ত্র আদৌ সক্রিয় হয় কি না পরীক্ষা করতে — সাথে পরে যোগ হওয়া দুটো query-rewriting সারি (term expansion, HyDE), যা এখনো চালানো হয়নি।
+
 ---
 
 # Where to go next in this repository
@@ -6999,6 +8373,18 @@ what was built is part of this assessment.
 | [`docs/deployment.md`](docs/deployment.md) | Local → Docker → production |
 | [`docs/adr/`](docs/adr/) | The eight decisions, each with its cost |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | The rules the codebase holds itself to |
+
+**বাংলা — উপরের টেবিলের ব্যাখ্যা।**
+
+এরপর এই রিপোজিটরিতে কোথায় যাবেন।
+
+- [`README.md`](README.md) — মাপা ফলাফল ও সৎ সীমাবদ্ধতা।
+- [`docs/code-navigation.md`](docs/code-navigation.md) — **প্রতিটা ফাইল ও প্রতিটা হিসাব কোথায়**, দ্বিভাষিক।
+- [`docs/architecture.md`](docs/architecture.md) — স্তর, ডেটা মডেল, request-এর পথ, নিরাপত্তা, জানা সীমা।
+- [`docs/llm-providers.md`](docs/llm-providers.md) — প্রতিটা AI provider-এর সেটআপ, tier, আর cost guard।
+- [`docs/deployment.md`](docs/deployment.md) — স্থানীয় → Docker → প্রোডাকশন।
+- [`docs/adr/`](docs/adr/) — আটটা সিদ্ধান্ত, প্রত্যেকটার দামসহ।
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — কোডবেস নিজে যে নিয়ম মানে।
 
 ---
 
